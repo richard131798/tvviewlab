@@ -1,0 +1,228 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: `${SITE.url}/about/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    logo: `${SITE.url}/brand-icon-512.png`,
+    email: SITE.email,
+    description:
+      'Independent optical engineering studio for 1:1 living room TV sizing, THX 40° / SMPTE 30° viewing geometry, 4K visual acuity modeling, and ergonomic wall-mount placement.',
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`About ${SITE.name} — Optical Methodology & Editorial Independence`}
+  description="How TVViewLab models 1:1 living room TV scale using THX 40°, SMPTE 30°, and 60 PPD 4K trigonometry, plus our independent editorial and affiliate disclosure."
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <article class="ql-doc mx-auto max-w-3xl px-5 py-16 sm:px-8">
+    <header class="ql-header">
+      <p class="ql-kicker">
+        <span class="ql-dot" aria-hidden="true"></span>
+        Optical Engineering Studio · Methodology &amp; Disclosure
+      </p>
+      <h1 class="ql-h1">About {SITE.name}</h1>
+      <p class="ql-lead">
+        {SITE.name} is an independent browser-based architectural scale studio built to eliminate guesswork when sizing, comparing, and wall-mounting 55″–98″ 16:9 displays in real living rooms.
+      </p>
+    </header>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">01 · Optical &amp; Geometric Methodology</h2>
+      <p>
+        Every measurement on <strong>{SITE.domain}</strong> is derived directly from deterministic 16:9 trigonometry rather than rough rules of thumb. Given a panel diagonal <em>D</em>, active screen width and height are computed as:
+      </p>
+      <div class="ql-spec-grid">
+        <div class="ql-spec-cell">
+          <span class="ql-spec-k">16:9 Aspect Geometry</span>
+          <span class="ql-spec-v">W = D × 16 / √337 · H = D × 9 / √337</span>
+        </div>
+        <div class="ql-spec-cell">
+          <span class="ql-spec-k">Horizontal Field of View</span>
+          <span class="ql-spec-v">HFOV = 2 × arctan(W / (2 × d))</span>
+        </div>
+        <div class="ql-spec-cell">
+          <span class="ql-spec-k">THX 40° Cinema Reference</span>
+          <span class="ql-spec-v">d = W / (2 × tan(20°)) ≈ 1.20 × D</span>
+        </div>
+        <div class="ql-spec-cell">
+          <span class="ql-spec-k">SMPTE 30° Mixed Usage</span>
+          <span class="ql-spec-v">d = W / (2 × tan(15°)) ≈ 1.63 × D</span>
+        </div>
+        <div class="ql-spec-cell">
+          <span class="ql-spec-k">4K UHD 60 PPD Acuity Limit</span>
+          <span class="ql-spec-v">3840 px / 60 PPD = 64° HFOV (1 arcmin)</span>
+        </div>
+        <div class="ql-spec-cell">
+          <span class="ql-spec-k">Ergonomic Sightline Datum</span>
+          <span class="ql-spec-v">106 cm (42″) seated eye center · ≤ 15° tilt</span>
+        </div>
+      </div>
+      <p>
+        Our 1:1 living room elevation and top-down viewing-cone stage scale continuously from 1.50 m to 4.50 m (5′ to 15′), letting you inspect panel-to-console ratios, soundbar clearance, and ambient daylight vs. dark-room lighting before drilling a single hole or ordering a display.
+      </p>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">02 · Independent Editorial Policy</h2>
+      <p>
+        TV manufacturers do not sponsor our math, our size verdicts, or our display pairings. When our studio flags that a 65″ display is undersized for a 3.2 m sofa—or that a matte QD-OLED outperforms glossy glass in a sun-drenched room—that recommendation is driven solely by optical geometry, published VESA/chassis dimensions, and real-world luminance specifications.
+      </p>
+      <p>
+        We update reference display dimensions, chassis depths, VESA hole patterns, and weight specifications periodically from official manufacturer spec sheets (LG, Sony, Samsung, Hisense, TCL, Sanus, and Sonos). If you spot a chassis tolerance or mounting spec that has changed on a current model year, <a href="/contact/" class="ql-link">let us know</a> and we will audit and correct it.
+      </p>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">03 · Transparent Affiliate Disclosure</h2>
+      <p>
+        {SITE.name} is completely free to use with zero account signup. To fund hosting, engineering, and ongoing specification verification, {SITE.name} participates in reader-supported retail affiliate programs—including <strong>Amazon</strong>, <strong>Best Buy</strong>, <strong>Crutchfield</strong>, <strong>Sanus</strong>, and <strong>Sonos</strong>.
+      </p>
+      <p>
+        Outbound retail links are routed through our disclosure redirect (<code>/api/go</code>) and marked with <code>rel="sponsored nofollow"</code>. When you click a curated display, flush wall mount, or Dolby Atmos soundbar link and complete a purchase with a retail partner, we may earn a small commission at <strong>zero additional cost to you</strong>. Affiliate commissions never alter our viewing-distance math or override an optical verdict.
+      </p>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">04 · Direct Studio Contact</h2>
+      <p>
+        For specification corrections, media/embed inquiries, or technical feedback, email{' '}
+        <a href={`mailto:${SITE.email}`} class="ql-link">{SITE.email}</a> or visit our{' '}
+        <a href="/contact/" class="ql-link">Contact page</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .ql-doc {
+    color: var(--ink-2, var(--muted, #55544F));
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+  .ql-header {
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+  .ql-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3, var(--muted, #8A8880));
+    margin-bottom: 1rem;
+  }
+  .ql-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--accent, #C85A32);
+    display: inline-block;
+  }
+  .ql-h1 {
+    font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+    font-weight: 400;
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--ink, #111111);
+    margin-bottom: 1rem;
+  }
+  .ql-lead {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--ink-2, var(--muted, #55544F));
+    max-width: 62ch;
+  }
+  .ql-section {
+    padding-bottom: 2.25rem;
+    margin-bottom: 2.25rem;
+    border-bottom: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+  .ql-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  .ql-section p + p {
+    margin-top: 1rem;
+  }
+  .ql-h2 {
+    font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+    font-weight: 400;
+    font-size: 1.625rem;
+    line-height: 1.2;
+    color: var(--ink, #111111);
+    margin-bottom: 1rem;
+  }
+  .ql-spec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1px;
+    background: var(--hairline, rgba(17, 17, 17, 0.10));
+    border: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+    margin: 1.5rem 0;
+  }
+  .ql-spec-cell {
+    background: var(--bg, #F5F5F3);
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .ql-spec-k {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3, var(--muted, #8A8880));
+  }
+  .ql-spec-v {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.8rem;
+    color: var(--ink, #111111);
+  }
+  .ql-link {
+    color: var(--ink, #111111);
+    text-decoration: underline;
+    text-decoration-color: var(--accent, #C85A32);
+    text-underline-offset: 3px;
+    transition: color 180ms ease;
+  }
+  .ql-link:hover {
+    color: var(--accent, #C85A32);
+  }
+  .ql-doc strong {
+    color: var(--ink, #111111);
+    font-weight: 600;
+  }
+  .ql-doc code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.82em;
+    color: var(--ink, #111111);
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+</style>

@@ -1,0 +1,1096 @@
+---
+import { OPTICAL_CONSTANTS, TV_SIZES, PARTNER_URLS } from '../data/tv-specs';
+import { SIMULATOR_STRINGS, MONITOR_SPECS, type LocalizedLang } from '../lib/i18n';
+
+interface Props {
+  lang: LocalizedLang;
+  initialDiagonal?: number;
+  mode?: 'tv' | 'wall' | 'monitor';
+}
+
+const { lang, initialDiagonal, mode = 'tv' } = Astro.props;
+const t = SIMULATOR_STRINGS[lang];
+const uid = `lsim-${lang}-${mode}`;
+
+const defaultTvDiag = initialDiagonal ?? (lang === 'ja' ? 65 : 77);
+const matchedTv = TV_SIZES.find((s) => s.diagonal === defaultTvDiag);
+const defaultDistM = matchedTv ? matchedTv.studioDefaultDistM : lang === 'ja' ? 2.2 : 2.6;
+const defaultMonitorDiag = initialDiagonal ?? 34;
+
+const tvPresets = [43, 55, 65, 77, 85, 98];
+const vesaLookup = TV_SIZES.map((s) => ({
+  diagonal: s.diagonal,
+  vesaMm: s.vesaMm,
+  vesaOffset: s.vesaVerticalOffsetCm,
+  consoleMinWidthCm: s.consoleMinWidthCm,
+}));
+
+const monitorPayload = MONITOR_SPECS.map((m) => ({
+  id: m.id,
+  diagonal: m.diagonal,
+  aspect: m.aspect,
+  arW: m.arW,
+  arH: m.arH,
+  widthCm: m.widthCm,
+  heightCm: m.heightCm,
+  pxW: m.pxW,
+  pxH: m.pxH,
+  minEyeCm: m.minEyeCm,
+  minDeskCm: m.minDeskCm,
+  label: m.label[lang],
+}));
+---
+
+<section
+  id={uid}
+  class="lsim-shell border"
+  style="background:var(--surface);border-color:var(--hairline-strong);"
+  data-track-sec={`localized_simulator_${lang}_${mode}`}
+  aria-label={mode === 'wall' ? t.mountCenterLabel : mode === 'monitor' ? t.deskDepthLabel : t.sizeLabel}
+>
+  <!-- Top Bar: Unit & Environment Switchers -->
+  <div
+    class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b"
+    style="border-color:var(--hairline);background:var(--bg-stage-subtle);"
+  >
+    <div class="flex flex-wrap items-center gap-2">
+      {mode === 'tv' && (
+        <div class="inline-flex border text-xs" style="border-color:var(--hairline-strong);font-family:var(--font-mono);" role="group">
+          <button
+            type="button"
+            data-env="dark"
+            aria-pressed="true"
+            class="lsim-env-btn px-3 py-1.5 cursor-pointer transition-colors"
+            style="background:var(--ink);color:var(--bg);"
+          >
+            {t.envDark}
+          </button>
+          <button
+            type="button"
+            data-env="bright"
+            aria-pressed="false"
+            class="lsim-env-btn px-3 py-1.5 cursor-pointer transition-colors"
+            style="background:transparent;color:var(--ink-2);"
+          >
+            {t.envBright}
+          </button>
+        </div>
+      )}
+      {mode === 'wall' && (
+        <span class="text-xs font-semibold tracking-wider uppercase" style="font-family:var(--font-mono);color:var(--ink-2);">
+          {t.svg.elevationTitle} · 105 cm {t.svg.eyeLine}
+        </span>
+      )}
+      {mode === 'monitor' && (
+        <div class="inline-flex border text-xs" style="border-color:var(--hairline-strong);font-family:var(--font-mono);" role="group" aria-label={t.resolutionLabel}>
+          <button type="button" data-res="1080p" aria-pressed="false" class="lsim-res-btn px-2.5 py-1.5 cursor-pointer" style="background:transparent;color:var(--ink-2);">1080p</button>
+          <button type="button" data-res="1440p" aria-pressed="false" class="lsim-res-btn px-2.5 py-1.5 cursor-pointer" style="background:transparent;color:var(--ink-2);">1440p</button>
+          <button type="button" data-res="4k" aria-pressed="true" class="lsim-res-btn px-2.5 py-1.5 cursor-pointer" style="background:var(--ink);color:var(--bg);">4K UHD</button>
+        </div>
+      )}
+    </div>
+
+    <div class="inline-flex border text-xs" style="border-color:var(--hairline-strong);font-family:var(--font-mono);" role="group">
+      <button
+        type="button"
+        data-unit="metric"
+        aria-pressed="true"
+        class="lsim-unit-btn px-3 py-1.5 font-semibold cursor-pointer transition-colors"
+        style="background:var(--ink);color:var(--bg);"
+      >
+        {t.unitMetric}
+      </button>
+      <button
+        type="button"
+        data-unit="imperial"
+        aria-pressed="false"
+        class="lsim-unit-btn px-3 py-1.5 cursor-pointer transition-colors"
+        style="background:transparent;color:var(--ink-2);"
+      >
+        {t.unitImperial}
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Grid: Controls + 1:1 Visual SVG Stage -->
+  <div class="grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Controls Column -->
+    <div class="lg:col-span-5 p-5 sm:p-6 space-y-5 border-b lg:border-b-0 lg:border-r" style="border-color:var(--hairline);">
+      {mode !== 'monitor' ? (
+        <>
+          <!-- TV Diagonal Presets & Continuous Slider -->
+          <div class="space-y-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <label for={`${uid}-diag`} class="text-xs font-semibold" style="color:var(--ink-2);">{t.sizeLabel}</label>
+              <span data-out="diag" class="text-lg font-semibold tabular-nums" style="font-family:var(--font-mono);color:var(--ink);">
+                {lang === 'ja' ? `${defaultTvDiag}型` : `${defaultTvDiag} Zoll`}
+              </span>
+            </div>
+            <div class="grid grid-cols-6 gap-1.5" style="font-family:var(--font-mono);">
+              {tvPresets.map((d) => (
+                <button
+                  type="button"
+                  data-preset-diag={d}
+                  aria-pressed={d === defaultTvDiag ? 'true' : 'false'}
+                  class="lsim-diag-btn py-1.5 text-xs font-semibold border cursor-pointer transition-colors"
+                  style={d === defaultTvDiag
+                    ? 'background:var(--ink);color:var(--bg);border-color:var(--ink);'
+                    : 'background:var(--bg);color:var(--ink);border-color:var(--hairline-strong);'}
+                >
+                  {lang === 'ja' ? `${d}型` : `${d}"`}
+                </button>
+              ))}
+            </div>
+            <input
+              id={`${uid}-diag`}
+              name={mode === 'wall' ? 'wall_diagonal' : 'tv_diagonal'}
+              type="range"
+              min="43"
+              max="100"
+              step="1"
+              value={defaultTvDiag}
+              class="w-full accent-[var(--accent)] cursor-pointer"
+            />
+          </div>
+
+          <!-- Viewing Distance Slider -->
+          <div class="space-y-2">
+            <div class="flex items-baseline justify-between gap-2">
+              <label for={`${uid}-dist`} class="text-xs font-semibold" style="color:var(--ink-2);">{t.distLabel}</label>
+              <span data-out="dist" class="text-lg font-semibold tabular-nums" style="font-family:var(--font-mono);color:var(--ink);">
+                {defaultDistM.toFixed(2)} m
+              </span>
+            </div>
+            <input
+              id={`${uid}-dist`}
+              name={mode === 'wall' ? 'wall_viewing_distance' : 'viewing_distance'}
+              type="range"
+              min="1.20"
+              max="5.00"
+              step="0.05"
+              value={defaultDistM}
+              class="w-full accent-[var(--accent)] cursor-pointer"
+            />
+            <div class="flex justify-between text-[11px] tabular-nums" style="font-family:var(--font-mono);color:var(--muted);">
+              <span data-scale="min">1.20 m</span>
+              <span data-scale="mid">3.00 m</span>
+              <span data-scale="max">5.00 m</span>
+            </div>
+          </div>
+
+          {mode === 'tv' && (
+            <div class="space-y-2 pt-2 border-t" style="border-color:var(--hairline);">
+              <span class="text-[11px] font-semibold block" style="color:var(--muted);">{t.roomPresetLabel}</span>
+              <div class="grid grid-cols-2 gap-1.5">
+                {t.roomPresets.map((rp) => (
+                  <button
+                    type="button"
+                    data-room-dist={rp.distM}
+                    data-room-diag={rp.diag}
+                    class="lsim-room-btn px-2.5 py-1.5 text-[11px] text-left border cursor-pointer transition-colors hover:border-[var(--accent)]"
+                    style="background:var(--bg);color:var(--ink);border-color:var(--hairline);font-family:var(--font-mono);"
+                  >
+                    {rp.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {mode === 'wall' && (
+            <>
+              <!-- Seated Eye Height Slider -->
+              <div class="space-y-2">
+                <div class="flex items-baseline justify-between gap-2">
+                  <label for={`${uid}-eye`} class="text-xs font-semibold" style="color:var(--ink-2);">{t.eyeHeightLabel}</label>
+                  <span data-out="eye" class="text-base font-semibold tabular-nums" style="font-family:var(--font-mono);color:var(--ink);">105 cm</span>
+                </div>
+                <input
+                  id={`${uid}-eye`}
+                  name="seated_eye_height"
+                  type="range"
+                  min="88"
+                  max="125"
+                  step="1"
+                  value="105"
+                  class="w-full accent-[var(--accent)] cursor-pointer"
+                />
+              </div>
+
+              <!-- Optional High Mantel / Console Clearance -->
+              <div class="space-y-3 pt-3 border-t" style="border-color:var(--hairline);">
+                <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+                  <span class="text-xs font-semibold" style="color:var(--ink);">{t.mantelToggleLabel}</span>
+                  <input id={`${uid}-mantel-toggle`} name="wall_raised_toggle" type="checkbox" class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+                </label>
+                <div data-mantel-wrap class="space-y-2 hidden">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <label for={`${uid}-mantel`} class="text-xs" style="color:var(--muted);">{t.mantelHeightLabel}</label>
+                    <span data-out="mantel" class="text-sm font-semibold tabular-nums" style="font-family:var(--font-mono);color:var(--ink);">130 cm</span>
+                  </div>
+                  <input
+                    id={`${uid}-mantel`}
+                    name="wall_mantel_height"
+                    type="range"
+                    min="95"
+                    max="160"
+                    step="2"
+                    value="130"
+                    class="w-full accent-[var(--accent)] cursor-pointer"
+                  />
+                </div>
+              </div>
+            </>
+          )}
+        </>
+      ) : (
+        <>
+          <!-- Monitor Presets & Continuous Diagonal Slider -->
+          <div class="space-y-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <label for={`${uid}-mon-diag`} class="text-xs font-semibold" style="color:var(--ink-2);">{t.sizeLabel}</label>
+              <span data-out="mon-diag" class="text-lg font-semibold tabular-nums" style="font-family:var(--font-mono);color:var(--ink);">
+                {defaultMonitorDiag}"
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5" style="font-family:var(--font-mono);">
+              {MONITOR_SPECS.map((m) => (
+                <button
+                  type="button"
+                  data-mon-id={m.id}
+                  aria-pressed={m.diagonal === defaultMonitorDiag ? 'true' : 'false'}
+                  class="lsim-mon-btn px-2 py-1.5 text-[11px] font-semibold border cursor-pointer transition-colors"
+                  style={m.diagonal === defaultMonitorDiag
+                    ? 'background:var(--ink);color:var(--bg);border-color:var(--ink);'
+                    : 'background:var(--bg);color:var(--ink);border-color:var(--hairline-strong);'}
+                >
+                  {m.diagonal}" {m.aspect}
+                </button>
+              ))}
+            </div>
+            <input
+              id={`${uid}-mon-diag`}
+              name="monitor_diagonal"
+              type="range"
+              min="24"
+              max="49"
+              step="1"
+              value={defaultMonitorDiag}
+              class="w-full accent-[var(--accent)] cursor-pointer"
+            />
+          </div>
+
+          <!-- Desk Depth Slider -->
+          <div class="space-y-2">
+            <div class="flex items-baseline justify-between gap-2">
+              <label for={`${uid}-desk`} class="text-xs font-semibold" style="color:var(--ink-2);">{t.deskDepthLabel}</label>
+              <span data-out="desk" class="text-lg font-semibold tabular-nums" style="font-family:var(--font-mono);color:var(--ink);">70 cm</span>
+            </div>
+            <input
+              id={`${uid}-desk`}
+              name="desk_depth"
+              type="range"
+              min="50"
+              max="100"
+              step="1"
+              value="70"
+              class="w-full accent-[var(--accent)] cursor-pointer"
+            />
+            <div class="grid grid-cols-4 gap-1.5 pt-1" style="font-family:var(--font-mono);">
+              {t.deskPresets.map((dp) => (
+                <button
+                  type="button"
+                  data-desk-preset={dp.depthCm}
+                  class="lsim-desk-btn py-1 text-[10.5px] border cursor-pointer hover:border-[var(--accent)]"
+                  style="background:var(--bg);color:var(--ink-2);border-color:var(--hairline);"
+                >
+                  {dp.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- VESA Arm Toggle -->
+          <div class="pt-3 border-t" style="border-color:var(--hairline);">
+            <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+              <span class="text-xs font-semibold" style="color:var(--ink);">{t.vesaArmLabel}</span>
+              <input id={`${uid}-arm`} name="vesa_arm" type="checkbox" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+            </label>
+          </div>
+        </>
+      )}
+
+      <!-- Live Verdict Callout -->
+      <div data-verdict-box class="p-4 border-l-2 space-y-1.5" style="background:var(--bg);border-color:var(--accent);">
+        <div class="flex items-center justify-between gap-2 text-xs font-semibold" style="font-family:var(--font-mono);">
+          <span data-out="verdict-badge" style="color:var(--accent);">--</span>
+          <span data-out="verdict-metric" class="tabular-nums" style="color:var(--ink);">--</span>
+        </div>
+        <p data-out="verdict-desc" class="text-xs leading-relaxed" style="color:var(--ink-2);">--</p>
+      </div>
+
+      <!-- Contextual Affiliate Hardware CTA -->
+      <div class="space-y-2 pt-1">
+        <div class="flex flex-wrap gap-2.5">
+          {mode === 'tv' && (
+            <>
+              <a
+                data-cta-primary
+                href={`${PARTNER_URLS['lg-g4-oled']}&pos=sim_${lang}_tv`}
+                target="_blank"
+                rel="sponsored nofollow noopener noreferrer"
+                class="inline-flex items-center px-4 py-2.5 text-xs font-semibold transition-opacity hover:opacity-90"
+                style="background:var(--accent);color:var(--accent-ink);font-family:var(--font-mono);"
+              >
+                {t.ctaPrimaryTvDark}
+              </a>
+              <a
+                href={`${PARTNER_URLS['sanus-mount']}&pos=sim_${lang}_mount`}
+                target="_blank"
+                rel="sponsored nofollow noopener noreferrer"
+                class="inline-flex items-center px-3.5 py-2.5 text-xs font-semibold border transition-colors hover:border-[var(--accent)]"
+                style="border-color:var(--hairline-strong);color:var(--ink);font-family:var(--font-mono);"
+              >
+                {t.ctaMount}
+              </a>
+            </>
+          )}
+          {mode === 'wall' && (
+            <>
+              <a
+                href={`${PARTNER_URLS['sanus-mount']}&pos=sim_${lang}_wall`}
+                target="_blank"
+                rel="sponsored nofollow noopener noreferrer"
+                class="inline-flex items-center px-4 py-2.5 text-xs font-semibold transition-opacity hover:opacity-90"
+                style="background:var(--accent);color:var(--accent-ink);font-family:var(--font-mono);"
+              >
+                {t.ctaMount}
+              </a>
+              <a
+                href={`${PARTNER_URLS['sonos-arc-ultra']}&pos=sim_${lang}_wall_audio`}
+                target="_blank"
+                rel="sponsored nofollow noopener noreferrer"
+                class="inline-flex items-center px-3.5 py-2.5 text-xs font-semibold border transition-colors hover:border-[var(--accent)]"
+                style="border-color:var(--hairline-strong);color:var(--ink);font-family:var(--font-mono);"
+              >
+                {t.ctaSoundbar}
+              </a>
+            </>
+          )}
+          {mode === 'monitor' && (
+            <>
+              <a
+                href={`${PARTNER_URLS['lg-g4-oled']}&pos=sim_${lang}_monitor`}
+                target="_blank"
+                rel="sponsored nofollow noopener noreferrer"
+                class="inline-flex items-center px-4 py-2.5 text-xs font-semibold transition-opacity hover:opacity-90"
+                style="background:var(--accent);color:var(--accent-ink);font-family:var(--font-mono);"
+              >
+                {t.ctaMonitor}
+              </a>
+              <a
+                href={`${PARTNER_URLS['sanus-mount']}&pos=sim_${lang}_monitor_mount`}
+                target="_blank"
+                rel="sponsored nofollow noopener noreferrer"
+                class="inline-flex items-center px-3.5 py-2.5 text-xs font-semibold border transition-colors hover:border-[var(--accent)]"
+                style="border-color:var(--hairline-strong);color:var(--ink);font-family:var(--font-mono);"
+              >
+                {t.ctaMount}
+              </a>
+            </>
+          )}
+        </div>
+        <p class="text-[11px]" style="color:var(--muted);">{t.disclosureShort}</p>
+      </div>
+    </div>
+
+    <!-- Right Stage Column: 1:1 Visual SVG + 4-Cell Telemetry -->
+    <div class="lg:col-span-7 flex flex-col justify-between" style="background:var(--bg-stage);">
+      <div class="p-4 sm:p-6 flex-1 flex flex-col justify-center">
+        {mode === 'tv' && (
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Front Elevation SVG -->
+            <div class="border p-3" style="background:var(--bg);border-color:var(--hairline);">
+              <div class="text-[10px] uppercase tracking-wider mb-2" style="font-family:var(--font-mono);color:var(--muted);">
+                {t.svg.elevationTitle}
+              </div>
+              <svg viewBox="0 0 360 230" class="w-full h-auto block" role="img" aria-label={t.svg.elevationTitle}>
+                <rect x="0" y="0" width="360" height="230" fill="var(--bg)" />
+                <line x1="14" y1="204" x2="346" y2="204" stroke="var(--hairline-strong)" stroke-width="1.2" />
+                <line x1="14" y1="122" x2="346" y2="122" stroke="var(--hairline-strong)" stroke-width="0.8" stroke-dasharray="3 4" />
+                <text x="18" y="116" fill="var(--muted)" font-size="8.5" font-family="var(--font-mono)">{t.svg.eyeLine} 106 cm</text>
+                <!-- Console -->
+                <rect data-svg="console" x="72" y="168" width="216" height="36" fill="var(--console-fill)" stroke="var(--console-stroke)" stroke-width="1" />
+                <text x="180" y="190" text-anchor="middle" fill="var(--muted)" font-size="8.5" font-family="var(--font-mono)" data-svg="console-txt">{t.svg.console}</text>
+                <!-- TV Panel -->
+                <rect data-svg="tv-rect" x="95" y="72" width="170" height="96" rx="1.5" fill="var(--screen-chassis)" stroke="var(--accent)" stroke-width="1.4" />
+                <circle data-svg="tv-ctr" cx="180" cy="120" r="2.8" fill="var(--accent)" />
+                <text data-svg="tv-diag-txt" x="180" y="115" text-anchor="middle" fill="#F2F1ED" font-size="18" font-family="var(--font-serif)">65"</text>
+                <text data-svg="tv-dim-txt" x="180" y="135" text-anchor="middle" fill="#D4D1C8" font-size="9" font-family="var(--font-mono)">143.9 × 80.9 cm</text>
+              </svg>
+            </div>
+
+            <!-- Top-Down Optical Cone SVG -->
+            <div class="border p-3" style="background:var(--bg);border-color:var(--hairline);">
+              <div class="text-[10px] uppercase tracking-wider mb-2" style="font-family:var(--font-mono);color:var(--muted);">
+                {t.svg.planTitle}
+              </div>
+              <svg viewBox="0 0 360 230" class="w-full h-auto block" role="img" aria-label={t.svg.planTitle}>
+                <rect x="0" y="0" width="360" height="230" fill="var(--bg)" />
+                <rect x="24" y="18" width="312" height="8" fill="var(--console-fill)" stroke="var(--hairline-strong)" stroke-width="0.8" />
+                <!-- THX & SMPTE Reference Lines -->
+                <line data-svg="thx-line" x1="34" y1="95" x2="326" y2="95" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="0.9" stroke-dasharray="3 3" />
+                <text data-svg="thx-lbl" x="322" y="91" text-anchor="end" fill="var(--accent)" font-size="8.5" font-family="var(--font-mono)">{t.svg.thxArc}</text>
+                <line data-svg="smpte-line" x1="34" y1="138" x2="326" y2="138" stroke="var(--muted)" stroke-opacity="0.55" stroke-width="0.9" stroke-dasharray="3 3" />
+                <text data-svg="smpte-lbl" x="322" y="134" text-anchor="end" fill="var(--muted)" font-size="8.5" font-family="var(--font-mono)">{t.svg.smpteArc}</text>
+                <!-- Live Viewing Cone -->
+                <polygon data-svg="cone" points="180,150 115,28 245,28" fill="var(--cone-fill-opt)" />
+                <line data-svg="ray-l" x1="180" y1="150" x2="115" y2="28" stroke="var(--accent)" stroke-width="1.3" />
+                <line data-svg="ray-r" x1="180" y1="150" x2="245" y2="28" stroke="var(--accent)" stroke-width="1.3" />
+                <rect data-svg="plan-tv" x="115" y="25" width="130" height="5" fill="var(--ink)" />
+                <!-- Sofa & Eye Marker -->
+                <rect data-svg="sofa" x="128" y="150" width="104" height="26" rx="3" fill="var(--sofa-fill)" stroke="var(--sofa-stroke)" stroke-width="1" />
+                <circle data-svg="eye-dot" cx="180" cy="150" r="4" fill="var(--accent)" />
+                <text data-svg="fov-txt" x="180" y="112" text-anchor="middle" fill="var(--ink)" font-size="20" font-family="var(--font-serif)">35.0°</text>
+                <text data-svg="dist-txt" x="180" y="206" text-anchor="middle" fill="var(--ink-2)" font-size="9.5" font-family="var(--font-mono)">2.20 m</text>
+              </svg>
+            </div>
+          </div>
+        )}
+
+        {mode === 'wall' && (
+          <div class="border p-3 sm:p-4" style="background:var(--bg);border-color:var(--hairline);">
+            <svg viewBox="0 0 540 280" class="w-full h-auto block" role="img" aria-label={t.svg.elevationTitle}>
+              <rect x="0" y="0" width="540" height="280" fill="var(--bg)" />
+              <line x1="20" y1="248" x2="520" y2="248" stroke="var(--ink)" stroke-width="1.4" />
+              <text x="24" y="264" fill="var(--muted)" font-size="9.5" font-family="var(--font-mono)">{t.svg.floor}</text>
+              <line x1="436" y1="20" x2="436" y2="248" stroke="var(--ink)" stroke-width="2" />
+              <text x="444" y="34" fill="var(--muted)" font-size="9.5" font-family="var(--font-mono)">{t.svg.wall}</text>
+              <!-- Sofa + Viewer -->
+              <rect x="48" y="206" width="84" height="42" fill="var(--sofa-fill)" stroke="var(--sofa-stroke)" stroke-width="1" />
+              <rect x="40" y="170" width="22" height="78" fill="var(--sofa-fill)" stroke="var(--sofa-stroke)" stroke-width="1" />
+              <circle data-svg="w-head" cx="84" cy="152" r="13" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2" />
+              <circle data-svg="w-eye" cx="95" cy="152" r="3" fill="var(--accent)" />
+              <text data-svg="w-eye-txt" x="28" y="135" fill="var(--ink)" font-size="9.5" font-family="var(--font-mono)">105 cm</text>
+              <line data-svg="w-eye-line" x1="95" y1="152" x2="436" y2="152" stroke="var(--muted)" stroke-width="0.9" stroke-dasharray="4 4" />
+              <!-- Optional Mantel -->
+              <g data-svg="w-mantel-g" style="display:none;">
+                <rect data-svg="w-mantel-box" x="402" y="130" width="34" height="118" fill="var(--console-fill)" stroke="var(--console-stroke)" stroke-width="1" />
+                <line data-svg="w-mantel-top" x1="394" y1="130" x2="436" y2="130" stroke="var(--ink)" stroke-width="2.2" />
+              </g>
+              <!-- TV Profile -->
+              <rect data-svg="w-tv" x="424" y="110" width="9" height="82" fill="var(--ink)" />
+              <circle data-svg="w-ctr" cx="424" cy="152" r="3.5" fill="var(--accent)" />
+              <circle data-svg="w-vesa" cx="436" cy="162" r="3.8" fill="var(--accent)" />
+              <!-- Sightline -->
+              <line data-svg="w-sight" x1="95" y1="152" x2="424" y2="152" stroke="var(--accent)" stroke-width="1.8" />
+              <text data-svg="w-angle-txt" x="258" y="142" text-anchor="middle" fill="var(--accent)" font-size="11" font-family="var(--font-mono)" font-weight="700">0.0°</text>
+              <!-- Right Callouts -->
+              <text data-svg="w-top-txt" x="446" y="114" fill="var(--muted)" font-size="9" font-family="var(--font-mono)">146 cm</text>
+              <text data-svg="w-ctr-txt" x="446" y="154" fill="var(--ink)" font-size="9.5" font-family="var(--font-mono)" font-weight="700">105 cm</text>
+              <text data-svg="w-vesa-txt" x="446" y="168" fill="var(--accent)" font-size="9" font-family="var(--font-mono)">{t.svg.vesa}</text>
+              <text data-svg="w-bot-txt" x="446" y="196" fill="var(--muted)" font-size="9" font-family="var(--font-mono)">64 cm</text>
+              <line x1="95" y1="236" x2="424" y2="236" stroke="var(--muted)" stroke-width="0.9" />
+              <text data-svg="w-dist-txt" x="260" y="230" text-anchor="middle" fill="var(--ink)" font-size="9.5" font-family="var(--font-mono)">2.50 m</text>
+            </svg>
+          </div>
+        )}
+
+        {mode === 'monitor' && (
+          <div class="border p-3 sm:p-4" style="background:var(--bg);border-color:var(--hairline);">
+            <svg viewBox="0 0 540 270" class="w-full h-auto block" role="img" aria-label={t.svg.planTitle}>
+              <rect x="0" y="0" width="540" height="270" fill="var(--bg)" />
+              <rect data-svg="m-desk" x="76" y="24" width="388" height="154" fill="var(--surface)" stroke="var(--hairline-strong)" stroke-width="1.2" />
+              <text data-svg="m-desk-lbl" x="88" y="42" fill="var(--muted)" font-size="9.5" font-family="var(--font-mono)">{t.svg.desk} 160 × 70 cm</text>
+              <rect data-svg="m-mon" x="176" y="42" width="188" height="8" fill="var(--ink)" />
+              <polygon data-svg="m-cone" points="270,206 176,50 364,50" fill="var(--cone-fill-opt)" />
+              <line data-svg="m-ray-l" x1="270" y1="206" x2="176" y2="50" stroke="var(--accent)" stroke-width="1.3" />
+              <line data-svg="m-ray-r" x1="270" y1="206" x2="364" y2="50" stroke="var(--accent)" stroke-width="1.3" />
+              <circle data-svg="m-eye" cx="270" cy="206" r="4.8" fill="var(--accent)" />
+              <text data-svg="m-fov-txt" x="270" y="128" text-anchor="middle" fill="var(--ink)" font-size="22" font-family="var(--font-serif)">55.3°</text>
+              <text data-svg="m-eye-txt" x="270" y="236" text-anchor="middle" fill="var(--ink-2)" font-size="10" font-family="var(--font-mono)">72 cm</text>
+            </svg>
+          </div>
+        )}
+      </div>
+
+      <!-- Bottom 4-Cell Live Telemetry Strip -->
+      <div
+        class="grid grid-cols-2 sm:grid-cols-4 border-t divide-y sm:divide-y-0 sm:divide-x"
+        style="border-color:var(--hairline);background:var(--surface);font-family:var(--font-mono);"
+      >
+        {mode === 'tv' && (
+          <>
+            <div class="p-3.5">
+              <div class="text-[10px]" style="color:var(--muted);">{t.fovLabel}</div>
+              <div data-kpi="1" class="text-lg font-semibold mt-1 tabular-nums" style="color:var(--accent);">--°</div>
+              <div data-kpi-sub="1" class="text-[10px] mt-0.5" style="color:var(--muted);">--</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[10px]" style="color:var(--muted);">{t.frameSizeLabel}</div>
+              <div data-kpi="2" class="text-sm font-semibold mt-1.5 tabular-nums" style="color:var(--ink);">--</div>
+              <div data-kpi-sub="2" class="text-[10px] mt-0.5" style="color:var(--muted);">--</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[10px]" style="color:var(--muted);">{t.acuityLabel}</div>
+              <div data-kpi="3" class="text-lg font-semibold mt-1 tabular-nums" style="color:var(--ink);">-- PPD</div>
+              <div data-kpi-sub="3" class="text-[10px] mt-0.5" style="color:var(--muted);">--</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[10px]" style="color:var(--muted);">{t.thxRefLabel}</div>
+              <div data-kpi="4" class="text-sm font-semibold mt-1.5 tabular-nums" style="color:var(--ink);">--</div>
+              <div data-kpi-sub="4" class="text-[10px] mt-0.5" style="color:var(--muted);">--</div>
+            </div>
+          </>
+        )}
+
+        {mode === 'wall' && (
+          <>
+            <div class="p-3.5">
+              <div class="text-[10px]" style="color:var(--muted);">{t.mountCenterLabel}</div>
+              <div data-kpi="1" class="text-lg font-semibold mt-1 tabular-nums" style="color:var(--ink);">105.0 cm</div>
+              <div data-kpi-sub="1" class="text-[10px] mt-0.5" style="color:var(--muted);">--</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[10px]" style="color:var(--muted);">{t.bottomClearanceLabel}</div>
+              <div data-kpi="2" class="text-lg font-semibold mt-1 tabular-nums" style="color:var(--ink);">--</div>
+              <div data-kpi-sub="2" class="text-[10px] mt-0.5" style="color:var(--muted);">--</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[10px]" style="color:var(--muted);">{t.vesaBoltLabel}</div>
+              <div data-kpi="3" class="text-lg font-semibold mt-1 tabular-nums" style="color:var(--accent);">--</div>
+              <div data-kpi-sub="3" class="text-[10px] mt-0.5" style="color:var(--muted);">--</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[10px]" style="color:var(--muted);">{t.tiltAngleLabel}</div>
+              <div data-kpi="4" class="text-lg font-semibold mt-1 tabular-nums" style="color:var(--ink);">0.0°</div>
+              <div data-kpi-sub="4" class="text-[10px] mt-0.5" style="color:var(--muted);">--</div>
+            </div>
+          </>
+        )}
+
+        {mode === 'monitor' && (
+          <>
+            <div class="p-3.5">
+              <div class="text-[10px]" style="color:var(--muted);">{t.fovLabel}</div>
+              <div data-kpi="1" class="text-lg font-semibold mt-1 tabular-nums" style="color:var(--accent);">--°</div>
+              <div data-kpi-sub="1" class="text-[10px] mt-0.5" style="color:var(--muted);">--</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[10px]" style="color:var(--muted);">{t.ppiLabel}</div>
+              <div data-kpi="2" class="text-sm font-semibold mt-1.5 tabular-nums" style="color:var(--ink);">--</div>
+              <div data-kpi-sub="2" class="text-[10px] mt-0.5" style="color:var(--muted);">--</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[10px]" style="color:var(--muted);">{t.eyeDistanceLabel}</div>
+              <div data-kpi="3" class="text-lg font-semibold mt-1 tabular-nums" style="color:var(--ink);">--</div>
+              <div data-kpi-sub="3" class="text-[10px] mt-0.5" style="color:var(--muted);">--</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[10px]" style="color:var(--muted);">{t.frameSizeLabel}</div>
+              <div data-kpi="4" class="text-sm font-semibold mt-1.5 tabular-nums" style="color:var(--ink);">--</div>
+              <div data-kpi-sub="4" class="text-[10px] mt-0.5" style="color:var(--muted);">--</div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script
+  is:inline
+  define:vars={{
+    uid,
+    lang,
+    mode,
+    widthFactor: OPTICAL_CONSTANTS.widthFactor,
+    heightFactor: OPTICAL_CONSTANTS.heightFactor,
+    uhdPx: OPTICAL_CONSTANTS.uhdHorizontalPx,
+    vesaLookup,
+    monitorPayload,
+    verdicts: t.verdicts,
+    svgStrings: t.svg,
+    ctaDarkUrl: `${PARTNER_URLS['lg-g4-oled']}&pos=sim_${lang}_tv_dark`,
+    ctaBrightUrl: `${PARTNER_URLS['samsung-s95d']}&pos=sim_${lang}_tv_bright`,
+    ctaDarkLabel: t.ctaPrimaryTvDark,
+    ctaBrightLabel: t.ctaPrimaryTvBright,
+    smpteRefLabel: t.smpteRefLabel,
+    acuityCutoffLabel: t.acuityCutoffLabel,
+    topEdgeLabel: t.topEdgeLabel,
+  }}
+>
+  (function () {
+    var root = document.getElementById(uid);
+    if (!root) return;
+
+    var state = {
+      unit: 'metric',
+      env: 'dark',
+      diag: Number((root.querySelector('#' + uid + '-diag') || {}).value || 65),
+      distM: Number((root.querySelector('#' + uid + '-dist') || {}).value || 2.3),
+      eyeCm: Number((root.querySelector('#' + uid + '-eye') || {}).value || 105),
+      mantelOn: false,
+      mantelCm: Number((root.querySelector('#' + uid + '-mantel') || {}).value || 130),
+      monDiag: Number((root.querySelector('#' + uid + '-mon-diag') || {}).value || 34),
+      monAspect: '21:9',
+      monArW: 21,
+      monArH: 9,
+      deskCm: Number((root.querySelector('#' + uid + '-desk') || {}).value || 70),
+      res: '4k',
+      hasArm: true,
+    };
+
+    function q(sel) { return root.querySelector(sel); }
+    function qa(sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+
+    function fmtM(m) {
+      return state.unit === 'metric' ? m.toFixed(2) + ' m' : (m / 0.3048).toFixed(1) + ' ft';
+    }
+    function fmtCm(cm) {
+      return state.unit === 'metric' ? cm.toFixed(1) + ' cm' : (cm / 2.54).toFixed(1) + ' in';
+    }
+    function fmtCmInt(cm) {
+      return state.unit === 'metric' ? Math.round(cm) + ' cm' : (cm / 2.54).toFixed(1) + ' in';
+    }
+    function fmtDiag(d) {
+      return lang === 'ja' ? d + '型 (' + Math.round(d * 2.54) + ' cm)' : d + ' Zoll (' + Math.round(d * 2.54) + ' cm)';
+    }
+
+    function getVesaInfo(d) {
+      var exact = vesaLookup.find(function (v) { return v.diagonal === d; });
+      if (exact) return exact;
+      if (d <= 55) return { vesaMm: '300 × 200', vesaOffset: 8, consoleMinWidthCm: Math.round(d * 2.54 * widthFactor + 20) };
+      if (d <= 70) return { vesaMm: '300 × 300', vesaOffset: 10, consoleMinWidthCm: Math.round(d * 2.54 * widthFactor + 21) };
+      if (d <= 88) return { vesaMm: '400 × 400', vesaOffset: 13, consoleMinWidthCm: Math.round(d * 2.54 * widthFactor + 22) };
+      return { vesaMm: '600 × 400', vesaOffset: 16, consoleMinWidthCm: Math.round(d * 2.54 * widthFactor + 24) };
+    }
+
+    function calcHfov(wCm, dCm) {
+      return (2 * Math.atan(wCm / (2 * Math.max(35, dCm))) * 180) / Math.PI;
+    }
+
+    function calcDistMForAngle(wCm, deg) {
+      var rad = (deg * Math.PI) / 180;
+      return wCm / (2 * Math.tan(rad / 2)) / 100;
+    }
+
+    function setText(sel, val) {
+      var el = q(sel);
+      if (el) el.textContent = val;
+    }
+
+    function renderTv() {
+      var wCm = state.diag * 2.54 * widthFactor;
+      var hCm = state.diag * 2.54 * heightFactor;
+      var areaM2 = (wCm * hCm) / 10000;
+      var hfov = calcHfov(wCm, state.distM * 100);
+      var ppd = Math.round(uhdPx / Math.max(1, hfov));
+      var thxM = calcDistMForAngle(wCm, 40);
+      var smpteM = calcDistMForAngle(wCm, 30);
+      var max4kM = calcDistMForAngle(wCm, 32);
+      var vesa = getVesaInfo(state.diag);
+
+      setText('[data-out="diag"]', fmtDiag(state.diag));
+      setText('[data-out="dist"]', fmtM(state.distM) + (state.unit === 'metric' ? ' (' + (state.distM / 0.3048).toFixed(1) + ' ft)' : ' (' + state.distM.toFixed(2) + ' m)'));
+      setText('[data-scale="min"]', fmtM(1.2));
+      setText('[data-scale="mid"]', fmtM(3.0));
+      setText('[data-scale="max"]', fmtM(5.0));
+
+      var v;
+      if (hfov > 44) v = verdicts.tvTooClose;
+      else if (hfov >= 36) v = verdicts.tvThx;
+      else if (hfov >= 32) v = verdicts.tvSweet;
+      else if (hfov >= 29.5) v = verdicts.tvSmpte;
+      else v = verdicts.tvTooSmall;
+
+      setText('[data-out="verdict-badge"]', v.badge);
+      setText('[data-out="verdict-metric"]', hfov.toFixed(1) + '° · ' + ppd + ' PPD');
+      setText('[data-out="verdict-desc"]', v.desc);
+
+      setText('[data-kpi="1"]', hfov.toFixed(1) + '°');
+      setText('[data-kpi-sub="1"]', smpteRefLabel + ': ' + fmtM(smpteM));
+      setText('[data-kpi="2"]', fmtCm(wCm) + ' × ' + fmtCm(hCm));
+      setText('[data-kpi-sub="2"]', areaM2.toFixed(2) + ' m²');
+      setText('[data-kpi="3"]', ppd + ' PPD');
+      setText('[data-kpi-sub="3"]', acuityCutoffLabel + ': ' + fmtM(max4kM));
+      setText('[data-kpi="4"]', fmtM(thxM));
+      setText('[data-kpi-sub="4"]', 'VESA ' + vesa.vesaMm + ' mm');
+
+      var cta = q('[data-cta-primary]');
+      if (cta) {
+        cta.setAttribute('href', state.env === 'bright' ? ctaBrightUrl : ctaDarkUrl);
+        cta.textContent = state.env === 'bright' ? ctaBrightLabel : ctaDarkLabel;
+      }
+
+      // Elevation SVG scaling (1.15 px per cm)
+      var scale = 0.82;
+      var tvW = Math.min(250, wCm * scale);
+      var tvH = Math.min(130, hCm * scale);
+      var tvX = 180 - tvW / 2;
+      var tvY = Math.max(20, 122 - tvH / 2);
+      var conW = Math.min(290, vesa.consoleMinWidthCm * scale);
+      var tvRect = q('[data-svg="tv-rect"]');
+      var tvCtr = q('[data-svg="tv-ctr"]');
+      var conEl = q('[data-svg="console"]');
+      if (tvRect) {
+        tvRect.setAttribute('x', tvX.toFixed(1));
+        tvRect.setAttribute('y', tvY.toFixed(1));
+        tvRect.setAttribute('width', tvW.toFixed(1));
+        tvRect.setAttribute('height', tvH.toFixed(1));
+      }
+      if (tvCtr) tvCtr.setAttribute('cy', (tvY + tvH / 2).toFixed(1));
+      if (conEl) {
+        conEl.setAttribute('x', (180 - conW / 2).toFixed(1));
+        conEl.setAttribute('width', conW.toFixed(1));
+      }
+      setText('[data-svg="tv-diag-txt"]', lang === 'ja' ? state.diag + '型' : state.diag + '"');
+      setText('[data-svg="tv-dim-txt"]', fmtCm(wCm) + ' × ' + fmtCm(hCm));
+      setText('[data-svg="console-txt"]', svgStrings.console + ' ≥ ' + fmtCmInt(vesa.consoleMinWidthCm));
+
+      // Top-down Plan SVG (38 px per meter)
+      var pxM = 34;
+      var planW = Math.min(210, (wCm / 100) * pxM * 1.9);
+      var xL = 180 - planW / 2;
+      var xR = 180 + planW / 2;
+      var eyeY = Math.min(186, Math.max(58, 28 + state.distM * pxM));
+      var thxY = Math.min(182, Math.max(48, 28 + thxM * pxM));
+      var smpteY = Math.min(194, Math.max(60, 28 + smpteM * pxM));
+
+      var pTv = q('[data-svg="plan-tv"]');
+      var cone = q('[data-svg="cone"]');
+      var rayL = q('[data-svg="ray-l"]');
+      var rayR = q('[data-svg="ray-r"]');
+      var sofa = q('[data-svg="sofa"]');
+      var eyeDot = q('[data-svg="eye-dot"]');
+      var thxLine = q('[data-svg="thx-line"]');
+      var thxLbl = q('[data-svg="thx-lbl"]');
+      var smpteLine = q('[data-svg="smpte-line"]');
+      var smpteLbl = q('[data-svg="smpte-lbl"]');
+      if (pTv) { pTv.setAttribute('x', xL.toFixed(1)); pTv.setAttribute('width', planW.toFixed(1)); }
+      if (cone) cone.setAttribute('points', '180,' + eyeY.toFixed(1) + ' ' + xL.toFixed(1) + ',30 ' + xR.toFixed(1) + ',30');
+      if (rayL) { rayL.setAttribute('y1', eyeY.toFixed(1)); rayL.setAttribute('x2', xL.toFixed(1)); }
+      if (rayR) { rayR.setAttribute('y1', eyeY.toFixed(1)); rayR.setAttribute('x2', xR.toFixed(1)); }
+      if (sofa) sofa.setAttribute('y', eyeY.toFixed(1));
+      if (eyeDot) eyeDot.setAttribute('cy', eyeY.toFixed(1));
+      if (thxLine) { thxLine.setAttribute('y1', thxY.toFixed(1)); thxLine.setAttribute('y2', thxY.toFixed(1)); }
+      if (thxLbl) thxLbl.setAttribute('y', (thxY - 4).toFixed(1));
+      if (smpteLine) { smpteLine.setAttribute('y1', smpteY.toFixed(1)); smpteLine.setAttribute('y2', smpteY.toFixed(1)); }
+      if (smpteLbl) smpteLbl.setAttribute('y', (smpteY - 4).toFixed(1));
+      var fovTxt = q('[data-svg="fov-txt"]');
+      if (fovTxt) { fovTxt.setAttribute('y', Math.max(70, (30 + eyeY) / 2 + 8).toFixed(1)); fovTxt.textContent = hfov.toFixed(1) + '°'; }
+      setText('[data-svg="dist-txt"]', fmtM(state.distM));
+    }
+
+    function renderWall() {
+      var hCm = state.diag * 2.54 * heightFactor;
+      var vesa = getVesaInfo(state.diag);
+      var centerCm = state.eyeCm;
+      var bottomCm = centerCm - hCm / 2;
+      if (state.mantelOn) {
+        var minBottom = state.mantelCm + 12;
+        if (bottomCm < minBottom) {
+          bottomCm = minBottom;
+          centerCm = bottomCm + hCm / 2;
+        }
+      }
+      var topCm = centerCm + hCm / 2;
+      var vesaCm = centerCm - vesa.vesaOffset;
+      var tiltDeg = (Math.atan((centerCm - state.eyeCm) / (state.distM * 100)) * 180) / Math.PI;
+
+      setText('[data-out="diag"]', fmtDiag(state.diag));
+      setText('[data-out="dist"]', fmtM(state.distM));
+      setText('[data-out="eye"]', fmtCmInt(state.eyeCm));
+      setText('[data-out="mantel"]', fmtCmInt(state.mantelCm));
+      setText('[data-scale="min"]', fmtM(1.2));
+      setText('[data-scale="mid"]', fmtM(3.0));
+      setText('[data-scale="max"]', fmtM(5.0));
+
+      var isDanger = tiltDeg > 15;
+      var isWarn = tiltDeg > 10 && tiltDeg <= 15;
+      var v = isDanger ? verdicts.wallDanger : isWarn ? verdicts.wallWarn : verdicts.wallPass;
+      var col = isDanger ? '#B91C1C' : isWarn ? '#B45309' : 'var(--accent)';
+
+      var box = q('[data-verdict-box]');
+      var badge = q('[data-out="verdict-badge"]');
+      if (box) box.style.borderColor = col;
+      if (badge) { badge.style.color = col; badge.textContent = v.badge; }
+      setText('[data-out="verdict-metric"]', (tiltDeg >= 0 ? '+' : '') + tiltDeg.toFixed(1) + '°');
+      setText('[data-out="verdict-desc"]', v.desc);
+
+      setText('[data-kpi="1"]', fmtCm(centerCm));
+      setText('[data-kpi-sub="1"]', topEdgeLabel + ': ' + fmtCm(topCm));
+      setText('[data-kpi="2"]', fmtCm(bottomCm));
+      setText('[data-kpi-sub="2"]', state.unit === 'metric' ? (bottomCm / 2.54).toFixed(1) + ' in' : bottomCm.toFixed(1) + ' cm');
+      setText('[data-kpi="3"]', fmtCm(vesaCm));
+      setText('[data-kpi-sub="3"]', 'VESA ' + vesa.vesaMm + ' mm');
+      setText('[data-kpi="4"]', (tiltDeg >= 0 ? '+' : '') + tiltDeg.toFixed(1) + '°');
+      setText('[data-kpi-sub="4"]', lang === 'ja' ? '上限 15°' : 'max. 15°');
+
+      var mantelWrap = q('[data-mantel-wrap]');
+      if (mantelWrap) mantelWrap.classList.toggle('hidden', !state.mantelOn);
+
+      // Update side elevation SVG
+      var floorY = 248;
+      var pxCm = 0.84;
+      var eyeY = Math.max(44, Math.min(208, floorY - state.eyeCm * pxCm));
+      var tvH = hCm * pxCm;
+      var tvBotY = Math.max(58, floorY - bottomCm * pxCm);
+      var tvTopY = Math.max(16, tvBotY - tvH);
+      var tvCtrY = tvTopY + tvH / 2;
+      var vesaY = Math.min(tvBotY - 4, floorY - vesaCm * pxCm);
+
+      var head = q('[data-svg="w-head"]');
+      var eye = q('[data-svg="w-eye"]');
+      var eyeLbl = q('[data-svg="w-eye-txt"]');
+      var eyeLine = q('[data-svg="w-eye-line"]');
+      var tv = q('[data-svg="w-tv"]');
+      var ctr = q('[data-svg="w-ctr"]');
+      var vDot = q('[data-svg="w-vesa"]');
+      var sight = q('[data-svg="w-sight"]');
+      var angTxt = q('[data-svg="w-angle-txt"]');
+      if (head) head.setAttribute('cy', eyeY.toFixed(1));
+      if (eye) eye.setAttribute('cy', eyeY.toFixed(1));
+      if (eyeLbl) { eyeLbl.setAttribute('y', (eyeY - 16).toFixed(1)); eyeLbl.textContent = fmtCmInt(state.eyeCm); }
+      if (eyeLine) { eyeLine.setAttribute('y1', eyeY.toFixed(1)); eyeLine.setAttribute('y2', eyeY.toFixed(1)); }
+      if (tv) { tv.setAttribute('y', tvTopY.toFixed(1)); tv.setAttribute('height', tvH.toFixed(1)); }
+      if (ctr) ctr.setAttribute('cy', tvCtrY.toFixed(1));
+      if (vDot) vDot.setAttribute('cy', vesaY.toFixed(1));
+      if (sight) { sight.setAttribute('y1', eyeY.toFixed(1)); sight.setAttribute('y2', tvCtrY.toFixed(1)); sight.setAttribute('stroke', col); }
+      if (angTxt) {
+        angTxt.setAttribute('y', (((eyeY + tvCtrY) / 2) - 8).toFixed(1));
+        angTxt.setAttribute('fill', col);
+        angTxt.textContent = svgStrings.sightline + ' ' + (tiltDeg >= 0 ? '+' : '') + tiltDeg.toFixed(1) + '°';
+      }
+      var topTxt = q('[data-svg="w-top-txt"]');
+      var ctrTxt = q('[data-svg="w-ctr-txt"]');
+      var vesaTxt = q('[data-svg="w-vesa-txt"]');
+      var botTxt = q('[data-svg="w-bot-txt"]');
+      if (topTxt) { topTxt.setAttribute('y', Math.max(24, tvTopY + 5).toFixed(1)); topTxt.textContent = fmtCmInt(topCm); }
+      if (ctrTxt) { ctrTxt.setAttribute('y', tvCtrY.toFixed(1)); ctrTxt.textContent = fmtCmInt(centerCm); }
+      if (vesaTxt) { vesaTxt.setAttribute('y', (vesaY + 11).toFixed(1)); vesaTxt.textContent = 'VESA ' + fmtCmInt(vesaCm); }
+      if (botTxt) { botTxt.setAttribute('y', Math.min(244, tvBotY + 8).toFixed(1)); botTxt.textContent = fmtCmInt(bottomCm); }
+      setText('[data-svg="w-dist-txt"]', fmtM(state.distM));
+
+      var mG = q('[data-svg="w-mantel-g"]');
+      if (mG) {
+        mG.style.display = state.mantelOn ? 'block' : 'none';
+        if (state.mantelOn) {
+          var mY = floorY - state.mantelCm * pxCm;
+          var mBox = q('[data-svg="w-mantel-box"]');
+          var mTop = q('[data-svg="w-mantel-top"]');
+          if (mBox) { mBox.setAttribute('y', mY.toFixed(1)); mBox.setAttribute('height', Math.max(16, floorY - mY).toFixed(1)); }
+          if (mTop) { mTop.setAttribute('y1', mY.toFixed(1)); mTop.setAttribute('y2', mY.toFixed(1)); }
+        }
+      }
+    }
+
+    function renderMonitor() {
+      var arW = state.monArW;
+      var arH = state.monArH;
+      var diagCm = state.monDiag * 2.54;
+      var hyp = Math.sqrt(arW * arW + arH * arH);
+      var wCm = diagCm * (arW / hyp);
+      var hCm = diagCm * (arH / hyp);
+      var pxW = state.res === '1080p' ? (arW === 32 ? 3840 : arW === 21 ? 2560 : 1920)
+        : state.res === '1440p' ? (arW === 32 ? 5120 : arW === 21 ? 3440 : 2560)
+        : (arW === 32 ? 7680 : arW === 21 ? 5120 : 3840);
+      var pxH = state.res === '1080p' ? 1080 : state.res === '1440p' ? 1440 : 2160;
+      var ppi = Math.round(Math.sqrt(pxW * pxW + pxH * pxH) / state.monDiag);
+      var standOffset = state.hasArm ? 8 : 18;
+      var eyeCm = Math.max(40, state.deskCm - standOffset + 10);
+      var hfov = calcHfov(wCm, eyeCm);
+      var ppd = Math.round(pxW / Math.max(1, hfov));
+      var idealEyeCm = Math.round(wCm / (2 * Math.tan((50 * Math.PI) / 360)));
+
+      setText('[data-out="mon-diag"]', state.monDiag + '" (' + state.monAspect + ')');
+      setText('[data-out="desk"]', fmtCmInt(state.deskCm));
+
+      var isPass = hfov <= 58.5 && ppd >= 52;
+      var isTight = !isPass && hfov <= 67;
+      var v = isPass ? verdicts.monPass : isTight ? verdicts.monTight : verdicts.monDanger;
+      var col = isPass ? 'var(--accent)' : isTight ? '#B45309' : '#B91C1C';
+      var box = q('[data-verdict-box]');
+      var badge = q('[data-out="verdict-badge"]');
+      if (box) box.style.borderColor = col;
+      if (badge) { badge.style.color = col; badge.textContent = v.badge; }
+      setText('[data-out="verdict-metric"]', hfov.toFixed(1) + '° · ' + ppd + ' PPD');
+      setText('[data-out="verdict-desc"]', v.desc);
+
+      setText('[data-kpi="1"]', hfov.toFixed(1) + '°');
+      setText('[data-kpi-sub="1"]', lang === 'ja' ? '推奨 58°以下' : 'ideal ≤ 58°');
+      setText('[data-kpi="2"]', ppi + ' PPI / ' + ppd + ' PPD');
+      setText('[data-kpi-sub="2"]', pxW + ' × ' + pxH);
+      setText('[data-kpi="3"]', fmtCmInt(eyeCm));
+      setText('[data-kpi-sub="3"]', (lang === 'ja' ? '目安 ' : 'Ideal ≥ ') + fmtCmInt(idealEyeCm));
+      setText('[data-kpi="4"]', fmtCm(wCm) + ' × ' + fmtCm(hCm));
+      setText('[data-kpi-sub="4"]', state.monAspect);
+
+      // Update top-down desk SVG
+      var px = 2.05;
+      var deskH = Math.min(182, Math.max(104, state.deskCm * px));
+      var monW = Math.min(340, wCm * px);
+      var monY = 24 + standOffset * px * 0.65;
+      var eyeY = Math.min(226, 24 + deskH + 20);
+      var xL = 270 - monW / 2;
+      var xR = 270 + monW / 2;
+
+      var dRect = q('[data-svg="m-desk"]');
+      var mBar = q('[data-svg="m-mon"]');
+      var cone = q('[data-svg="m-cone"]');
+      var rL = q('[data-svg="m-ray-l"]');
+      var rR = q('[data-svg="m-ray-r"]');
+      var eye = q('[data-svg="m-eye"]');
+      var fovTxt = q('[data-svg="m-fov-txt"]');
+      var eyeTxt = q('[data-svg="m-eye-txt"]');
+      if (dRect) dRect.setAttribute('height', deskH.toFixed(1));
+      setText('[data-svg="m-desk-lbl"]', svgStrings.desk + ' 160 × ' + fmtCmInt(state.deskCm));
+      if (mBar) { mBar.setAttribute('x', xL.toFixed(1)); mBar.setAttribute('y', monY.toFixed(1)); mBar.setAttribute('width', monW.toFixed(1)); }
+      if (cone) cone.setAttribute('points', '270,' + eyeY.toFixed(1) + ' ' + xL.toFixed(1) + ',' + (monY + 8).toFixed(1) + ' ' + xR.toFixed(1) + ',' + (monY + 8).toFixed(1));
+      if (rL) { rL.setAttribute('y1', eyeY.toFixed(1)); rL.setAttribute('x2', xL.toFixed(1)); rL.setAttribute('y2', (monY + 8).toFixed(1)); }
+      if (rR) { rR.setAttribute('y1', eyeY.toFixed(1)); rR.setAttribute('x2', xR.toFixed(1)); rR.setAttribute('y2', (monY + 8).toFixed(1)); }
+      if (eye) eye.setAttribute('cy', eyeY.toFixed(1));
+      if (fovTxt) { fovTxt.setAttribute('y', ((monY + eyeY) / 2 + 6).toFixed(1)); fovTxt.textContent = hfov.toFixed(1) + '°'; }
+      if (eyeTxt) { eyeTxt.setAttribute('y', Math.min(256, eyeY + 24).toFixed(1)); eyeTxt.textContent = fmtCmInt(eyeCm); }
+    }
+
+    function render() {
+      if (mode === 'tv') renderTv();
+      else if (mode === 'wall') renderWall();
+      else renderMonitor();
+    }
+
+    // Bind Unit Buttons
+    qa('.lsim-unit-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.unit = btn.getAttribute('data-unit') === 'imperial' ? 'imperial' : 'metric';
+        qa('.lsim-unit-btn').forEach(function (b) {
+          var active = b.getAttribute('data-unit') === state.unit;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.style.background = active ? 'var(--ink)' : 'transparent';
+          b.style.color = active ? 'var(--bg)' : 'var(--ink-2)';
+        });
+        render();
+      });
+    });
+
+    // Bind Env Buttons
+    qa('.lsim-env-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.env = btn.getAttribute('data-env') === 'bright' ? 'bright' : 'dark';
+        qa('.lsim-env-btn').forEach(function (b) {
+          var active = b.getAttribute('data-env') === state.env;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.style.background = active ? 'var(--ink)' : 'transparent';
+          b.style.color = active ? 'var(--bg)' : 'var(--ink-2)';
+        });
+        render();
+      });
+    });
+
+    // Bind TV / Wall Controls
+    var diagSlider = q('#' + uid + '-diag');
+    var distSlider = q('#' + uid + '-dist');
+    var eyeSlider = q('#' + uid + '-eye');
+    var mantelToggle = q('#' + uid + '-mantel-toggle');
+    var mantelSlider = q('#' + uid + '-mantel');
+
+    function syncDiagBtns() {
+      qa('.lsim-diag-btn').forEach(function (b) {
+        var active = Number(b.getAttribute('data-preset-diag')) === state.diag;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.style.background = active ? 'var(--ink)' : 'var(--bg)';
+        b.style.color = active ? 'var(--bg)' : 'var(--ink)';
+        b.style.borderColor = active ? 'var(--ink)' : 'var(--hairline-strong)';
+      });
+    }
+
+    qa('.lsim-diag-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.diag = Number(btn.getAttribute('data-preset-diag'));
+        if (diagSlider) diagSlider.value = String(state.diag);
+        syncDiagBtns();
+        render();
+      });
+    });
+    if (diagSlider) diagSlider.addEventListener('input', function () { state.diag = Number(diagSlider.value); syncDiagBtns(); render(); });
+    if (distSlider) distSlider.addEventListener('input', function () { state.distM = Number(distSlider.value); render(); });
+    if (eyeSlider) eyeSlider.addEventListener('input', function () { state.eyeCm = Number(eyeSlider.value); render(); });
+    if (mantelToggle) mantelToggle.addEventListener('change', function () { state.mantelOn = Boolean(mantelToggle.checked); render(); });
+    if (mantelSlider) mantelSlider.addEventListener('input', function () { state.mantelCm = Number(mantelSlider.value); render(); });
+
+    qa('.lsim-room-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.distM = Number(btn.getAttribute('data-room-dist'));
+        state.diag = Number(btn.getAttribute('data-room-diag'));
+        if (distSlider) distSlider.value = String(state.distM);
+        if (diagSlider) diagSlider.value = String(state.diag);
+        syncDiagBtns();
+        render();
+      });
+    });
+
+    // Bind Monitor Controls
+    var monSlider = q('#' + uid + '-mon-diag');
+    var deskSlider = q('#' + uid + '-desk');
+    var armCb = q('#' + uid + '-arm');
+
+    function syncMonBtns() {
+      qa('.lsim-mon-btn').forEach(function (b) {
+        var m = monitorPayload.find(function (x) { return x.id === b.getAttribute('data-mon-id'); });
+        var active = m && m.diagonal === state.monDiag && m.aspect === state.monAspect;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.style.background = active ? 'var(--ink)' : 'var(--bg)';
+        b.style.color = active ? 'var(--bg)' : 'var(--ink)';
+        b.style.borderColor = active ? 'var(--ink)' : 'var(--hairline-strong)';
+      });
+    }
+
+    qa('.lsim-mon-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var m = monitorPayload.find(function (x) { return x.id === btn.getAttribute('data-mon-id'); });
+        if (!m) return;
+        state.monDiag = m.diagonal;
+        state.monAspect = m.aspect;
+        state.monArW = m.arW;
+        state.monArH = m.arH;
+        if (monSlider) monSlider.value = String(state.monDiag);
+        syncMonBtns();
+        render();
+      });
+    });
+    if (monSlider) {
+      monSlider.addEventListener('input', function () {
+        state.monDiag = Number(monSlider.value);
+        if (state.monDiag >= 48) { state.monAspect = '32:9'; state.monArW = 32; state.monArH = 9; }
+        else if (state.monDiag >= 34 && state.monDiag <= 38) { state.monAspect = '21:9'; state.monArW = 21; state.monArH = 9; }
+        else { state.monAspect = '16:9'; state.monArW = 16; state.monArH = 9; }
+        syncMonBtns();
+        render();
+      });
+    }
+    if (deskSlider) deskSlider.addEventListener('input', function () { state.deskCm = Number(deskSlider.value); render(); });
+    if (armCb) armCb.addEventListener('change', function () { state.hasArm = Boolean(armCb.checked); render(); });
+    qa('.lsim-desk-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.deskCm = Number(btn.getAttribute('data-desk-preset'));
+        if (deskSlider) deskSlider.value = String(state.deskCm);
+        render();
+      });
+    });
+    qa('.lsim-res-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.res = btn.getAttribute('data-res') || '4k';
+        qa('.lsim-res-btn').forEach(function (b) {
+          var active = b.getAttribute('data-res') === state.res;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.style.background = active ? 'var(--ink)' : 'transparent';
+          b.style.color = active ? 'var(--bg)' : 'var(--ink-2)';
+        });
+        render();
+      });
+    });
+
+    render();
+  })();
+</script>

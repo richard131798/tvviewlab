@@ -1,0 +1,2688 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+
+const ctaPrefix = (SITE.primaryCtaHref || '/editor/').replace(/\/+$/, '') || '/editor';
+const isPaidSite = SITE.monetization === 'paid' || SITE.monetization === 'hybrid';
+const defaultExcludePaths = isPaidSite
+  ? Array.from(new Set(['/', ctaPrefix, '/admin', '/submit', '/checkout', '/privacy', '/terms', '/refund'])).join(',')
+  : '/admin,/submit,/checkout,/privacy,/terms,/refund';
+const defaultAdsEnabled = SITE.monetization === 'ads' ? '1' : '0';
+const blogBasePath = ((SITE as any).blogBasePath || '/guides').replace(/\/+$/, '') || '/guides';
+const radarProf = (SITE as any).radarProfile || { subreddits: ['smallbusiness'], seedKeywords: [], photoFallbackQuery: 'workspace checklist desk' };
+
+const adminDefaultsJson = JSON.stringify({
+  slug: SITE.slug,
+  name: SITE.name,
+  initials: SITE.initials,
+  domain: SITE.domain,
+  url: SITE.url,
+  email: SITE.email,
+  priceUsd: SITE.priceUsd,
+  priceDisplay: SITE.priceDisplay,
+  blogBasePath,
+  primaryCtaHref: SITE.primaryCtaHref || '/editor/',
+  primaryCtaLabel: (SITE as any).primaryCtaLabel || 'Open Free Tool →',
+  defaultExcludePaths,
+  defaultAdsEnabled,
+  monetization: SITE.monetization,
+  defaultAiStyle: {
+    article: {
+      voice: 'Direct, practical industry practitioner sharing concrete numbers, checklists, and common mistakes.',
+      audience: 'Hands-on users looking for fast browser templates and clear guides',
+      angles: 'Step-by-Step Guide, Cost Comparison, Mistake Checklist, Fast Setup',
+      bannedWords: 'game-changer, delve, unleash, seamless, revolutionize',
+    },
+    image: {
+      preset: 'clean-business',
+      bgColor: SITE.guideTheme?.bg || '#fafaf9',
+      accentColor: SITE.guideTheme?.accent || '#0f766e',
+      ratio: '1000x1500',
+      prompt: 'clean sunlit desk workspace with minimalist paper layout, soft daylight, editorial photography, no text',
+    },
+    video: {
+      structure: 'hook-demo-cta',
+      duration: '20s',
+      voiceover: 'US Neutral · Clear 1.05x',
+      subtitle: 'Minimalist bold white centered',
+    },
+    subreddits: Array.isArray(radarProf.subreddits) ? radarProf.subreddits : ['smallbusiness'],
+    seedKeywords: Array.isArray(radarProf.seedKeywords) ? radarProf.seedKeywords : [],
+    photoFallbackQuery: radarProf.photoFallbackQuery || 'workspace checklist desk',
+  },
+  defaultAffiliates: (SITE.defaultAffiliates || []).map((a: any, idx: number) => ({
+    slug: a.slug,
+    name: a.name,
+    desc: a.desc || a.note || '',
+    badge: a.badge || (idx === 0 ? '主推联盟' : '垂类推荐'),
+    bestFor: a.bestFor || '',
+    priceHint: a.priceHint || '',
+    ctaLabel: a.ctaLabel || '',
+    commission: a.commission || '',
+    url: a.url || '',
+    signupUrl: a.signupUrl || '',
+    placement: a.placement || (idx === 0 ? 'both' : 'post_export'),
+    is_primary: a.is_primary !== undefined ? Boolean(a.is_primary) : idx === 0,
+    enabled: Boolean(a.enabled),
+    note: a.note || a.desc || '',
+  })),
+  defaultBacklinks: SITE.defaultBacklinks || [],
+}).replace(/</g, '\\u003c');
+
+const brandPricingLabel =
+  SITE.monetization === 'affiliate'
+    ? '100% Free · Reader-Supported Independent Comparisons'
+    : SITE.monetization === 'ads'
+      ? '100% Free · Ad-Supported Online Browser Tool'
+      : SITE.monetization === 'leadgen'
+        ? '100% Free · Instant Estimator & Vetted Quotes'
+        : `Free preview · ${SITE.priceDisplay} one-time Pro Pack (no subscription)`;
+
+const brandKitJson = JSON.stringify({
+  siteId: SITE.slug,
+  domain: SITE.domain,
+  url: SITE.url,
+  brandName: SITE.name,
+  email: SITE.email,
+  recommendedBlogs: SITE.brandKit.recommendedBlogs,
+  recommendedSocial: SITE.brandKit.recommendedSocial,
+  pricing: brandPricingLabel,
+  tagline: SITE.tagline,
+  shortDesc: SITE.description,
+  longDesc: `${SITE.name} is a zero-signup, browser-based tool. ${SITE.description}`,
+  tags: SITE.brandKit.tags.split(',').map((s: string) => s.trim()).filter(Boolean),
+  logoUrl: `${SITE.url}/favicon.svg`,
+  ogImageUrl: `${SITE.url}/og-cover.png`,
+  legalUrls: {
+    about: `${SITE.url}/about/`,
+    privacy: `${SITE.url}/privacy/`,
+    terms: `${SITE.url}/terms/`,
+    refund: `${SITE.url}/refund/`,
+  },
+}).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>管理后台 | {SITE.name}</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  </head>
+  <body class="min-h-screen overflow-x-clip bg-[#f8fafc] text-slate-900 antialiased font-sans">
+    <!-- Login View -->
+    <div id="login-view" class="flex min-h-screen items-center justify-center px-4">
+      <div class="w-full max-w-sm rounded-2xl border border-slate-200/90 bg-white p-8 shadow-sm">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2F4538] font-mono text-xs font-bold text-amber-200">{SITE.initials}</span>
+          <div>
+            <h1 class="text-base font-semibold tracking-tight text-slate-900">{SITE.name} 管理后台</h1>
+            <p class="text-xs text-slate-500">登录以管理订单、收款通道、SEO 与外链</p>
+          </div>
+        </div>
+        <form id="login-form" class="mt-6 space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-700">管理员密码</label>
+            <input
+              id="admin-password"
+              type="password"
+              required
+              autofocus
+              autocomplete="current-password"
+              placeholder="请输入后台密码"
+              class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-2xs focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+            />
+          </div>
+          <p id="login-error" class="hidden text-xs font-medium text-rose-600"></p>
+          <button id="login-submit-btn" type="submit" class="w-full cursor-pointer rounded-lg bg-slate-950 py-2.5 text-sm font-medium text-white hover:bg-slate-800 transition-colors disabled:opacity-60">
+            进入控制台
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main Dashboard Shell -->
+    <div id="app-view" class="hidden min-h-screen lg:flex">
+      <!-- Left Sidebar (Sticky Desktop / Compact Horizontal Nav Mobile) -->
+      <aside class="w-full border-b border-slate-200/80 bg-white lg:sticky lg:top-0 lg:h-screen lg:w-52 lg:shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+        <div class="flex h-full flex-col justify-between p-3 lg:p-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 px-0.5 py-1">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#2F4538] font-mono text-xs font-bold text-amber-200">{SITE.initials}</span>
+                <div class="min-w-0">
+                  <p class="text-[12px] font-semibold leading-tight tracking-tight text-slate-900 break-words" title={SITE.name}>{SITE.name.split(/(?<=[a-z])(?=[A-Z])/).map((part, i) => (<>{i > 0 && <wbr />}{part}</>))}</p>
+                  <p class="mt-0.5 text-[11px] text-slate-400">Cloudflare D1 Edge</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] lg:hidden">
+                <a href="/" target="_blank" class="rounded-md border border-slate-200 px-2 py-1 font-medium text-slate-600">主站 ↗</a>
+                <button type="button" onclick="document.getElementById('logout-btn')?.click()" class="cursor-pointer rounded-md border border-rose-200 px-2 py-1 font-medium text-rose-600">退出</button>
+              </div>
+            </div>
+
+            <nav class="mt-3 flex gap-1 overflow-x-auto pb-1 text-xs lg:mt-6 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0 lg:text-sm">
+              <button data-tab="overview" class="nav-btn flex shrink-0 lg:w-full cursor-pointer items-center gap-2 rounded-lg bg-slate-100 px-3 py-1.5 lg:py-2 font-medium text-slate-900 whitespace-nowrap">数据总览</button>
+              <button data-tab="funnel" class="nav-btn flex shrink-0 lg:w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 lg:py-2 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">转化漏斗</button>
+              <button data-tab="orders" class="nav-btn flex shrink-0 lg:w-full cursor-pointer items-center justify-between gap-1.5 rounded-lg px-3 py-1.5 lg:py-2 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">
+                <span>订单管理</span>
+                <span id="nav-orders-badge" class="rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700">0</span>
+              </button>
+              <button data-tab="payments" class="nav-btn flex shrink-0 lg:w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 lg:py-2 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">支付配置</button>
+              <button data-tab="social" class="nav-btn flex shrink-0 lg:w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 lg:py-2 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">邮件配置</button>
+              <button data-tab="affiliates" class="nav-btn flex shrink-0 lg:w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 lg:py-2 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">联盟配置</button>
+              <button data-tab="ads" class="nav-btn flex shrink-0 lg:w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 lg:py-2 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">广告位配置</button>
+              <button data-tab="seo" class="nav-btn flex shrink-0 lg:w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 lg:py-2 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">SEO 站长</button>
+              <button data-tab="blog" class="nav-btn flex shrink-0 lg:w-full cursor-pointer items-center justify-between gap-1.5 rounded-lg px-3 py-1.5 lg:py-2 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">
+                <span>站内博客</span>
+                <span id="nav-blog-badge" class="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">0</span>
+              </button>
+              <button data-tab="channels" class="nav-btn flex shrink-0 lg:w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 lg:py-2 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">渠道初始化</button>
+              <button data-tab="backlinks" class="nav-btn flex shrink-0 lg:w-full cursor-pointer items-center justify-between gap-1.5 rounded-lg px-3 py-1.5 lg:py-2 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap">
+                <span>外链打卡</span>
+                <span id="nav-bl-badge" class="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700">0/5</span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="hidden lg:block mt-6 border-t border-slate-100 pt-4 space-y-1.5 text-xs">
+            <a href="/" target="_blank" class="block rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">访问线上主站 ↗</a>
+            <a href={SITE.primaryCtaHref} target="_blank" class="block rounded-lg px-3 py-2 font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">打开线上工具 ↗</a>
+            <button id="logout-btn" class="w-full cursor-pointer rounded-lg px-3 py-2 text-left font-medium text-rose-600 hover:bg-rose-50">退出登录</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/80">
+          <div>
+            <h2 id="page-heading" class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">数据总览</h2>
+            <p class="mt-0.5 text-xs text-slate-500">{SITE.domain} · 实时边缘统计、模板热度、多通道收款与外链打卡中心</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="hidden sm:inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700" title="本机已登录后台，前台浏览与点击自动免统计">🛡️ 本机免统计</span>
+            <button id="refresh-btn" class="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 shadow-2xs">
+              刷新数据
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel mt-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 text-[11px] shadow-2xs">
+              <button type="button" data-days="7" onclick="setFunnelDays('7')" class="funnel-days-btn cursor-pointer rounded-md bg-slate-900 px-2.5 py-1 font-semibold text-white">近 7 天</button>
+              <button type="button" data-days="30" onclick="setFunnelDays('30')" class="funnel-days-btn cursor-pointer rounded-md px-2.5 py-1 font-medium text-slate-600">近 30 天</button>
+              <button type="button" data-days="all" onclick="setFunnelDays('all')" class="funnel-days-btn cursor-pointer rounded-md px-2.5 py-1 font-medium text-slate-600">全部</button>
+            </div>
+            <span id="overview-range-hint" class="text-[11px] text-slate-400">当前统计口径：近 7 天</span>
+          </div>
+
+          <div id="kpi-grid" class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5"></div>
+
+          <div class="grid gap-5 lg:grid-cols-12">
+            <div class="lg:col-span-7 min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 id="trend-chart-title" class="text-sm font-semibold text-slate-900">近 14 天流量与免费预览导出趋势</h3>
+                <div class="flex items-center gap-1.5">
+                  <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px]">
+                    <button type="button" data-chart-days="14" onclick="setChartRange(14)" class="chart-range-btn cursor-pointer rounded px-2 py-0.5 bg-slate-900 font-semibold text-white">14天</button>
+                    <button type="button" data-chart-days="30" onclick="setChartRange(30)" class="chart-range-btn cursor-pointer rounded px-2 py-0.5 font-medium text-slate-600">30天</button>
+                    <button type="button" data-chart-days="0" onclick="setChartRange(0)" class="chart-range-btn cursor-pointer rounded px-2 py-0.5 font-medium text-slate-600">全部</button>
+                  </div>
+                  <span class="text-[11px] text-slate-400">UTC</span>
+                </div>
+              </div>
+              <div class="h-60"><canvas id="trendChart"></canvas></div>
+            </div>
+
+            <div class="lg:col-span-5 min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs flex flex-col">
+              <h3 class="text-sm font-semibold text-slate-900 mb-3">热门页面 Top 12</h3>
+              <div id="top-pages-list" class="space-y-1.5 text-xs max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- 3-Column Granular Analytics: Templates / Countries / Referrers -->
+          <div class="grid gap-5 lg:grid-cols-3">
+            <div class="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+              <h3 class="text-sm font-semibold text-slate-900 mb-3">热门模板排行（预览 / 结账）</h3>
+              <div id="top-templates-list" class="space-y-1.5 text-xs max-h-52 overflow-y-auto pr-1"></div>
+            </div>
+            <div class="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+              <h3 class="text-sm font-semibold text-slate-900 mb-3">访客国家 / 地区分布</h3>
+              <div id="top-countries-list" class="space-y-1.5 text-xs max-h-52 overflow-y-auto pr-1"></div>
+            </div>
+            <div class="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+              <h3 class="text-sm font-semibold text-slate-900 mb-3">外部来路分布（含 Google 搜索）</h3>
+              <div id="top-referrers-list" class="space-y-1.5 text-xs max-h-52 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- 3-Column Product Signal Monitor: Feedback / Empty Searches / 404s -->
+          <div class="grid gap-5 lg:grid-cols-3">
+            <div class="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
+              <div class="flex items-center justify-between mb-2.5">
+                <h3 class="text-xs font-semibold text-slate-900">💬 前台用户反馈</h3>
+                <span id="sig-feedback-cnt" class="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600">0</span>
+              </div>
+              <div id="sig-feedback-list" class="space-y-1.5 text-xs max-h-40 overflow-y-auto pr-1"></div>
+            </div>
+            <div class="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
+              <div class="flex items-center justify-between mb-2.5">
+                <h3 class="text-xs font-semibold text-slate-900">🔍 空搜索长尾需求词</h3>
+                <span id="sig-search-cnt" class="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600">0</span>
+              </div>
+              <div id="sig-search-list" class="space-y-1.5 text-xs max-h-40 overflow-y-auto pr-1"></div>
+            </div>
+            <div class="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
+              <div class="flex items-center justify-between mb-2.5">
+                <h3 class="text-xs font-semibold text-slate-900">⚠️ 真实 404 死链监控</h3>
+                <span id="sig-404-cnt" class="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-600">0</span>
+              </div>
+              <div id="sig-404-list" class="space-y-1.5 text-xs max-h-40 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: FUNNEL ANALYSIS & TRACEABILITY (5-Step Header + 3 Sub-Tabs) -->
+        <section id="tab-funnel" class="tab-panel hidden mt-5 space-y-5">
+          <div id="funnel-analysis-card" class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-900">转化漏斗分析与行为溯源</h3>
+                <p class="text-xs text-slate-500 mt-0.5">点击任意漏斗环节自动切至「行为明细」溯源页面、模板、国家与来源。</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px]">
+                  <button type="button" data-days="7" onclick="setFunnelDays('7')" class="funnel-days-btn cursor-pointer rounded-md bg-slate-900 px-2 py-0.5 font-semibold text-white">近 7 天</button>
+                  <button type="button" data-days="30" onclick="setFunnelDays('30')" class="funnel-days-btn cursor-pointer rounded-md px-2 py-0.5 font-medium text-slate-600">近 30 天</button>
+                  <button type="button" data-days="all" onclick="setFunnelDays('all')" class="funnel-days-btn cursor-pointer rounded-md px-2 py-0.5 font-medium text-slate-600">全部</button>
+                </div>
+                <span id="funnel-overall-rate" class="rounded-full bg-slate-100 px-3 py-1 font-mono text-xs font-semibold text-slate-700">整体转化 —</span>
+              </div>
+            </div>
+
+            <div id="funnel-steps-grid" class="grid gap-3 sm:grid-cols-5"></div>
+
+            <!-- Funnel Sub-Tab Switcher -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
+              <div class="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs">
+                <button type="button" data-fsub="channels" onclick="setFunnelSubTab('channels')" class="fsub-btn cursor-pointer rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white">📊 6 大渠道归因</button>
+                <button type="button" data-fsub="refs" onclick="setFunnelSubTab('refs')" class="fsub-btn cursor-pointer rounded-lg px-3 py-1.5 font-medium text-slate-600 hover:text-slate-900">🏷️ 单帖 ?r= 榜 <span id="fsub-refs-cnt" class="ml-1 font-mono text-[10px] opacity-75">0</span></button>
+                <button type="button" data-fsub="trace" onclick="setFunnelSubTab('trace')" class="fsub-btn cursor-pointer rounded-lg px-3 py-1.5 font-medium text-slate-600 hover:text-slate-900">🔍 行为明细 <span id="fsub-trace-cnt" class="ml-1 font-mono text-[10px] opacity-75">0</span></button>
+              </div>
+              <span class="text-[11px] text-slate-400">支持 SEO · 外链 · 博客 · 社媒 · 短视频 · 直接访问</span>
+            </div>
+
+            <!-- Sub-Pane 1: 6-Channel Rollup -->
+            <div id="funnel-pane-channels" class="fsub-pane">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="border-b border-slate-200 text-slate-500">
+                    <tr>
+                      <th class="py-2 pr-3">渠道大类</th>
+                      <th class="py-2 pr-3 text-right">访问 PV</th>
+                      <th class="py-2 pr-3 text-right">进编辑器</th>
+                      <th class="py-2 pr-3 text-right">免费预览</th>
+                      <th class="py-2 pr-3 text-right">结账点击</th>
+                      <th class="py-2 pr-3 text-right">已付款单</th>
+                      <th class="py-2 text-right">PV→结账率</th>
+                    </tr>
+                  </thead>
+                  <tbody id="funnel-channel-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Sub-Pane 2: Per-Post ?r= Attribution Leaderboard -->
+            <div id="funnel-pane-refs" class="fsub-pane hidden space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500">14 天跨页归因 · 分发帖全量 ≤200</span>
+                <input id="funnel-ref-search" type="search" placeholder="筛选 ?r= 短码 / 来源域名..." class="w-56 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div class="overflow-x-auto max-h-[420px] overflow-y-auto rounded-lg border border-slate-100">
+                <table class="w-full text-left text-xs">
+                  <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500">
+                    <tr>
+                      <th class="py-2 px-3">具体来源标识 (?r= / 域名)</th>
+                      <th class="py-2 px-3 text-right">访问 PV</th>
+                      <th class="py-2 px-3 text-right">进编辑器</th>
+                      <th class="py-2 px-3 text-right">免费预览</th>
+                      <th class="py-2 px-3 text-right">结账点击</th>
+                      <th class="py-2 px-3 text-right">已付款单</th>
+                    </tr>
+                  </thead>
+                  <tbody id="funnel-ref-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Sub-Pane 3: Traceable 60-Row Event Log -->
+            <div id="funnel-pane-trace" class="fsub-pane hidden space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-semibold text-slate-800">关键行为溯源明细（最近 60 条）</div>
+                <div id="funnel-filter-pills" class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <button type="button" data-ev-filter="all" onclick="setFunnelFilter('all')" class="funnel-pill cursor-pointer rounded-lg border border-slate-900 bg-slate-900 px-2.5 py-1 font-medium text-white">全部</button>
+                  <button type="button" data-ev-filter="checkout_click" onclick="setFunnelFilter('checkout_click')" class="funnel-pill cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-600">结账点击</button>
+                  <button type="button" data-ev-filter="upgrade_modal_shown" onclick="setFunnelFilter('upgrade_modal_shown')" class="funnel-pill cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-600">解锁弹窗</button>
+                  <button type="button" data-ev-filter="preview_download" onclick="setFunnelFilter('preview_download')" class="funnel-pill cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-600">免费预览</button>
+                  <button type="button" data-ev-filter="print_download" onclick="setFunnelFilter('print_download')" class="funnel-pill cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-600">高清导出</button>
+                  <button type="button" data-ev-filter="pageview" onclick="setFunnelFilter('pageview')" class="funnel-pill cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-600">进编辑器</button>
+                </div>
+              </div>
+              <div class="overflow-x-auto max-h-[420px] overflow-y-auto rounded-lg border border-slate-100">
+                <table class="w-full text-left text-xs">
+                  <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-500">
+                    <tr>
+                      <th class="py-2 px-3">时间 (UTC)</th>
+                      <th class="py-2 px-3">行为类型</th>
+                      <th class="py-2 px-3">触发页面</th>
+                      <th class="py-2 px-3">模板 / 参数</th>
+                      <th class="py-2 px-3">国家</th>
+                      <th class="py-2 px-3">来源 / Referrer</th>
+                    </tr>
+                  </thead>
+                  <tbody id="funnel-trace-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: ORDERS & UNLOCK CODES -->
+        <section id="tab-orders" class="tab-panel hidden mt-5 space-y-5">
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-900">付费订单管理</h3>
+                <p class="text-xs text-slate-500"><span id="orders-active-providers">已启用支付渠道</span>付款后自动写入并生成 {SITE.initials}-XXXXXXXX 解锁码；支持复制解锁码、查归因来源、切状态或手动补发。</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="manual-email" type="email" placeholder="buyer@example.com" class="w-48 rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-slate-900 focus:outline-none" />
+                <button id="btn-issue-code" type="button" class="cursor-pointer rounded-lg bg-slate-950 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60">
+                  + 手动签发解锁码
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="orders-search" type="search" placeholder="搜索邮箱 / 订单号 / 解锁码 / 来源..." class="w-60 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-slate-900 focus:bg-white focus:outline-none" />
+                <select id="orders-status-filter" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700">
+                  <option value="all">全部状态</option>
+                  <option value="paid">仅已付款 (paid)</option>
+                  <option value="refunded">仅已退款 (refunded)</option>
+                </select>
+              </div>
+              <span id="orders-action-msg" class="text-xs font-medium text-emerald-700"></span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 text-slate-500">
+                  <tr>
+                    <th class="py-2.5 pr-3">订单号</th>
+                    <th class="py-2.5 pr-3">买家邮箱</th>
+                    <th class="py-2.5 pr-3">解锁码</th>
+                    <th class="py-2.5 pr-3">金额</th>
+                    <th class="py-2.5 pr-3">通道</th>
+                    <th class="py-2.5 pr-3">归因来源</th>
+                    <th class="py-2.5 pr-3">状态</th>
+                    <th class="py-2.5 pr-3">时间</th>
+                    <th class="py-2.5">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PAYMENTS (Sticky Save Bar + Active On Top + Disabled Collapsible) -->
+        <section id="tab-payments" class="tab-panel hidden mt-5 space-y-5">
+          <div class="rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+            <div class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b border-slate-100 bg-white/95 px-6 py-4 backdrop-blur">
+              <div>
+                <h3 class="text-base font-semibold text-slate-900">全球多渠道收款配置（10 大通道）</h3>
+                <p class="mt-0.5 text-xs text-slate-500">已启用渠道置顶展开，未启用渠道自动折叠；1 秒热切默认主通道。</p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span id="pay-save-msg" class="text-xs font-medium text-emerald-700"></span>
+                <button id="btn-save-pay" type="button" class="cursor-pointer rounded-lg bg-slate-950 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60">
+                  保存全部支付配置
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-5">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700">Pro 解锁售价（美元 USD）</label>
+                  <input id="pay-price-usd" type="number" step="0.01" min="1" value={SITE.priceUsd.toFixed(2)} class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono focus:border-slate-900 focus:outline-none" />
+                </div>
+                <div id="pay-waffo-store-wrap">
+                  <label class="block text-xs font-semibold text-slate-700">Waffo Pancake Store ID（仅启用 Waffo 时填写）</label>
+                  <input id="pay-store-id" type="text" placeholder="未启用 Waffo 可留空" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-mono focus:border-slate-900 focus:outline-none" />
+                </div>
+              </div>
+
+              <div id="pay-webhooks-box" class="space-y-2">
+                <div class="rounded-lg bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-xs text-slate-500">正在加载当前启用渠道的 Webhook 回调地址…</div>
+              </div>
+
+              <!-- Dynamic Provider List: Active First + Disabled Collapsible -->
+              <div id="pay-providers-list" class="space-y-4"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: EMAIL SETUP (RESEND) -->
+        <section id="tab-social" class="tab-panel hidden mt-5 space-y-5">
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-semibold text-slate-900">邮件配置（Resend 独立域名发信）</h3>
+                <p class="mt-1 text-xs text-slate-500">管理自动发信发件人、域名 ID 与密钥覆盖；API Key 默认通过 Cloudflare Worker Secret（RESEND_API_KEY）加密绑定。</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span id="resend-secret-status" class="rounded-full bg-slate-100 px-3 py-1 font-semibold text-slate-600">检测中...</span>
+                <a href="https://resend.com/domains" target="_blank" rel="noopener" class="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50">Resend 域名 ↗</a>
+                <a href="https://resend.com/emails" target="_blank" rel="noopener" class="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50">发信日志 ↗</a>
+              </div>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2 border-t border-slate-100 pt-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700">发件人地址 (From)</label>
+                <input id="resend-from" type="text" placeholder={`${SITE.name} <${SITE.email}>`} class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-mono focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700">Resend Domain ID（备注可选）</label>
+                <input id="resend-domain-id" type="text" placeholder="例如：d91cd9bd-1176-453e-8fc1-35364d380206" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-mono focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700">Resend API Key 覆盖值（可选；留空则使用 Worker Secret）</label>
+                <input id="resend-key-override" type="password" placeholder="re_xxxxxxxxxxxxxxxxxxxxxxxx" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-mono focus:border-slate-900 focus:outline-none" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between border-t border-slate-100 pt-4">
+              <span id="resend-save-msg" class="text-xs font-medium text-emerald-700"></span>
+              <button id="btn-save-resend" type="button" class="cursor-pointer rounded-lg bg-slate-950 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60">保存邮件配置</button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-4">
+            <div>
+              <h4 class="text-sm font-semibold text-slate-900">发送测试邮件</h4>
+              <p class="mt-0.5 text-xs text-slate-500">输入任意收件邮箱，验证 Resend DNS（DKIM / SPF）与发信通道是否正常。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <input id="test-email-to" type="email" placeholder="name@example.com" class="flex-1 min-w-[240px] rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-mono focus:border-slate-900 focus:outline-none" />
+              <button id="btn-send-test-email" type="button" class="cursor-pointer rounded-lg border border-slate-900 bg-white px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-50 disabled:opacity-60">发送测试邮件</button>
+            </div>
+            <p id="test-email-msg" class="text-xs font-medium text-slate-600"></p>
+          </div>
+        </section>
+
+        <!-- TAB 6: NICHE AFFILIATES (Sticky Save + Auto-Save on Add) -->
+        <section id="tab-affiliates" class="tab-panel hidden mt-5 space-y-5">
+          <div class="rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+            <div class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b border-slate-100 bg-white/95 px-6 py-4 backdrop-blur">
+              <div>
+                <h3 class="text-base font-semibold text-slate-900">垂直高佣金联盟配置（/api/go 边缘跳转）</h3>
+                <p class="mt-0.5 text-xs text-slate-500">编辑器内不放联盟，仅在「导出完成后推荐」与「SEO 攻略页底部」展示；未启用自动隐藏。</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span id="aff-save-msg" class="text-xs font-medium text-emerald-700"></span>
+                <button id="btn-save-aff" type="button" class="cursor-pointer rounded-lg bg-slate-950 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60">
+                  保存全部联盟配置
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+              <div class="grid gap-2 sm:grid-cols-3 text-[11px]">
+                <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-2.5">
+                  <span class="font-semibold text-slate-900">① 导出完成后推荐 (post_export)</span>
+                  <p class="mt-0.5 text-slate-500">导出 PDF 后的下一步刚需卡片</p>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-2.5">
+                  <span class="font-semibold text-slate-900">② SEO 攻略页底部 (seo_footer)</span>
+                  <p class="mt-0.5 text-slate-500">承接搜索流量，不抢主工具转化</p>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-2.5">
+                  <span class="font-semibold text-slate-900">③ 边缘统计 (/api/go?p=slug)</span>
+                  <p class="mt-0.5 text-slate-500">自动过滤爬虫并写入 D1 出站统计</p>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-amber-200/80 bg-amber-50/60 px-3.5 py-2.5 text-[11px] text-amber-900">
+                <strong>冷启动休眠策略（≥1,000 PV/day 激活）：</strong>日均流量未达 <strong>≥1,000 PV/day</strong> 前，建议保持 5 个垂类联盟默认关闭（Dormant）以保护核心付费转化与页面纯净度；达标后再逐一填入联盟链接并开启。
+              </div>
+
+              <div id="aff-list-box" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <details class="rounded-2xl border border-slate-200/80 bg-white shadow-2xs group">
+            <summary class="flex cursor-pointer items-center justify-between px-6 py-4 text-sm font-semibold text-slate-900 select-none">
+              <span>+ 新增联盟伙伴（提交即自动保存到 D1）</span>
+              <span class="text-xs font-normal text-slate-400 group-open:hidden">点击展开 ▾</span>
+              <span class="hidden text-xs font-normal text-slate-400 group-open:inline">收起 ▴</span>
+            </summary>
+            <form id="add-aff-form" class="border-t border-slate-100 p-6 space-y-4">
+              <div class="grid gap-3 sm:grid-cols-3">
+                <input name="name" required placeholder="名称（如 Vistaprint / Jobber）" class="rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-slate-900 focus:outline-none" />
+                <input name="slug" required placeholder="标识 slug（如 jobber）" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:border-slate-900 focus:outline-none" />
+                <input name="commission" placeholder="佣金说明（如 $50–$150 CPA）" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:border-slate-900 focus:outline-none" />
+                <input name="badge" placeholder="卖点标签（如 耗材印刷推荐）" class="rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-slate-900 focus:outline-none" />
+                <select name="placement" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-slate-900 focus:outline-none">
+                  <option value="both">导出完成 + 攻略页 (both)</option>
+                  <option value="post_export">仅导出完成页 (post_export)</option>
+                  <option value="seo_footer">仅 SEO 攻略页 (seo_footer)</option>
+                </select>
+                <input name="note" placeholder="一句话说明" class="rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-slate-900 focus:outline-none" />
+                <input name="url" type="url" placeholder="联盟专属链接 https://...（可先留空）" class="sm:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span id="add-aff-err" class="text-xs font-medium text-rose-600"></span>
+                <button type="submit" class="cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">
+                  添加并立即保存
+                </button>
+              </div>
+            </form>
+          </details>
+        </section>
+
+        <!-- TAB 7: AD PLACEMENTS (Top Sticky Save Button + Live Status Pill) -->
+        <section id="tab-ads" class="tab-panel hidden mt-5 space-y-5">
+          <div class="rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+            <div class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b border-slate-100 bg-white/95 px-6 py-4 backdrop-blur">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h3 class="text-base font-semibold text-slate-900">广告位总控与转化保护</h3>
+                <span id="ads-status-pill" class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">已关闭 (OFF)</span>
+                <a href="/ads.txt" target="_blank" class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-slate-900 hover:bg-white">/ads.txt ↗</a>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span id="ads-save-msg" class="text-xs font-medium text-emerald-700"></span>
+                <button id="btn-save-ads" type="button" class="cursor-pointer rounded-lg bg-slate-950 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60">
+                  保存全部广告位配置
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-5">
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="flex items-center justify-between gap-3 rounded-xl border border-emerald-200/80 bg-emerald-50/40 px-4 py-3">
+                  <div>
+                    <p class="text-xs font-semibold text-slate-900">全站广告总开关</p>
+                    <p class="mt-0.5 text-[11px] text-slate-500">冷启动 / 支付过审期间建议关闭（不删代码）</p>
+                  </div>
+                  <select id="ads-enabled" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-slate-900 focus:outline-none">
+                    <option value="0">已关闭 (OFF)</option>
+                    <option value="1">已开启 (ON)</option>
+                  </select>
+                </label>
+
+                <label class="flex items-center justify-between gap-3 rounded-xl border border-sky-200/80 bg-sky-50/40 px-4 py-3">
+                  <div>
+                    <p class="text-xs font-semibold text-slate-900">SEO 延迟加载（保护 PageSpeed）</p>
+                    <p class="mt-0.5 text-[11px] text-slate-500">首次滚动或 2 秒后再注入脚本，不伤 LCP</p>
+                  </div>
+                  <select id="ads-lazy-load" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:border-slate-900 focus:outline-none">
+                    <option value="1">开启（推荐）</option>
+                    <option value="0">关闭</option>
+                  </select>
+                </label>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700">转化与合规屏蔽路径（逗号分隔，命中路径 0 广告注入）</label>
+                <input id="ads-exclude-paths" type="text" placeholder={defaultExcludePaths} class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:border-slate-900 focus:outline-none" />
+              </div>
+
+              <div class="grid gap-4 lg:grid-cols-2 border-t border-slate-100 pt-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700">全局 &lt;head&gt; 广告脚本（如 adsbygoogle.js）</label>
+                  <textarea id="ads-head-html" rows="3" placeholder='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-xxxx" crossorigin="anonymous"></script>' class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:border-slate-900 focus:outline-none"></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700">ads.txt 内容（映射至 {SITE.url}/ads.txt）</label>
+                  <textarea id="ads-txt" rows="3" placeholder="google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono focus:border-slate-900 focus:outline-none"></textarea>
+                </div>
+              </div>
+
+              <div class="border-t border-slate-100 pt-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="text-xs font-semibold text-slate-900">标准化 4 广告槽位（留空自动隐藏 · 自带 min-height 防 CLS）</h4>
+                  <span class="text-[11px] text-slate-400">建议工具站优先只开 Slot 2 与 Slot 3，严禁 Popunder</span>
+                </div>
+                <div class="grid gap-3 lg:grid-cols-2">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700">Slot 1 · 文首横幅（728×90 / 320×50）</label>
+                    <textarea id="ad-slot-top" rows="2" placeholder="留空自动隐藏" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono focus:border-slate-900 focus:outline-none"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700">Slot 2 · 正文中段原生位（CTR 最高）</label>
+                    <textarea id="ad-slot-in-article" rows="2" placeholder="留空自动隐藏" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono focus:border-slate-900 focus:outline-none"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700">Slot 3 · 文末兜底原生位</label>
+                    <textarea id="ad-slot-bottom" rows="2" placeholder="留空自动隐藏" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono focus:border-slate-900 focus:outline-none"></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700">Slot 4 · 桌面侧边栏（300×250，移动端隐藏）</label>
+                    <textarea id="ad-slot-sidebar" rows="2" placeholder="留空自动隐藏" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono focus:border-slate-900 focus:outline-none"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 8: SEO WEBMASTER (Top Save Bar + Compact Cards) -->
+        <section id="tab-seo" class="tab-panel hidden mt-5 space-y-5">
+          <div class="rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
+            <div class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 rounded-t-2xl border-b border-slate-100 bg-white/95 px-6 py-4 backdrop-blur">
+              <div>
+                <h3 class="text-base font-semibold text-slate-900">SEO 站长验证、IndexNow 与统计代码</h3>
+                <p class="mt-0.5 text-xs text-slate-500">边缘 HTMLRewriter 实时注入全站 &lt;head&gt;，无需重新打包部署。</p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span id="seo-save-msg" class="text-xs font-medium text-emerald-700"></span>
+                <button id="btn-save-seo" type="button" class="cursor-pointer rounded-lg bg-slate-950 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60">
+                  保存 SEO 与统计配置
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-5">
+              <div class="grid gap-4 lg:grid-cols-2">
+                <div class="rounded-xl border border-slate-200/80 bg-slate-50/40 p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="text-sm font-semibold text-slate-900">1. Google Search Console</h4>
+                    <div class="flex items-center gap-1.5 text-xs">
+                      <a href={`${SITE.url}/sitemap-index.xml`} target="_blank" rel="noopener" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-50">Sitemap ↗</a>
+                      <a href={`https://search.google.com/search-console?resource_id=sc-domain%3A${SITE.domain}`} target="_blank" rel="noopener" class="rounded-lg bg-slate-900 px-2.5 py-1 font-medium text-white hover:bg-slate-800">打开 GSC ↗</a>
+                    </div>
+                  </div>
+                  <input id="seo-gsc" type="text" placeholder="google-site-verification content 值（DNS 验证可留空）" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs focus:border-slate-900 focus:outline-none" />
+                </div>
+
+                <div class="rounded-xl border border-slate-200/80 bg-slate-50/40 p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="text-sm font-semibold text-slate-900">2. Bing 站长与 IndexNow</h4>
+                    <div class="flex items-center gap-1.5 text-xs">
+                      <a href={`https://www.bing.com/webmasters/home?siteUrl=https://${SITE.domain}/`} target="_blank" rel="noopener" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-50">Bing 站长 ↗</a>
+                      <button id="btn-indexnow" type="button" class="cursor-pointer rounded-lg bg-emerald-700 px-3 py-1 font-medium text-white hover:bg-emerald-800 disabled:opacity-60">一键推 IndexNow</button>
+                    </div>
+                  </div>
+                  <input id="seo-bing" type="text" placeholder="msvalidate.01 content 值（也可从 GSC 导入）" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs focus:border-slate-900 focus:outline-none" />
+                  <div id="indexnow-history" class="rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-[11px] text-slate-600">尚未在后台记录推送历史</div>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200/80 bg-slate-50/40 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="text-sm font-semibold text-slate-900">3. GA4 / Clarity 与自定义 &lt;head&gt; 脚本</h4>
+                    <p class="text-[11px] text-slate-500">粘贴 GA4 gtag.js 与延迟加载的 Microsoft Clarity 脚本，边缘动态注入。</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-xs">
+                    <a id="link-ga4" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-50">打开 GA4 ↗</a>
+                    <a href={`https://dash.cloudflare.com/?to=/:account/${SITE.domain}/analytics/traffic`} target="_blank" rel="noopener" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-50">CF 流量 ↗</a>
+                  </div>
+                </div>
+                <textarea id="seo-head-html" rows="5" placeholder="<!-- Google tag (gtag.js) & Microsoft Clarity -->" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs focus:border-slate-900 focus:outline-none"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 9: IN-SITE EDGE BLOG (Search/Status Filter + Unsaved Guard Drawer) -->
+        <section id="tab-blog" class="tab-panel hidden mt-5 space-y-5">
+          <div id="dyn-guides-card" class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-semibold text-slate-900">站内博客 / 动态反哺文章（D1 零部署）</h3>
+                <p class="text-xs text-slate-500">支持新建/编辑文章并承接总站统一 API（<code>/api/admin/guides</code>）草稿；上线自动合并 Sitemap + 推 IndexNow。</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <button id="btn-new-dyn-guide" type="button" class="cursor-pointer rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white hover:bg-emerald-800">+ 新建文章</button>
+                <a id="link-blog-index" href={`${blogBasePath}/`} target="_blank" class="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50">查看 {blogBasePath}/ ↗</a>
+                <button id="btn-refresh-dyn-guides" type="button" class="cursor-pointer rounded-lg bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-800">刷新列表</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="blog-search-input" type="search" placeholder="搜索标题 / slug / 分类..." class="w-56 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs focus:border-slate-900 focus:bg-white focus:outline-none" />
+                <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px]">
+                  <button type="button" data-blog-st="all" class="blog-st-btn cursor-pointer rounded-md bg-slate-900 px-2.5 py-1 font-semibold text-white">全部</button>
+                  <button type="button" data-blog-st="published" class="blog-st-btn cursor-pointer rounded-md px-2.5 py-1 font-medium text-slate-600">已上线</button>
+                  <button type="button" data-blog-st="draft" class="blog-st-btn cursor-pointer rounded-md px-2.5 py-1 font-medium text-slate-600">草稿</button>
+                </div>
+              </div>
+              <span id="blog-count-summary" class="text-[11px] text-slate-400"></span>
+            </div>
+            <div id="dyn-guides-msg" class="hidden rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800"></div>
+            <div id="dyn-guides-list" class="divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-slate-50/40 text-xs">
+              <div class="px-4 py-4 text-slate-500">正在加载文章列表...</div>
+            </div>
+          </div>
+
+          <!-- Edge Blog Right Slide-Over Drawer (Transparent Non-Blur Backdrop) -->
+          <div id="blog-editor-modal" class="hidden fixed inset-0 z-50 flex justify-end bg-transparent">
+            <div id="be-drawer-panel" class="flex h-full w-[94vw] sm:w-[78vw] lg:w-[68vw] max-w-5xl translate-x-full flex-col border-l border-slate-300 bg-white shadow-[-14px_0_42px_-12px_rgba(15,23,42,0.22)] transition-transform duration-200 ease-out">
+              <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5">
+                <div>
+                  <h4 id="be-modal-title" class="text-sm font-bold text-slate-900">新建站内博客文章</h4>
+                  <p class="text-[11px] text-slate-500">右侧滑窗编辑 · 支持封面图、正文 <code>![图注](图片URL)</code>、<code>[锚文本](链接)</code>、<code>## 小节</code> 与 <code>- 列表</code>。</p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span id="be-word-count" class="rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">0 词</span>
+                  <button id="be-close" type="button" class="cursor-pointer rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-200 hover:text-slate-900" title="关闭 (Esc)">✕</button>
+                </div>
+              </div>
+
+              <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+                <div id="be-status-msg" class="hidden rounded-lg border px-3 py-2 font-medium"></div>
+
+                <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-semibold text-slate-800">封面配图（文章头图、列表缩略图与 OG 分享图）</span>
+                    <button id="be-use-og-cover" type="button" class="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">使用本站 /og-cover.png</button>
+                  </div>
+                  <div class="grid gap-3 sm:grid-cols-12 items-center">
+                    <div class="sm:col-span-4">
+                      <div class="overflow-hidden rounded-lg border border-slate-200 bg-white aspect-[16/10] flex items-center justify-center">
+                        <img id="be-cover-preview" src="" alt="Cover preview" class="hidden h-full w-full object-cover" />
+                        <div id="be-cover-empty" class="px-3 text-center text-[10px] leading-snug text-slate-400">未设图片时，前台自动渲染核心要点信息图卡片</div>
+                      </div>
+                    </div>
+                    <div class="sm:col-span-8 space-y-2">
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">封面图 URL（支持 <code>https://...</code> 或本站 <code>/pins/...</code>、<code>/og-cover.png</code>）</label>
+                        <input id="be-cover-image" type="text" placeholder="https://pixabay.com/... 或 /og-cover.png" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">图片说明 / Alt 文本</label>
+                        <input id="be-cover-alt" type="text" placeholder="例如：Step-by-step printable layout preview" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-12">
+                  <div class="sm:col-span-7">
+                    <label class="block font-semibold text-slate-700 mb-1">文章标题 (H1) *</label>
+                    <input id="be-title" type="text" placeholder="例如：How to Format Printable Templates Without Clipping" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900" />
+                  </div>
+                  <div class="sm:col-span-5">
+                    <label class="block font-semibold text-slate-700 mb-1">URL Slug * <span id="be-base-preview" class="font-mono font-normal text-slate-400">{blogBasePath}/</span></label>
+                    <input id="be-slug" type="text" placeholder="format-printable-templates" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block font-semibold text-slate-700 mb-1">分类标签</label>
+                    <input id="be-category" type="text" value="Guide" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <label class="block font-semibold text-slate-700 mb-1">预计阅读</label>
+                    <input id="be-readtime" type="text" value="5 min read" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+                  </div>
+                  <div class="sm:col-span-6">
+                    <label class="flex items-center justify-between font-semibold text-slate-700 mb-1"><span>SEO Title（≤65字，留空同 H1）</span><span id="be-seotitle-len" class="font-mono font-normal text-slate-400">0/65</span></label>
+                    <input id="be-seotitle" type="text" placeholder="留空自动使用 H1" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+                  </div>
+                  <div class="sm:col-span-12">
+                    <label class="flex items-center justify-between font-semibold text-slate-700 mb-1"><span>SEO Meta Description（≤160字）</span><span id="be-desc-len" class="font-mono font-normal text-slate-400">0/160</span></label>
+                    <textarea id="be-desc" rows="2" placeholder="一句话概括本文解决的实操痛点..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"></textarea>
+                  </div>
+                  <div class="sm:col-span-12">
+                    <label class="block font-semibold text-slate-700 mb-1">导语摘要 (Intro)</label>
+                    <textarea id="be-intro" rows="2" placeholder="开门见山交代结论与具体数字..." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"></textarea>
+                  </div>
+                  <div class="sm:col-span-12">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                      <label class="font-semibold text-slate-700">正文内容（Markdown：<code>## 小节</code> · <code>- 列表</code> · <code>[文字](链接)</code> · <code>![图注](图URL)</code>）*</label>
+                      <div class="flex items-center gap-1.5">
+                        <button id="be-insert-link" type="button" class="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100">+ 插入链接</button>
+                        <button id="be-insert-img" type="button" class="cursor-pointer rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100">+ 插入正文配图</button>
+                      </div>
+                    </div>
+                    <textarea id="be-body" rows="12" placeholder="## First Section&#10;&#10;Write practical steps with real numbers...&#10;&#10;- Actionable bullet one&#10;- Actionable bullet two" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs leading-relaxed"></textarea>
+                  </div>
+                  <div class="sm:col-span-6">
+                    <label class="block font-semibold text-slate-700 mb-1">实操清单 (Step Checklist，每行一条)</label>
+                    <textarea id="be-checklist" rows="4" placeholder="Verify margins before printing&#10;Test one sheet on plain paper" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"></textarea>
+                  </div>
+                  <div class="sm:col-span-6">
+                    <label class="block font-semibold text-slate-700 mb-1">常见问答 (FAQ，空行分隔 <code>Q:</code> / <code>A:</code>)</label>
+                    <textarea id="be-faqs" rows="4" placeholder="Q: Question here?&#10;A: Concise direct answer." class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"></textarea>
+                  </div>
+                </div>
+
+                <details class="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                  <summary class="cursor-pointer font-semibold text-slate-700">高级选项：底部 CTA / 对比表 JSON / 可复制模板块</summary>
+                  <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label class="block font-semibold text-slate-700 mb-1">底部 CTA 文案</label>
+                      <input id="be-cta-label" type="text" placeholder={(SITE as any).primaryCtaLabel || 'Open Free Tool →'} class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+                    </div>
+                    <div>
+                      <label class="block font-semibold text-slate-700 mb-1">底部 CTA 站内链接</label>
+                      <input id="be-cta-href" type="text" placeholder={SITE.primaryCtaHref || '/editor/'} class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs" />
+                    </div>
+                    <div>
+                      <label class="block font-semibold text-slate-700 mb-1">对比表 JSON（可选）</label>
+                      <textarea id="be-table-json" rows="4" placeholder='{"caption":"...","headers":["A","B"],"rows":[["1","2"]]}' class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-[11px]"></textarea>
+                    </div>
+                    <div>
+                      <label class="block font-semibold text-slate-700 mb-1">可复制区块（标题 + 内容，可选）</label>
+                      <input id="be-copy-label" type="text" placeholder="Checklist Template" class="mb-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs" />
+                      <textarea id="be-copy-content" rows="2" placeholder="Paste copyable snippet..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-[11px]"></textarea>
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3 text-xs">
+                <div class="flex items-center gap-2">
+                  <a id="be-preview-link" href="#" target="_blank" class="hidden rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-100">预览文章 ↗</a>
+                  <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer">
+                    <input id="be-force" type="checkbox" class="rounded" />
+                    <span>覆盖同名/高相似度检查 (force)</span>
+                  </label>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="be-cancel" type="button" class="cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 font-medium text-slate-700 hover:bg-slate-100">取消</button>
+                  <button id="be-save-draft" type="button" class="cursor-pointer rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-1.5 font-semibold text-amber-900 hover:bg-amber-100">保存私密草稿</button>
+                  <button id="be-save-publish" type="button" class="cursor-pointer rounded-lg bg-emerald-700 px-4 py-1.5 font-semibold text-white hover:bg-emerald-800">发布上线 + 推 IndexNow</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 10: CHANNELS INIT (3 Sub-Tabs: Brand Kit | API Keys | AI Style & Radar) -->
+        <section id="tab-channels" class="tab-panel hidden mt-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 text-xs shadow-2xs">
+              <button type="button" data-chsub="brandkit" onclick="setChannelSubTab('brandkit')" class="chsub-btn cursor-pointer rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white">📦 资料包 Brand Kit</button>
+              <button type="button" data-chsub="keys" onclick="setChannelSubTab('keys')" class="chsub-btn cursor-pointer rounded-lg px-3 py-1.5 font-medium text-slate-600 hover:text-slate-900">🔑 渠道 API Key <span id="dist-init-badge" class="ml-1 rounded-full bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-700">0/16</span></button>
+              <button type="button" data-chsub="aistyle" onclick="setChannelSubTab('aistyle')" class="chsub-btn cursor-pointer rounded-lg px-3 py-1.5 font-medium text-slate-600 hover:text-slate-900">🎭 AI 风格与选题雷达</button>
+            </div>
+            <span class="text-[11px] text-slate-400">单向存储至本站 D1 · 零总站反向链接</span>
+          </div>
+
+          <!-- Sub-Pane A: Site Brand Kit -->
+          <div id="channel-pane-brandkit" class="chsub-pane rounded-2xl border border-emerald-200/80 bg-white p-6 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-base font-semibold text-slate-900">站点资料包（Brand Kit · 注册外链/博客/社媒一键复制）</h3>
+                  <span class="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">{SITE.slug}</span>
+                </div>
+                <p class="mt-1 text-xs text-slate-500">
+                  推荐博客：<strong class="text-slate-700">{SITE.brandKit.recommendedBlogs}</strong> · 按需社媒：<strong class="text-slate-700">{SITE.brandKit.recommendedSocial}</strong>
+                </p>
+              </div>
+              <button type="button" id="btn-copy-brand-kit-json" class="cursor-pointer rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">📋 复制整包 JSON</button>
+            </div>
+            <div class="grid gap-2.5 md:grid-cols-2">
+              <div class="flex items-start justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2">
+                <div class="min-w-0 flex-1"><div class="text-[11px] font-semibold text-slate-500">品牌名</div><div id="bk-val-0" class="mt-0.5 break-all text-xs text-slate-800">{SITE.name}</div></div>
+                <button type="button" data-bk-copy="bk-val-0" class="bk-copy-btn shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">复制</button>
+              </div>
+              <div class="flex items-start justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2">
+                <div class="min-w-0 flex-1"><div class="text-[11px] font-semibold text-slate-500">独立域名邮箱</div><div id="bk-val-1" class="mt-0.5 break-all text-xs text-slate-800">{SITE.email}</div></div>
+                <button type="button" data-bk-copy="bk-val-1" class="bk-copy-btn shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">复制</button>
+              </div>
+              <div class="flex items-start justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2">
+                <div class="min-w-0 flex-1"><div class="text-[11px] font-semibold text-slate-500">官网 URL</div><div id="bk-val-2" class="mt-0.5 break-all text-xs text-slate-800">{SITE.url}</div></div>
+                <button type="button" data-bk-copy="bk-val-2" class="bk-copy-btn shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">复制</button>
+              </div>
+              <div class="flex items-start justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2">
+                <div class="min-w-0 flex-1"><div class="text-[11px] font-semibold text-slate-500">定价模式</div><div id="bk-val-3" class="mt-0.5 break-all text-xs text-slate-800">{brandPricingLabel}</div></div>
+                <button type="button" data-bk-copy="bk-val-3" class="bk-copy-btn shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">复制</button>
+              </div>
+              <div class="flex items-start justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2">
+                <div class="min-w-0 flex-1"><div class="text-[11px] font-semibold text-slate-500">标语 (≤60字)</div><div id="bk-val-4" class="mt-0.5 break-all text-xs text-slate-800">{SITE.tagline}</div></div>
+                <button type="button" data-bk-copy="bk-val-4" class="bk-copy-btn shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">复制</button>
+              </div>
+              <div class="flex items-start justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2">
+                <div class="min-w-0 flex-1"><div class="text-[11px] font-semibold text-slate-500">短简介 (≤160字)</div><div id="bk-val-5" class="mt-0.5 break-all text-xs text-slate-800">{SITE.description}</div></div>
+                <button type="button" data-bk-copy="bk-val-5" class="bk-copy-btn shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">复制</button>
+              </div>
+              <div class="flex items-start justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2">
+                <div class="min-w-0 flex-1"><div class="text-[11px] font-semibold text-slate-500">长简介 (≤500字)</div><div id="bk-val-6" class="mt-0.5 break-all text-xs text-slate-800">{SITE.name} is a zero-signup, browser-based tool. {SITE.description}</div></div>
+                <button type="button" data-bk-copy="bk-val-6" class="bk-copy-btn shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">复制</button>
+              </div>
+              <div class="flex items-start justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2">
+                <div class="min-w-0 flex-1"><div class="text-[11px] font-semibold text-slate-500">标签 (Tags)</div><div id="bk-val-7" class="mt-0.5 break-all text-xs text-slate-800">{SITE.brandKit.tags}</div></div>
+                <button type="button" data-bk-copy="bk-val-7" class="bk-copy-btn shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">复制</button>
+              </div>
+              <div class="flex items-start justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2">
+                <div class="min-w-0 flex-1"><div class="text-[11px] font-semibold text-slate-500">Logo / OG 封面图 (1200×630)</div><div id="bk-val-8" class="mt-0.5 break-all text-xs text-slate-800">{SITE.url}/favicon.svg | {SITE.url}/og-cover.png</div></div>
+                <button type="button" data-bk-copy="bk-val-8" class="bk-copy-btn shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">复制</button>
+              </div>
+              <div class="flex items-start justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2">
+                <div class="min-w-0 flex-1"><div class="text-[11px] font-semibold text-slate-500">合规页链接</div><div id="bk-val-9" class="mt-0.5 break-all text-xs text-slate-800">{SITE.url}/about/ · {SITE.url}/privacy/ · {SITE.url}/terms/ · {SITE.url}/refund/</div></div>
+                <button type="button" data-bk-copy="bk-val-9" class="bk-copy-btn shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">复制</button>
+              </div>
+            </div>
+            <script id="brand-kit-json" type="application/json" set:html={brandKitJson} />
+            <script id="admin-site-defaults" type="application/json" set:html={adminDefaultsJson} />
+          </div>
+
+          <!-- Sub-Pane B: Whitelist Distribution Channel API Keys -->
+          <div id="channel-pane-keys" class="chsub-pane hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-semibold text-slate-900">分发渠道 API Key（低风控白名单 · 按需启用）</h3>
+                <p class="mt-0.5 text-xs text-slate-500">1 站仅需注册 1–2 个宽松博客 + 0–1 个匹配社媒，使用本站域名邮箱注册，支持保存与一键清除。</p>
+              </div>
+              <span id="dist-init-msg" class="text-xs font-medium text-emerald-700"></span>
+            </div>
+            <div id="dist-init-rows" class="divide-y divide-slate-100 border-t border-slate-100"></div>
+          </div>
+
+          <!-- Sub-Pane C: AI Style & Topic Radar -->
+          <div id="channel-pane-aistyle" class="chsub-pane hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-semibold text-slate-900">AI 风格设置与选题雷达配置</h3>
+                <p class="mt-0.5 text-xs text-slate-500">保存至本站 D1，总站生成文章、海报、短视频与抓取选题痛点时自动拉取生效。</p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span id="ai-style-msg" class="text-xs font-medium text-emerald-700"></span>
+                <button type="button" id="btn-ai-style-save" class="cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60">保存 AI 风格与雷达</button>
+              </div>
+            </div>
+
+            <div class="grid gap-4 lg:grid-cols-3 text-xs">
+              <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2.5">
+                <div class="font-semibold text-slate-900">📝 文章文风</div>
+                <div><label class="block text-[11px] text-slate-500 mb-1">人设与口吻</label><textarea id="ai-art-voice" rows="3" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5"></textarea></div>
+                <div><label class="block text-[11px] text-slate-500 mb-1">目标受众</label><input id="ai-art-audience" type="text" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-1">首选切入角度（逗号分隔）</label><input id="ai-art-angles" type="text" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-1">禁用 AI 套话黑名单</label><input id="ai-art-banned" type="text" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono" /></div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2.5">
+                <div class="font-semibold text-slate-900">🖼 图文风格</div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-1">视觉模板预设</label>
+                  <select id="ai-img-preset" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">
+                    <option value="dark-data">极客暗黑数据卡</option>
+                    <option value="warm-editorial">温暖杂志排版风</option>
+                    <option value="clean-business">极简商务清单风</option>
+                    <option value="high-contrast">高对比转化海报</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] text-slate-500 mb-1">主背景色</label>
+                    <div class="flex items-center gap-1.5"><input id="ai-img-bg" type="color" class="h-8 w-10 cursor-pointer rounded border border-slate-200 bg-white p-0.5" /><input id="ai-img-bg-hex" type="text" class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 font-mono text-[11px]" /></div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-500 mb-1">强调色</label>
+                    <div class="flex items-center gap-1.5"><input id="ai-img-accent" type="color" class="h-8 w-10 cursor-pointer rounded border border-slate-200 bg-white p-0.5" /><input id="ai-img-accent-hex" type="text" class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 font-mono text-[11px]" /></div>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-1">默认画幅比例</label>
+                  <select id="ai-img-ratio" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono">
+                    <option value="1000x1500">2:3 竖图 (1000×1500 Pinterest)</option>
+                    <option value="1080x1080">1:1 方图 (1080×1080 图文社媒)</option>
+                  </select>
+                </div>
+                <div><label class="block text-[11px] text-slate-500 mb-1">AI 底图画面提示词（强调无字）</label><textarea id="ai-img-prompt" rows="2" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-[11px]"></textarea></div>
+              </div>
+
+              <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2.5">
+                <div class="font-semibold text-slate-900">🎬 短视频风格</div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-1">分镜结构模板</label>
+                  <select id="ai-vid-structure" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5">
+                    <option value="hook-demo-cta">3秒痛点钩子 + 实操演示 + CTA</option>
+                    <option value="top3-fast">Top 3 对比快剪</option>
+                    <option value="checklist-voiceover">避坑清单口播</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-1">默认时长（9:16 竖屏）</label>
+                  <select id="ai-vid-duration" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono">
+                    <option value="15s">15s 快节奏</option>
+                    <option value="20s">20s 标准 Shorts / Video Pin</option>
+                    <option value="30s">30s 深度演示</option>
+                  </select>
+                </div>
+                <div><label class="block text-[11px] text-slate-500 mb-1">旁白音色 &amp; 语速</label><input id="ai-vid-voiceover" type="text" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-1">字幕样式规范</label><input id="ai-vid-subtitle" type="text" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5" /></div>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-semibold text-slate-900">📡 选题雷达与配图兜底配置（新站零改总站代码自动接管）</span>
+                <span class="text-[11px] text-slate-500">同步后总站自动按此抓取 Reddit 痛点、Google 长尾词与 Pixabay 永久配图</span>
+              </div>
+              <div class="grid gap-3 md:grid-cols-3">
+                <div><label class="block text-[11px] text-slate-500 mb-1">目标 Subreddits（英文逗号分隔，不带 r/）</label><input id="ai-radar-subs" type="text" placeholder="e.g. smallbusiness, selfhosted" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-[11px]" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-1">Google Suggest 种子词（逗号分隔）</label><input id="ai-radar-seeds" type="text" placeholder="e.g. printable checklist, template pdf" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-[11px]" /></div>
+                <div><label class="block text-[11px] text-slate-500 mb-1">Pixabay 兜底配图英文词（2–3 词）</label><input id="ai-radar-photo" type="text" placeholder="e.g. workspace checklist desk" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-[11px]" /></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 11: BACKLINKS CHECKLIST (Single-Screen + Auto-Save) -->
+        <section id="tab-backlinks" class="tab-panel hidden mt-5 space-y-4">
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-semibold text-slate-800">外链提交常用项：</span>
+              <button type="button" onclick="copyText(SITE_DEFAULTS.name, this)" class="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 hover:bg-slate-100">复制品牌名</button>
+              <button type="button" onclick="copyText(SITE_DEFAULTS.url, this)" class="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 hover:bg-slate-100">复制官网 URL</button>
+              <button type="button" onclick="copyText(SITE_DEFAULTS.email, this)" class="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 hover:bg-slate-100">复制域名邮箱</button>
+              <button type="button" onclick="copyText(SITE_DEFAULTS.url + '/sitemap-index.xml', this)" class="cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 hover:bg-slate-100">复制 Sitemap</button>
+            </div>
+            <button type="button" onclick="switchTab('channels'); setChannelSubTab('brandkit');" class="cursor-pointer font-semibold text-emerald-700 hover:underline">完整 10 项资料包 (Brand Kit) →</button>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-semibold text-slate-900">首批 5 大极简高权重外链打卡表（DR 68–95）</h3>
+                <p class="text-xs text-slate-500">勾选或修改外链 URL 后自动保存到 D1，也可手动点右侧按钮确认。</p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span id="bl-save-msg" class="text-xs font-medium text-emerald-700"></span>
+                <button id="btn-save-backlinks" type="button" class="cursor-pointer rounded-lg bg-slate-950 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60">
+                  保存外链进度
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 text-slate-500">
+                  <tr>
+                    <th class="py-2 pr-2">完成</th>
+                    <th class="py-2 pr-3">平台 (DR)</th>
+                    <th class="py-2 pr-3">完成方式</th>
+                    <th class="py-2 pr-3">已上线外链 URL / 备注</th>
+                    <th class="py-2">入口</th>
+                  </tr>
+                </thead>
+                <tbody id="backlinks-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script is:inline>
+      const SITE_DEFAULTS = (() => {
+        try { return JSON.parse(document.getElementById('admin-site-defaults')?.textContent || '{}'); }
+        catch { return {}; }
+      })();
+
+      function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+      }
+      function safeHref(u) {
+        const s = String(u || '').trim();
+        return /^\/(?!\/)/.test(s) || /^https?:\/\//i.test(s) ? s : '#';
+      }
+
+      function chBadgeHtml(rawR) {
+        const s = String(rawR || '').trim();
+        if (!s) return '<span class="text-slate-400">直接访问</span>';
+        const parts = s.split('|');
+        const head = parts[0] || '';
+        const tail = parts.slice(1).join('|') || '';
+        const fmtHead = (h) => {
+          if (h.startsWith('seo:')) return '<span class="rounded bg-emerald-100 text-emerald-800 px-1.5 py-0.5 text-[10px] font-semibold mr-1">SEO</span>' + esc(h.slice(4));
+          if (h.startsWith('blog:')) return '<span class="rounded bg-sky-100 text-sky-800 px-1.5 py-0.5 text-[10px] font-semibold mr-1">博客</span>' + esc(h.slice(5));
+          if (h.startsWith('social:')) return '<span class="rounded bg-amber-100 text-amber-800 px-1.5 py-0.5 text-[10px] font-semibold mr-1">社媒</span>' + esc(h.slice(7));
+          if (h.startsWith('video:')) return '<span class="rounded bg-rose-100 text-rose-800 px-1.5 py-0.5 text-[10px] font-semibold mr-1">短视频</span>' + esc(h.slice(6));
+          if (h.startsWith('backlink:')) return '<span class="rounded bg-indigo-100 text-indigo-800 px-1.5 py-0.5 text-[10px] font-semibold mr-1">外链</span>' + esc(h.slice(9));
+          return esc(h.replace(/^https?:\/\//, ''));
+        };
+        const tailHtml = tail
+          ? (tail.startsWith('http')
+            ? ' · <a href="' + esc(safeHref(tail)) + '" target="_blank" rel="noopener" class="underline text-slate-500">' + esc(tail.replace(/^https?:\/\//, '').slice(0, 36)) + '</a>'
+            : ' · <span class="text-slate-500 font-mono">' + esc(tail) + '</span>')
+          : '';
+        return fmtHead(head) + tailHtml;
+      }
+
+      async function saveSettings(payload, msgEl, btnEl, okText = '已保存到 D1 ✓') {
+        const origText = btnEl ? btnEl.textContent : '';
+        if (btnEl) { btnEl.disabled = true; btnEl.textContent = '保存中...'; }
+        if (msgEl) { msgEl.className = 'text-xs font-medium text-slate-500'; msgEl.textContent = '保存中...'; }
+        try {
+          const res = await fetch('/api/admin/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (res.status === 401) {
+            document.getElementById('login-view')?.classList.remove('hidden');
+            document.getElementById('app-view')?.classList.add('hidden');
+            return false;
+          }
+          if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            if (msgEl) {
+              msgEl.className = 'text-xs font-medium text-rose-600';
+              msgEl.textContent = '✗ 保存失败：' + (errBody.error || 'HTTP ' + res.status);
+            }
+            return false;
+          }
+          if (msgEl) {
+            msgEl.className = 'text-xs font-medium text-emerald-700';
+            msgEl.textContent = okText;
+          }
+          return true;
+        } catch (e) {
+          if (msgEl) {
+            msgEl.className = 'text-xs font-medium text-rose-600';
+            msgEl.textContent = '✗ 网络异常：' + (e?.message || '请重试');
+          }
+          return false;
+        } finally {
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+        }
+      }
+
+      window.copyText = function (text, btn) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(String(text || '')).catch(() => {});
+        }
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '已复制 ✓';
+          setTimeout(() => (btn.textContent = old), 1500);
+        }
+      };
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('[data-copy]') : null;
+        if (btn) window.copyText(btn.getAttribute('data-copy') || '', btn);
+      });
+
+      const TAB_TITLES = {
+        overview: '数据总览',
+        funnel: '转化漏斗',
+        orders: '订单管理',
+        payments: '支付配置',
+        social: '邮件配置',
+        affiliates: '联盟配置',
+        ads: '广告位配置',
+        seo: 'SEO 站长',
+        blog: '站内博客',
+        channels: '渠道初始化',
+        backlinks: '外链打卡',
+      };
+
+      function switchTab(tabId, skipHash) {
+        if (!TAB_TITLES[tabId]) tabId = 'overview';
+        document.getElementById('page-heading').textContent = TAB_TITLES[tabId];
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        const activePanel = document.getElementById('tab-' + tabId);
+        if (activePanel) activePanel.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          const active = b.dataset.tab === tabId;
+          b.classList.toggle('bg-slate-100', active);
+          b.classList.toggle('text-slate-900', active);
+          b.classList.toggle('text-slate-600', !active);
+        });
+        if (!skipHash) {
+          try { history.replaceState(null, '', '#' + tabId); } catch {}
+        }
+      }
+      window.switchTab = switchTab;
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Sub-tab switchers (Funnel & Channels)
+      let currentFunnelSubTab = 'channels';
+      window.setFunnelSubTab = function (sub) {
+        currentFunnelSubTab = sub || 'channels';
+        document.querySelectorAll('.fsub-pane').forEach((el) => el.classList.add('hidden'));
+        document.getElementById('funnel-pane-' + currentFunnelSubTab)?.classList.remove('hidden');
+        document.querySelectorAll('.fsub-btn').forEach((b) => {
+          const act = b.dataset.fsub === currentFunnelSubTab;
+          b.className = 'fsub-btn cursor-pointer rounded-lg px-3 py-1.5 ' + (act ? 'bg-slate-900 font-semibold text-white' : 'font-medium text-slate-600 hover:text-slate-900');
+        });
+      };
+
+      let currentChannelSubTab = 'brandkit';
+      window.setChannelSubTab = function (sub) {
+        currentChannelSubTab = sub || 'brandkit';
+        document.querySelectorAll('.chsub-pane').forEach((el) => el.classList.add('hidden'));
+        document.getElementById('channel-pane-' + currentChannelSubTab)?.classList.remove('hidden');
+        document.querySelectorAll('.chsub-btn').forEach((b) => {
+          const act = b.dataset.chsub === currentChannelSubTab;
+          b.className = 'chsub-btn cursor-pointer rounded-lg px-3 py-1.5 ' + (act ? 'bg-slate-900 font-semibold text-white' : 'font-medium text-slate-600 hover:text-slate-900');
+        });
+      };
+
+      // Brand Kit copy handlers
+      document.querySelectorAll('.bk-copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const el = document.getElementById(btn.getAttribute('data-bk-copy') || '');
+          if (el) copyText(el.textContent || '', btn);
+        });
+      });
+      document.getElementById('btn-copy-brand-kit-json')?.addEventListener('click', (e) => {
+        const el = document.getElementById('brand-kit-json');
+        if (el) copyText(el.textContent || '', e.currentTarget);
+      });
+
+      // --- State & Constants ---
+      let trendChartInstance = null;
+      let dailyCache = [];
+      let chartRangeDays = 14;
+      let ordersCache = [];
+      let refListCache = [];
+      let funnelEventsCache = [];
+      let funnelFilter = 'all';
+      let funnelDays = '7';
+
+      const PAY_GROUPS = [
+        { key: 'mor', label: '出海 MoR 个人主力通道（包全球税 · 推荐优先）' },
+        { key: 'digital', label: '数字商品托管（零等待兜底 / 冷备）' },
+        { key: 'enterprise', label: '传统直连与企业收单（需海外主体）' },
+      ];
+
+      const DEFAULT_PROVIDERS = [
+        { id: 'pancake', group: 'mor', name: 'Waffo Pancake', badge: '独立开发者 MoR', fee: '3.9% + $0.50', signupUrl: 'https://pancake.waffo.ai', webhookPath: '/api/webhook/pancake', webhookNote: 'RSA-SHA256 公钥验签', eligibility: '✅ 大陆个人', reviewTime: '约 1 小时', payout: 'Wise / 银行卡', enabled: false, is_primary: false, applyStatus: 'not_applied', checkoutUrl: '', secretKey: '', applyNote: '' },
+        { id: 'dodo', group: 'mor', name: 'Dodo Payments', badge: '亚洲友好 MoR', fee: '4% + $0.40', signupUrl: 'https://dodopayments.com', webhookPath: '', webhookNote: '需自定义 Webhook 路由', eligibility: '✅ 大陆个人', reviewTime: '1–3 工作日', payout: 'Wise USD ACH', enabled: false, is_primary: false, applyStatus: 'not_applied', checkoutUrl: '', secretKey: '', applyNote: '' },
+        { id: 'creem', group: 'mor', name: 'Creem.io', badge: '独立开发者 MoR', fee: '3.9% + $0.40', signupUrl: 'https://www.creem.io', webhookPath: '/api/webhook/creem', webhookNote: 'HMAC-SHA256 验签', eligibility: '✅ 大陆个人', reviewTime: '1–3 工作日', payout: '银行卡 / 支付宝', enabled: false, is_primary: false, applyStatus: 'not_applied', checkoutUrl: '', secretKey: '', applyNote: '' },
+        { id: 'paddle', group: 'mor', name: 'Paddle', badge: '老牌大厂 MoR', fee: '5% + $0.50', signupUrl: 'https://www.paddle.com', webhookPath: '', webhookNote: '需自定义 Webhook 路由', eligibility: '✅ 个人 / 个体', reviewTime: '2–5 工作日', payout: 'Wise / Payoneer', enabled: false, is_primary: false, applyStatus: 'not_applied', checkoutUrl: '', secretKey: '', applyNote: '' },
+        { id: 'payhip', group: 'digital', name: 'Payhip', badge: 'PayPal + 信用卡直付', fee: '5% + PayPal', signupUrl: 'https://payhip.com', webhookPath: '/api/webhook/payhip', webhookNote: 'SHA-256 API Key 验签', eligibility: '✅ 有 PayPal 秒开', reviewTime: '0 天即时', payout: 'PayPal 直收', enabled: false, is_primary: false, applyStatus: 'not_applied', checkoutUrl: '', secretKey: '', applyNote: '' },
+        { id: 'gumroad', group: 'digital', name: 'Gumroad', badge: '数字商品 MoR', fee: '≈15%', signupUrl: 'https://gumroad.com', webhookPath: '', webhookNote: '', eligibility: '✅ 大陆个人', reviewTime: '0 天即时', payout: 'PayPal（满$100周结）', enabled: false, is_primary: false, applyStatus: 'not_applied', checkoutUrl: '', secretKey: '', applyNote: '' },
+        { id: 'stripe', group: 'enterprise', name: 'Stripe', badge: '直连收单标杆', fee: '2.9% + $0.30', signupUrl: 'https://stripe.com', webhookPath: '', webhookNote: '', eligibility: '❌ 需美/港/新主体', reviewTime: '1–3 工作日', payout: '当地银行 / Wise', enabled: false, is_primary: false, applyStatus: 'not_applied', checkoutUrl: '', secretKey: '', applyNote: '' },
+        { id: 'waffo', group: 'enterprise', name: 'Waffo 企业版', badge: '企业全球收单', fee: '按通道计费', signupUrl: 'https://waffo.com', webhookPath: '', webhookNote: '', eligibility: '❌ 需美/新/港公司', reviewTime: '3–7 工作日', payout: '企业对公账户', enabled: false, is_primary: false, applyStatus: 'not_applied', checkoutUrl: '', secretKey: '', applyNote: '' },
+        { id: 'polar', group: 'enterprise', name: 'Polar.sh', badge: '开发者 MoR', fee: '4% + $0.40', signupUrl: 'https://polar.sh', webhookPath: '', webhookNote: '', eligibility: '❌ 暂不支持大陆提现', reviewTime: '—', payout: 'Stripe Connect', enabled: false, is_primary: false, applyStatus: 'not_applied', checkoutUrl: '', secretKey: '', applyNote: '' },
+        { id: 'custom', group: 'enterprise', name: '自定义 MoR / 收款链接', badge: '扩展预留', fee: '自定义', signupUrl: SITE_DEFAULTS.url || '/', webhookPath: '', webhookNote: '', eligibility: '✅ 自由扩展', reviewTime: '即时', payout: '自定义', enabled: false, is_primary: false, applyStatus: 'not_applied', checkoutUrl: '', secretKey: '', applyNote: '' },
+      ];
+
+      const DEFAULT_BACKLINKS = (Array.isArray(SITE_DEFAULTS.defaultBacklinks) && SITE_DEFAULTS.defaultBacklinks.length
+        ? SITE_DEFAULTS.defaultBacklinks.map((b) => ({
+            id: b.id || '',
+            name: b.name || '',
+            dr: Number(b.dr || 0),
+            method: '手动',
+            submitUrl: b.url || '',
+            liveUrl: '',
+            done: false,
+          }))
+        : [
+            { id: 'gravatar', name: 'Gravatar (DR 95)', dr: 95, method: '手动', submitUrl: 'https://gravatar.com/', liveUrl: '', done: false },
+            { id: 'alternativeto', name: 'AlternativeTo (DR 79)', dr: 79, method: '手动', submitUrl: 'https://alternativeto.net/', liveUrl: '', done: false },
+            { id: 'saashub', name: 'SaaSHub (DR 76)', dr: 76, method: '手动', submitUrl: 'https://www.saashub.com/submit', liveUrl: '', done: false },
+            { id: 'uneed', name: 'Uneed.best (DR 68)', dr: 68, method: '手动', submitUrl: 'https://www.uneed.best/submit-a-tool', liveUrl: '', done: false },
+            { id: 'pinterest', name: 'Pinterest Business (DR 94)', dr: 94, method: '手动', submitUrl: 'https://www.pinterest.com/business/create/', liveUrl: '', done: false },
+          ]);
+
+      const DEFAULT_AFFILIATES = Array.isArray(SITE_DEFAULTS.defaultAffiliates) ? SITE_DEFAULTS.defaultAffiliates : [];
+      let providersState = [];
+      let backlinksState = [];
+      let affiliatesState = [];
+
+      // --- Chart ---
+      function renderTrendChart() {
+        const sliced = chartRangeDays > 0 ? dailyCache.slice(-chartRangeDays) : dailyCache;
+        const titleEl = document.getElementById('trend-chart-title');
+        if (titleEl) titleEl.textContent = (chartRangeDays > 0 ? '近 ' + chartRangeDays + ' 天' : '全部历史') + '流量与免费预览导出趋势';
+        const canvas = document.getElementById('trendChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        const ctx = canvas.getContext('2d');
+        if (trendChartInstance) trendChartInstance.destroy();
+        trendChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: sliced.length ? sliced.map((d) => String(d.day || '').slice(5)) : ['Today'],
+            datasets: [
+              { label: 'PV', data: sliced.length ? sliced.map((d) => Number(d.pv || 0)) : [0], borderColor: '#0f172a', backgroundColor: 'rgba(15,23,42,0.06)', tension: 0.3, fill: true },
+              { label: '预览 PDF', data: sliced.length ? sliced.map((d) => Number(d.previews || 0)) : [0], borderColor: '#059669', tension: 0.3 },
+            ],
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } },
+        });
+      }
+      window.setChartRange = function (n) {
+        chartRangeDays = Number(n || 0);
+        document.querySelectorAll('.chart-range-btn').forEach((b) => {
+          const act = Number(b.dataset.chartDays) === chartRangeDays;
+          b.className = 'chart-range-btn cursor-pointer rounded px-2 py-0.5 ' + (act ? 'bg-slate-900 font-semibold text-white' : 'font-medium text-slate-600 hover:text-slate-900');
+        });
+        renderTrendChart();
+      };
+
+      // --- Affiliates ---
+      function renderAffiliates() {
+        const box = document.getElementById('aff-list-box');
+        if (!box) return;
+        const sorted = affiliatesState
+          .map((a, idx) => ({ a, idx }))
+          .sort((x, y) => (y.a.enabled ? 2 : 0) + (y.a.is_primary ? 1 : 0) - ((x.a.enabled ? 2 : 0) + (x.a.is_primary ? 1 : 0)));
+        box.innerHTML = sorted.map(({ a, idx }) => `
+          <div class="rounded-xl border ${a.enabled ? (a.is_primary ? 'border-2 border-emerald-500 bg-emerald-50/60' : 'border-2 border-sky-400 bg-sky-50/50') : 'border-slate-200/80 bg-slate-50/60 opacity-85'} p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                ${a.enabled ? `<span class="rounded-full px-2 py-0.5 text-[11px] font-bold text-white ${a.is_primary ? 'bg-emerald-600' : 'bg-sky-600'}">${a.is_primary ? '已启用 · 主推' : '已启用'}</span>` : '<span class="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600">未启用</span>'}
+                <span class="font-semibold text-sm text-slate-900">${esc(a.name)}</span>
+                <span class="rounded bg-white border border-slate-200 px-1.5 py-0.5 font-mono text-[11px] text-slate-600">/api/go?p=${esc(a.slug)}</span>
+                ${a.badge ? `<span class="rounded bg-white border border-slate-200 px-1.5 py-0.5 text-[11px] text-slate-600">${esc(a.badge)}</span>` : ''}
+                ${a.commission ? `<span class="rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700">${esc(a.commission)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                ${a.signupUrl ? `<a href="${esc(safeHref(a.signupUrl))}" target="_blank" rel="noopener" class="text-slate-500 hover:text-slate-900 hover:underline">申请入口 ↗</a>` : ''}
+                <label class="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
+                  <input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="affiliatesState[${idx}].enabled = this.checked; renderAffiliates();" class="h-3.5 w-3.5 rounded accent-emerald-600" />
+                  启用
+                </label>
+                ${!a.is_primary ? `<button type="button" onclick="affiliatesState.forEach((x,i)=>x.is_primary=(i===${idx})); renderAffiliates();" class="cursor-pointer text-amber-700 hover:underline">设为主推</button>` : ''}
+                <button type="button" onclick="if(confirm('删除此联盟？')){affiliatesState.splice(${idx},1); renderAffiliates();}" class="cursor-pointer text-rose-600 hover:underline">删除</button>
+              </div>
+            </div>
+            ${a.note ? `<p class="mt-1 text-[11px] text-slate-500">${esc(a.note)}</p>` : ''}
+            <div class="mt-2 grid gap-2 sm:grid-cols-3">
+              <input value="${esc(a.url || '')}" oninput="affiliatesState[${idx}].url = this.value" placeholder="粘贴联盟专属链接 https://..." class="sm:col-span-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs focus:border-slate-900 focus:outline-none" />
+              <select onchange="affiliatesState[${idx}].placement = this.value" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-slate-900 focus:outline-none">
+                <option value="both" ${a.placement === 'both' ? 'selected' : ''}>导出完成 + 攻略页 (both)</option>
+                <option value="post_export" ${a.placement === 'post_export' ? 'selected' : ''}>仅导出完成页 (post_export)</option>
+                <option value="seo_footer" ${a.placement === 'seo_footer' ? 'selected' : ''}>仅 SEO 攻略页 (seo_footer)</option>
+              </select>
+            </div>
+          </div>
+        `).join('');
+      }
+      window.renderAffiliates = renderAffiliates;
+
+      // --- Payments (Active Top + Disabled Collapsible) ---
+      function renderProviderCard(p, idx) {
+        return `
+          <div class="rounded-xl transition-all ${p.enabled ? (p.is_primary ? 'border-2 border-emerald-500 bg-emerald-50/75 shadow-sm ring-1 ring-emerald-200/70' : 'border-2 border-sky-400 bg-sky-50/65 shadow-xs') : 'border border-slate-200/70 bg-slate-50/60 opacity-80'} p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                ${p.enabled ? `<span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${p.is_primary ? 'bg-emerald-600 text-white' : 'bg-sky-600 text-white'}"><span class="h-1.5 w-1.5 rounded-full bg-white"></span>${p.is_primary ? '已启用 · 主通道' : '已启用 · 副通道'}</span>` : ''}
+                <span class="font-semibold text-sm text-slate-900">${esc(p.name)}</span>
+                <span class="rounded bg-white/80 border border-slate-200/70 px-1.5 py-0.5 text-[11px] text-slate-600">${esc(p.badge || '')}</span>
+                <span class="rounded bg-white/90 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700">${esc(p.fee || '')}</span>
+                ${p.is_primary && !p.enabled ? '<span class="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">★ 已设主渠道（未启用）</span>' : ''}
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <a href="${esc(safeHref(p.signupUrl || p.url || '#'))}" target="_blank" rel="noopener" class="text-slate-500 hover:text-slate-900 hover:underline">官网入口 ↗</a>
+                <label class="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-700">
+                  <input type="checkbox" ${p.enabled ? 'checked' : ''} onchange="togglePay(${idx}, this.checked)" class="h-3.5 w-3.5 rounded accent-emerald-600" />
+                  启用
+                </label>
+                ${!p.is_primary ? `<button type="button" onclick="setPrimaryPay(${idx})" class="cursor-pointer text-amber-700 hover:underline">设为主渠道</button>` : ''}
+              </div>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+              ${p.eligibility ? `<span class="rounded px-1.5 py-0.5 ${p.eligibility.startsWith('❌') ? 'bg-rose-50 text-rose-700' : p.eligibility.startsWith('✅') ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">资格：${esc(p.eligibility)}</span>` : ''}
+              ${p.reviewTime ? `<span class="rounded bg-slate-100 px-1.5 py-0.5 text-slate-600">审核：${esc(p.reviewTime)}</span>` : ''}
+              ${p.payout ? `<span class="rounded bg-sky-50 px-1.5 py-0.5 text-sky-700">提现：${esc(p.payout)}</span>` : ''}
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+              <select onchange="editPay(${idx}, 'applyStatus', this.value); renderProviders();" class="rounded-lg border px-2 py-1 text-xs font-medium ${p.applyStatus === 'approved' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : p.applyStatus === 'in_review' ? 'border-amber-200 bg-amber-50 text-amber-800' : p.applyStatus === 'skipped' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-slate-200 bg-slate-50 text-slate-600'}">
+                <option value="not_applied" ${(!p.applyStatus || p.applyStatus === 'not_applied') ? 'selected' : ''}>⚪ 未申请</option>
+                <option value="in_review" ${p.applyStatus === 'in_review' ? 'selected' : ''}>🟡 审核中</option>
+                <option value="approved" ${p.applyStatus === 'approved' ? 'selected' : ''}>🟢 已通过上线</option>
+                <option value="skipped" ${p.applyStatus === 'skipped' ? 'selected' : ''}>🔴 已跳过</option>
+              </select>
+              <input value="${esc(p.applyNote || '')}" oninput="editPay(${idx}, 'applyNote', this.value)" placeholder="申请进度备注（如 KYC 已过 / 等过审）" class="flex-1 min-w-[200px] rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1 text-xs text-slate-700 focus:border-slate-900 focus:bg-white focus:outline-none" />
+            </div>
+            <div class="mt-2 grid gap-2 sm:grid-cols-2">
+              <input value="${esc(p.checkoutUrl || '')}" oninput="editPay(${idx}, 'checkoutUrl', this.value)" placeholder="Checkout / Payment Link URL (https://...)" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs focus:border-slate-900 focus:outline-none" />
+              <input type="password" value="${esc(p.secretKey || '')}" oninput="editPay(${idx}, 'secretKey', this.value)" placeholder="API Key / Webhook Secret（可选）" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs focus:border-slate-900 focus:outline-none" />
+            </div>
+          </div>`;
+      }
+
+      function renderProviders() {
+        const indexed = providersState.map((p, idx) => ({ p, idx })).filter((x) => x.p);
+        const activeItems = indexed.filter((x) => x.p.enabled).sort((a, b) => (b.p.is_primary ? 1 : 0) - (a.p.is_primary ? 1 : 0));
+        const inactiveItems = indexed.filter((x) => !x.p.enabled);
+
+        const activeProvEl = document.getElementById('orders-active-providers');
+        if (activeProvEl) {
+          const activeNames = activeItems.map((x) => x.p.name);
+          activeProvEl.textContent = activeNames.length ? activeNames.join(' / ') + ' ' : '已启用支付渠道';
+        }
+        const waffoWrap = document.getElementById('pay-waffo-store-wrap');
+        if (waffoWrap) {
+          const pancakeOn = providersState.some((p) => p && p.id === 'pancake' && (p.enabled || p.applyStatus === 'in_review' || p.applyStatus === 'approved'));
+          waffoWrap.classList.toggle('opacity-50', !pancakeOn);
+        }
+        const whBox = document.getElementById('pay-webhooks-box');
+        if (whBox) {
+          const origin = window.location.origin;
+          const whProviders = activeItems.map((x) => x.p).filter((p) => p.webhookPath);
+          whBox.innerHTML = whProviders.length
+            ? whProviders.map((p) => {
+                const fullUrl = origin + p.webhookPath;
+                return `<div class="rounded-lg bg-emerald-50/70 border border-emerald-200/80 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="text-slate-700"><strong>${esc(p.name)}</strong> Webhook（${esc(p.webhookNote || '自动验签')}）：<code class="font-mono font-semibold text-slate-900">${esc(fullUrl)}</code></span>
+                  <button type="button" data-copy="${esc(fullUrl)}" class="cursor-pointer rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium hover:bg-slate-100">复制 Webhook</button>
+                </div>`;
+              }).join('')
+            : `<div class="rounded-lg bg-slate-50 border border-slate-200/80 px-3.5 py-2 text-xs text-slate-500">启用下方任意收款渠道（如 Creem / Payhip / Waffo Pancake / Dodo）后，此处自动展示 Webhook 回调地址。</div>`;
+        }
+        const box = document.getElementById('pay-providers-list');
+        if (!box) return;
+        const wasOpen = Boolean(document.getElementById('pay-inactive-details')?.open);
+        const activeHtml = activeItems.length
+          ? `<div class="space-y-2.5"><h4 class="text-xs font-semibold uppercase tracking-wider text-emerald-700">已启用收款通道（${activeItems.length}）</h4>${activeItems.map(({ p, idx }) => renderProviderCard(p, idx)).join('')}</div>`
+          : `<div class="rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3 text-xs text-amber-800">尚未启用任何收款通道，请展开下方渠道勾选「启用」并填入 Checkout 链接。</div>`;
+
+        const inactiveGroupsHtml = PAY_GROUPS.map((g) => {
+          const gItems = inactiveItems.filter(({ p }) => (p.group || 'mor') === g.key);
+          if (!gItems.length) return '';
+          return `<div class="space-y-2"><h5 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">${esc(g.label)}</h5><div class="space-y-2">${gItems.map(({ p, idx }) => renderProviderCard(p, idx)).join('')}</div></div>`;
+        }).join('');
+
+        const openByDefault = wasOpen || activeItems.length === 0;
+        const inactiveHtml = inactiveItems.length
+          ? `<details id="pay-inactive-details" ${openByDefault ? 'open' : ''} class="rounded-xl border border-slate-200/80 bg-slate-50/40">
+              <summary class="flex cursor-pointer items-center justify-between px-4 py-3 text-xs font-semibold text-slate-700 select-none hover:bg-slate-100/60 rounded-xl">
+                <span>其他未启用收款通道（${inactiveItems.length} 个 · 点击展开/收起）</span>
+                <span class="text-[11px] font-normal text-slate-500">MoR / 数字商品 / 企业收单 ▾</span>
+              </summary>
+              <div class="border-t border-slate-200/70 p-4 space-y-4">${inactiveGroupsHtml}</div>
+            </details>`
+          : '';
+        box.innerHTML = activeHtml + inactiveHtml;
+      }
+
+      window.togglePay = (i, val) => { providersState[i].enabled = val; renderProviders(); };
+      window.editPay = (i, field, val) => { providersState[i][field] = val; };
+      window.setPrimaryPay = (i) => {
+        providersState.forEach((p, idx) => { p.is_primary = idx === i; });
+        providersState[i].enabled = true;
+        renderProviders();
+      };
+
+      // --- Backlinks (Auto-Save on Change) ---
+      async function persistBacklinks(btnEl) {
+        await saveSettings(
+          { backlinks_json: JSON.stringify(backlinksState) },
+          document.getElementById('bl-save-msg'),
+          btnEl,
+          '外链进度已自动保存到 D1 ✓'
+        );
+      }
+
+      function renderBacklinks() {
+        const doneCount = backlinksState.filter((b) => b.done).length;
+        const badge = document.getElementById('nav-bl-badge');
+        if (badge) {
+          badge.textContent = `${doneCount}/${backlinksState.length}`;
+          badge.className = doneCount === backlinksState.length
+            ? 'rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700'
+            : 'rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700';
+        }
+        document.getElementById('backlinks-tbody').innerHTML = backlinksState
+          .map((b, idx) => `<tr class="${b.done ? 'bg-emerald-50/30' : ''}">
+            <td class="py-2.5 pr-2"><input type="checkbox" data-bidx="${idx}" data-bfield="done" ${b.done ? 'checked' : ''} class="bl-input h-4 w-4 accent-emerald-600 cursor-pointer" /></td>
+            <td class="py-2.5 pr-3 font-medium ${b.done ? 'line-through text-slate-400' : 'text-slate-900'}">${esc(b.name)} <span class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600">DR ${esc(b.dr)}</span></td>
+            <td class="py-2.5 pr-3">
+              <select data-bidx="${idx}" data-bfield="method" class="bl-input rounded border border-slate-200 bg-white px-2 py-1 text-[11px]">
+                <option value="手动" ${b.method === '手动' ? 'selected' : ''}>手动</option>
+                <option value="Playwright + MCP" ${b.method === 'Playwright + MCP' ? 'selected' : ''}>Playwright + MCP</option>
+                <option value="Playwright 自动化" ${b.method === 'Playwright 自动化' ? 'selected' : ''}>Playwright 自动化</option>
+              </select>
+            </td>
+            <td class="py-2.5 pr-3">
+              <div class="flex items-center gap-1.5">
+                <input data-bidx="${idx}" data-bfield="liveUrl" value="${esc(b.liveUrl || '')}" placeholder="外链 URL 或提交备注" class="bl-input w-full rounded border border-slate-200 bg-white px-2 py-1 text-[11px]" />
+                ${b.liveUrl && b.liveUrl.startsWith('http') ? `<a href="${esc(safeHref(b.liveUrl))}" target="_blank" rel="noopener" class="shrink-0 text-emerald-700 hover:underline">查看↗</a>` : ''}
+              </div>
+            </td>
+            <td class="py-2.5 whitespace-nowrap"><a href="${esc(safeHref(b.submitUrl))}" target="_blank" rel="noopener" class="text-slate-600 hover:text-slate-900 underline">提交↗</a></td>
+          </tr>`)
+          .join('');
+
+        document.querySelectorAll('.bl-input').forEach((el) => {
+          el.addEventListener('change', (e) => {
+            const t = e.target;
+            const idx = Number(t.dataset.bidx);
+            const field = t.dataset.bfield;
+            backlinksState[idx][field] = field === 'done' ? t.checked : t.value;
+            if (field === 'done') renderBacklinks();
+            persistBacklinks(null);
+          });
+        });
+      }
+
+      // --- Funnel & Traceability ---
+      window.setFunnelDays = function (d) {
+        funnelDays = d || 'all';
+        document.querySelectorAll('.funnel-days-btn').forEach((b) => {
+          const act = b.dataset.days === funnelDays;
+          b.className = 'funnel-days-btn cursor-pointer rounded-md px-2.5 py-0.5 ' + (act ? 'bg-slate-900 font-semibold text-white' : 'font-medium text-slate-600 hover:text-slate-900');
+        });
+        const hint = document.getElementById('overview-range-hint');
+        if (hint) {
+          hint.textContent = funnelDays === '7' ? '当前统计口径：近 7 天' : funnelDays === '30' ? '当前统计口径：近 30 天' : '当前统计口径：全部历史数据';
+        }
+        loadOverview();
+      };
+
+      function renderFunnelRefTable() {
+        const refTbody = document.getElementById('funnel-ref-tbody');
+        if (!refTbody) return;
+        const q = (document.getElementById('funnel-ref-search')?.value || '').trim().toLowerCase();
+        const rows = q ? refListCache.filter((r) => String(r.ref || '').toLowerCase().includes(q)) : refListCache;
+        const cntEl = document.getElementById('fsub-refs-cnt');
+        if (cntEl) cntEl.textContent = String(refListCache.length);
+        refTbody.innerHTML = rows.length
+          ? rows.map((r) => '<tr>'
+              + '<td class="py-1.5 px-3 font-mono text-[11px] text-slate-800">' + esc(r.ref || '') + '</td>'
+              + '<td class="py-1.5 px-3 text-right font-mono font-semibold text-slate-900">' + (r.pv || 0) + '</td>'
+              + '<td class="py-1.5 px-3 text-right font-mono text-slate-700">' + (r.mid || 0) + '</td>'
+              + '<td class="py-1.5 px-3 text-right font-mono text-slate-700">' + (r.previews || 0) + '</td>'
+              + '<td class="py-1.5 px-3 text-right font-mono font-semibold ' + ((r.checkouts || 0) > 0 ? 'text-amber-700' : 'text-slate-400') + '">' + (r.checkouts || 0) + '</td>'
+              + '<td class="py-1.5 px-3 text-right font-mono font-semibold ' + ((r.orders || 0) > 0 ? 'text-emerald-700' : 'text-slate-400') + '">' + (r.orders || 0) + ((r.revenueUsd || 0) > 0 ? ' ($' + Number(r.revenueUsd).toFixed(0) + ')' : '') + '</td>'
+              + '</tr>').join('')
+          : '<tr><td colspan="6" class="py-4 text-center text-[11px] text-slate-400">暂无匹配的 ?r= 或外链归因记录</td></tr>';
+      }
+      document.getElementById('funnel-ref-search')?.addEventListener('input', renderFunnelRefTable);
+
+      function renderFunnelTraceTable() {
+        const tbody = document.getElementById('funnel-trace-tbody');
+        if (!tbody) return;
+        const typeMeta = {
+          checkout_click: { label: '结账点击', cls: 'bg-amber-100 text-amber-800' },
+          upgrade_modal_shown: { label: '解锁弹窗', cls: 'bg-violet-100 text-violet-800' },
+          preview_download: { label: '免费预览', cls: 'bg-sky-100 text-sky-800' },
+          print_download: { label: '高清导出', cls: 'bg-emerald-100 text-emerald-800' },
+          unlock_success: { label: '解锁成单', cls: 'bg-emerald-200 text-emerald-900' },
+          pageview: { label: '进入编辑器', cls: 'bg-slate-100 text-slate-700' },
+        };
+        const rows = funnelFilter === 'all' ? funnelEventsCache : funnelEventsCache.filter((e) => e.type === funnelFilter);
+        const cntEl = document.getElementById('fsub-trace-cnt');
+        if (cntEl) cntEl.textContent = String(funnelEventsCache.length);
+        tbody.innerHTML = rows.length
+          ? rows.map((e) => {
+              const m = typeMeta[e.type] || { label: e.type, cls: 'bg-slate-100 text-slate-700' };
+              return '<tr class="' + (e.type === 'checkout_click' ? 'bg-amber-50/40' : '') + '">'
+                + '<td class="py-2 px-3 font-mono text-slate-500 whitespace-nowrap">' + esc((e.created_at || '').slice(0, 19).replace('T', ' ')) + '</td>'
+                + '<td class="py-2 px-3 whitespace-nowrap"><span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ' + m.cls + '">' + esc(m.label) + '</span></td>'
+                + '<td class="py-2 px-3 font-mono text-slate-800"><a href="' + esc(safeHref(e.path || '/')) + '" target="_blank" class="hover:underline">' + esc(e.path || '/') + '</a></td>'
+                + '<td class="py-2 px-3 font-mono text-slate-600">' + (e.meta ? esc(e.meta) : '<span class="text-slate-400">—</span>') + '</td>'
+                + '<td class="py-2 px-3 font-mono text-slate-700">' + (e.country ? esc(e.country) : '—') + '</td>'
+                + '<td class="py-2 px-3 text-slate-600 truncate max-w-[240px]" title="' + esc(e.referrer || '') + '">' + chBadgeHtml(e.referrer) + '</td>'
+                + '</tr>';
+            }).join('')
+          : '<tr><td colspan="6" class="py-6 text-center text-slate-400">当前筛选下暂无行为溯源记录</td></tr>';
+      }
+
+      window.setFunnelFilter = function (f, scrollToCard, autoTrace) {
+        funnelFilter = f || 'all';
+        document.querySelectorAll('.funnel-pill').forEach((b) => {
+          const active = b.dataset.evFilter === funnelFilter;
+          b.className = 'funnel-pill cursor-pointer rounded-lg border px-2.5 py-1 font-medium ' + (active ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-600');
+        });
+        if (scrollToCard || autoTrace || f !== 'all') setFunnelSubTab('trace');
+        renderFunnelTraceTable();
+        if (scrollToCard) { switchTab('funnel'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      };
+
+      function renderFunnelAnalysis(data) {
+        const f = data.funnel || data.totals || {};
+        funnelEventsCache = Array.isArray(data.recentEvents) ? data.recentEvents : [];
+        refListCache = Array.isArray(data.refBreakdown) ? data.refBreakdown : [];
+        const pv = Number(f.pageviews || 0);
+        const ed = Number(f.editorVisits || 0);
+        const pr = Number(f.previews || 0);
+        const ck = Number(f.checkoutClicks || 0);
+        const pd = Number(f.paidOrders || 0);
+        const pct = (a, b) => (b > 0 ? ((a / b) * 100).toFixed(1) + '%' : '0%');
+        const us = f.uniqueSessions || {};
+        const hasSess = Number(us.pageviews || 0) > 0;
+
+        const lowSample = ck < 5 && pd === 0;
+        const rateEl = document.getElementById('funnel-overall-rate');
+        if (rateEl) {
+          if (lowSample) {
+            rateEl.innerHTML = (hasSess ? '会话→结账 ' + pct(Number(us.checkouts || 0), Number(us.pageviews || 0)) : 'PV→结账 ' + pct(ck, pv))
+              + ' · <span class="text-slate-400 font-normal">样本不足</span>';
+          } else {
+            rateEl.textContent = hasSess
+              ? '会话→结账 ' + pct(Number(us.checkouts || 0), Number(us.pageviews || 0)) + ' · 会话→成交 ' + pct(pd, Number(us.pageviews || 0))
+              : 'PV→结账 ' + pct(ck, pv) + ' · PV→成交 ' + pct(pd, pv);
+          }
+          rateEl.title = '原始PV口径：PV→结账 ' + pct(ck, pv) + ' · PV→成交 ' + pct(pd, pv);
+        }
+
+        const steps = [
+          { label: '① 全站访问 (PV)', val: pv, uniq: Number(us.pageviews || 0), uniqPrev: Number(us.pageviews || 0), prev: pv, filter: 'all', bar: 'bg-slate-800' },
+          { label: '② 进入编辑器', val: ed, uniq: Number(us.editorVisits || 0), uniqPrev: Number(us.pageviews || 0), prev: pv, filter: 'pageview', bar: 'bg-indigo-600' },
+          { label: '③ 免费预览导出', val: pr, uniq: Number(us.previews || 0), uniqPrev: Math.max(Number(us.editorVisits || 0), 1), prev: Math.max(ed, 1), filter: 'preview_download', bar: 'bg-sky-600' },
+          { label: '④ 结账按钮点击', val: ck, uniq: Number(us.checkouts || 0), uniqPrev: Math.max(Number(us.editorVisits || 0), Number(us.pageviews || 0)), prev: Math.max(ed, pv), filter: 'checkout_click', bar: 'bg-amber-500' },
+          { label: '⑤ 已付款订单', val: pd, uniq: 0, prev: Math.max(ck, 1), filter: 'checkout_click', bar: 'bg-emerald-600' },
+        ];
+        const grid = document.getElementById('funnel-steps-grid');
+        if (grid) {
+          grid.innerHTML = steps.map((st, idx) => {
+            const w = pv > 0 ? Math.max(st.val > 0 ? 8 : 0, Math.min(100, Math.round((st.val / pv) * 100))) : 0;
+            const rateLabel = idx === 0
+              ? (hasSess ? '去重口径' : '100%')
+              : (idx === 4 && lowSample)
+                ? '<span class="text-slate-400">样本不足</span>'
+                : '转化 ' + (hasSess && st.uniq > 0 && st.uniqPrev > 0 ? pct(st.uniq, st.uniqPrev) : pct(st.val, st.prev));
+            return '<button type="button" onclick="setFunnelFilter(\'' + st.filter + '\', false, true)" class="cursor-pointer text-left rounded-xl border border-slate-200/80 bg-slate-50/60 hover:border-slate-400 p-3.5 transition-all">'
+              + '<div class="text-[11px] font-medium text-slate-500">' + st.label + '</div>'
+              + '<div class="mt-1.5 flex items-baseline justify-between gap-2">'
+              + '<span class="text-xl font-bold font-mono text-slate-900">' + st.val + '</span>'
+              + '<span class="text-[11px] font-mono text-slate-500" title="原始PV转化 ' + pct(st.val, st.prev) + '">' + rateLabel + '</span>'
+              + '</div>'
+              + (st.uniq > 0 ? '<div class="mt-0.5 text-[10px] font-mono text-slate-400">去重 ' + st.uniq + ' 会话</div>' : '')
+              + '<div class="mt-2 h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden"><div class="h-full ' + st.bar + '" style="width:' + w + '%"></div></div>'
+              + '</button>';
+          }).join('');
+        }
+
+        const chTbody = document.getElementById('funnel-channel-tbody');
+        if (chTbody) {
+          const chMeta = {
+            seo: { lbl: 'SEO 自然 / AI 搜索', cls: 'bg-emerald-100 text-emerald-800' },
+            backlink: { lbl: '外链目录', cls: 'bg-indigo-100 text-indigo-800' },
+            blog: { lbl: '博客长文', cls: 'bg-sky-100 text-sky-800' },
+            social: { lbl: '图文社媒', cls: 'bg-amber-100 text-amber-800' },
+            video: { lbl: '短视频', cls: 'bg-rose-100 text-rose-800' },
+            direct: { lbl: '直接访问', cls: 'bg-slate-100 text-slate-700' },
+          };
+          const list = Array.isArray(data.channelBreakdown) ? data.channelBreakdown : [];
+          chTbody.innerHTML = list.map((c) => {
+            const m = chMeta[c.channel] || { lbl: c.channel, cls: 'bg-slate-100 text-slate-700' };
+            const rate = c.pv > 0 ? ((c.checkouts / c.pv) * 100).toFixed(1) + '%' : '—';
+            return '<tr>'
+              + '<td class="py-2 pr-3"><span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ' + m.cls + '">' + esc(m.lbl) + '</span></td>'
+              + '<td class="py-2 pr-3 text-right font-mono font-semibold text-slate-900">' + (c.pv || 0) + '</td>'
+              + '<td class="py-2 pr-3 text-right font-mono text-slate-700">' + (c.mid || 0) + '</td>'
+              + '<td class="py-2 pr-3 text-right font-mono text-slate-700">' + (c.previews || 0) + '</td>'
+              + '<td class="py-2 pr-3 text-right font-mono font-semibold ' + ((c.checkouts || 0) > 0 ? 'text-amber-700' : 'text-slate-400') + '">' + (c.checkouts || 0) + '</td>'
+              + '<td class="py-2 pr-3 text-right font-mono font-semibold ' + ((c.orders || 0) > 0 ? 'text-emerald-700' : 'text-slate-400') + '">' + (c.orders || 0) + ((c.revenueUsd || 0) > 0 ? ' ($' + Number(c.revenueUsd).toFixed(0) + ')' : '') + '</td>'
+              + '<td class="py-2 text-right font-mono text-slate-600">' + rate + '</td>'
+              + '</tr>';
+          }).join('');
+        }
+        renderFunnelRefTable();
+        renderFunnelTraceTable();
+      }
+
+      // --- Orders Render + Filter ---
+      function renderOrdersTable() {
+        const tbody = document.getElementById('orders-tbody');
+        if (!tbody) return;
+        const q = (document.getElementById('orders-search')?.value || '').trim().toLowerCase();
+        const stF = document.getElementById('orders-status-filter')?.value || 'all';
+        const rows = ordersCache.filter((o) => {
+          if (stF !== 'all' && o.status !== stF) return false;
+          if (!q) return true;
+          return [o.order_id, o.buyer_email, o.unlock_code, o.provider, o.referrer].some((v) => String(v || '').toLowerCase().includes(q));
+        });
+        tbody.innerHTML = rows.length
+          ? rows.map((o) => `<tr>
+              <td class="py-2.5 pr-3 font-mono text-slate-700">${esc(o.order_id)}</td>
+              <td class="py-2.5 pr-3">${esc(o.buyer_email)}</td>
+              <td class="py-2.5 pr-3 whitespace-nowrap">
+                <span class="font-mono font-semibold text-emerald-700">${esc(o.unlock_code)}</span>
+                <button type="button" data-copy="${esc(o.unlock_code)}" class="ml-1.5 cursor-pointer text-[11px] text-slate-500 hover:text-slate-900 underline">复制</button>
+              </td>
+              <td class="py-2.5 pr-3 font-mono">$${Number(o.amount_usd || 0).toFixed(2)}</td>
+              <td class="py-2.5 pr-3">${esc(o.provider)}</td>
+              <td class="py-2.5 pr-3 max-w-[180px] truncate" title="${esc(o.referrer || '')}">${chBadgeHtml(o.referrer)}</td>
+              <td class="py-2.5 pr-3">
+                <span class="rounded-full px-2 py-0.5 text-[11px] font-medium ${o.status === 'paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${esc(o.status)}</span>
+              </td>
+              <td class="py-2.5 pr-3 font-mono text-slate-400 whitespace-nowrap">${esc((o.created_at || '').slice(0, 16))}</td>
+              <td class="py-2.5 space-x-2 whitespace-nowrap">
+                <button type="button" onclick="toggleOrderStatus(${Number(o.id)}, '${o.status === 'paid' ? 'refunded' : 'paid'}')" class="cursor-pointer text-slate-600 hover:underline">${o.status === 'paid' ? '标退款' : '恢复已付'}</button>
+                <button type="button" onclick="deleteOrder(${Number(o.id)})" class="cursor-pointer text-rose-600 hover:underline">删除</button>
+              </td>
+            </tr>`).join('')
+          : '<tr><td colspan="9" class="py-8 text-center text-slate-400">暂无匹配订单</td></tr>';
+      }
+      document.getElementById('orders-search')?.addEventListener('input', renderOrdersTable);
+      document.getElementById('orders-status-filter')?.addEventListener('change', renderOrdersTable);
+
+      // --- Mini Lists (Full XSS Escaping) ---
+      function renderMiniList(elId, rows, labelKey, countKey, emptyText, opts = {}) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.innerHTML = rows.length
+          ? rows.map((r) => {
+              const rawVal = String(r[labelKey] || '');
+              const leftHtml = opts.asLink
+                ? `<a href="${esc(safeHref(rawVal))}" target="_blank" class="truncate font-mono text-slate-700 hover:text-slate-950 hover:underline" title="${esc(rawVal)}">${esc(rawVal)}</a>`
+                : opts.asRef
+                  ? `<span class="truncate text-slate-700" title="${esc(rawVal)}">${chBadgeHtml(rawVal)}</span>`
+                  : `<span class="truncate font-mono text-slate-700" title="${esc(rawVal)}">${esc(rawVal)}</span>`;
+              return `<div class="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-1.5">${leftHtml}<span class="shrink-0 font-mono font-semibold text-slate-900">${esc(r[countKey])}</span></div>`;
+            }).join('')
+          : `<p class="text-slate-400 py-1">${esc(emptyText)}</p>`;
+      }
+
+      function renderSignalCards(data) {
+        const fbs = Array.isArray(data.feedbackItems) ? data.feedbackItems : [];
+        const emp = Array.isArray(data.emptySearches) ? data.emptySearches : [];
+        const nf = Array.isArray(data.notFoundPages) ? data.notFoundPages : [];
+
+        const setCnt = (id, n, warn) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = String(n);
+          el.className = n > 0
+            ? (warn ? 'rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-800' : 'rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-800')
+            : 'rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-500';
+        };
+        setCnt('sig-feedback-cnt', fbs.length, false);
+        setCnt('sig-search-cnt', emp.length, false);
+        setCnt('sig-404-cnt', nf.length, true);
+
+        const fbBox = document.getElementById('sig-feedback-list');
+        if (fbBox) {
+          fbBox.innerHTML = fbs.length
+            ? fbs.map((x) => `<div class="rounded-lg bg-slate-50 px-2.5 py-1.5"><div class="text-slate-800 break-words">${esc(x.detail)}</div><div class="mt-0.5 font-mono text-[10px] text-slate-400">${esc(x.path)} · ${esc((x.created_at || '').slice(0, 10))}</div></div>`).join('')
+            : '<p class="text-[11px] text-slate-400">暂无前台反馈</p>';
+        }
+        renderMiniList('sig-search-list', emp, 'query', 'cnt', '暂无空搜索词');
+        renderMiniList('sig-404-list', nf, 'path', 'cnt', '零 404 死链 ✓', { asLink: true });
+      }
+
+      function syncAdsStatusPill() {
+        const pill = document.getElementById('ads-status-pill');
+        const val = document.getElementById('ads-enabled')?.value;
+        if (!pill) return;
+        if (val === '1') {
+          pill.textContent = '已开启 (ON)';
+          pill.className = 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800';
+        } else {
+          pill.textContent = '已关闭 (OFF)';
+          pill.className = 'rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600';
+        }
+      }
+      document.getElementById('ads-enabled')?.addEventListener('change', syncAdsStatusPill);
+
+      function updateResendStatusPill(bound) {
+        const stEl = document.getElementById('resend-secret-status');
+        if (!stEl) return;
+        if (bound) {
+          stEl.textContent = '✓ 已绑定发信密钥';
+          stEl.className = 'rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 font-semibold text-emerald-800';
+        } else {
+          stEl.textContent = '未配置密钥';
+          stEl.className = 'rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 font-semibold text-amber-800';
+        }
+      }
+
+      // --- Channels Init & AI Style (Hydrated directly from loadOverview, zero extra 401 fetches!) ---
+      const DIST_PLATFORMS = [
+        { id: 'devto', group: '🔌 A 类真 API · 长文与代码（VPS 7×24 无人值守）', name: 'Dev.to', tag: 'DR 89 · crier/Postiz · Canonical', url: 'https://dev.to/settings/extensions', keyPh: '粘贴 Dev.to API Key', extraField: '', extraPh: '' },
+        { id: 'github_gist', group: '🔌 A 类真 API · 长文与代码（VPS 7×24 无人值守）', name: 'GitHub Gist', tag: 'DR 96 · 免费公开模板/清单', url: 'https://github.com/settings/tokens', keyPh: '粘贴 fine-grained/classic PAT (gist)', extraField: 'username', extraPh: 'GitHub 用户名（可选）' },
+        { id: 'writeas', group: '🔌 A 类真 API · 长文与代码（VPS 7×24 无人值守）', name: 'Write.as', tag: '极简长文 API · 免实名', url: 'https://write.as/', keyPh: '粘贴 Write.as Token', extraField: 'collection', extraPh: 'Collection 别名（可选）' },
+        { id: 'telegraph', group: '🔌 A 类真 API · 长文与代码（VPS 7×24 无人值守）', name: 'Telegraph', tag: '零门槛即时图文页 API', url: 'https://telegra.ph/', keyPh: '粘贴 access_token', extraField: 'author', extraPh: '作者名（可选）' },
+
+        { id: 'bluesky', group: '🔌 A 类真 API · 社媒与频道（VPS 7×24 无人值守）', name: 'Bluesky', tag: '全站标配 · App Password · crier/Postiz', url: 'https://bsky.app/settings/app-passwords', keyPh: '粘贴 handle:app-password 或 App Password', extraField: 'handle', extraPh: 'Bluesky Handle（如 brand.bsky.social）' },
+        { id: 'pixelfed', group: '🔌 A 类真 API · 社媒与频道（VPS 7×24 无人值守）', name: 'Pixelfed', tag: '视觉站标配 · 开源图床社媒 API', url: 'https://pixelfed.social/settings/applications', keyPh: '粘贴 Access Token', extraField: 'instance', extraPh: '实例域名如 https://pixelfed.social' },
+        { id: 'mastodon', group: '🔌 A 类真 API · 社媒与频道（VPS 7×24 无人值守）', name: 'Mastodon', tag: '去中心化 · crier/Postiz', url: 'https://mastodon.social/settings/applications', keyPh: '粘贴 Access Token', extraField: 'instance', extraPh: '实例域名如 https://mastodon.social' },
+        { id: 'telegram', group: '🔌 A 类真 API · 社媒与频道（VPS 7×24 无人值守）', name: 'Telegram 频道', tag: '零风控 · Bot API', url: 'https://t.me/BotFather', keyPh: '粘贴 Bot Token', extraField: 'chat_id', extraPh: '频道 @username 或 chat_id' },
+        { id: 'discord', group: '🔌 A 类真 API · 社媒与频道（VPS 7×24 无人值守）', name: 'Discord Webhook', tag: '社区推送 · Webhook URL', url: 'https://discord.com/', keyPh: '粘贴 Webhook URL', extraField: '', extraPh: '' },
+
+        { id: 'pinterest', group: '🧭 C 类免实名网页渠道（本机 Ego <slug> 隔离执行）', name: 'Pinterest Business', tag: 'DR 94 · Ego 30 天批排主力', url: 'https://www.pinterest.com/business/create/', keyPh: '商业号主页 URL 或绑定邮箱', extraField: 'board', extraPh: '默认 Board 名称（可选）' },
+        { id: 'x', group: '🧭 C 类免实名网页渠道（本机 Ego <slug> 隔离执行）', name: 'X / Twitter', tag: 'Ego <slug> / MultiPost', url: 'https://x.com/', keyPh: '账号 @handle 或主页 URL', extraField: '', extraPh: '' },
+        { id: 'medium', group: '🧭 C 类免实名网页渠道（本机 Ego <slug> 隔离执行）', name: 'Medium', tag: 'DR 95 · 网页 Import 带 Canonical', url: 'https://medium.com/p/import', keyPh: '主页 URL 或 @handle', extraField: '', extraPh: '' },
+        { id: 'hashnode', group: '🧭 C 类免实名网页渠道（本机 Ego <slug> 隔离执行）', name: 'Hashnode (网页免费博客)', tag: 'DR 85 · 免费 API 已下线（仅 Pro），走 Ego 网页发布', url: 'https://hashnode.com/', keyPh: '博客地址（如 brand.hashnode.dev）', extraField: 'handle', extraPh: '@username（可选）' },
+        { id: 'flipboard', group: '🧭 C 类免实名网页渠道（本机 Ego <slug> 隔离执行）', name: 'Flipboard', tag: 'DR 92 · 杂志收藏页', url: 'https://flipboard.com/', keyPh: '杂志 URL 或绑定邮箱', extraField: 'magazine', extraPh: 'Magazine 名称（可选）' },
+        { id: 'gumroad', group: '🧭 C 类免实名网页渠道（本机 Ego <slug> 隔离执行）', name: 'Gumroad ($0 样板页)', tag: 'DR 91 · 常青免费样板引流', url: 'https://app.gumroad.com/products/new', keyPh: '样板商品 URL', extraField: '', extraPh: '' },
+        { id: 'flickr', group: '🧭 C 类免实名网页渠道（本机 Ego <slug> 隔离执行）', name: 'Flickr 样张图库', tag: 'DR 93 · 视觉样张常青外链', url: 'https://www.flickr.com/photos/upload', keyPh: '相册/主页 URL', extraField: '', extraPh: '' },
+      ];
+      let distMap = {};
+
+      function renderDistRows() {
+        const doneCnt = DIST_PLATFORMS.filter((p) => distMap[p.id] && distMap[p.id].apiKey).length;
+        const badge = document.getElementById('dist-init-badge');
+        if (badge) badge.textContent = doneCnt + '/' + DIST_PLATFORMS.length;
+        const box = document.getElementById('dist-init-rows');
+        if (!box) return;
+        let lastGroup = '';
+        box.innerHTML = DIST_PLATFORMS.map((p) => {
+          const hdr = p.group !== lastGroup
+            ? '<div class="pt-3 pb-1.5 text-[11px] font-semibold text-slate-500 bg-slate-50/70 -mx-2 px-2 rounded-md">' + esc(p.group) + '</div>'
+            : '';
+          lastGroup = p.group;
+          const saved = Boolean(distMap[p.id] && distMap[p.id].apiKey);
+          const savedExtra = (distMap[p.id] && distMap[p.id].extraVal) || '';
+          return hdr + '<div class="flex flex-wrap lg:flex-nowrap items-center gap-2.5 py-2 text-xs">'
+            + '<div class="w-40 shrink-0">'
+            + '<div class="flex items-center gap-1.5 font-semibold text-slate-900"><span class="h-2 w-2 rounded-full ' + (saved ? 'bg-emerald-500' : 'bg-slate-300') + '"></span><span>' + esc(p.name) + '</span></div>'
+            + '<div class="mt-0.5 text-[11px] text-slate-400">' + esc(p.tag) + '</div>'
+            + '</div>'
+            + '<input id="dist-key-' + p.id + '" type="password" placeholder="' + esc(saved ? '已保存（重新粘贴可覆盖）' : p.keyPh) + '" class="flex-1 min-w-[180px] rounded-lg border border-slate-200 px-3 py-1.5 font-mono" />'
+            + (p.extraField
+              ? '<input id="dist-ext-' + p.id + '" type="text" value="' + esc(savedExtra) + '" placeholder="' + esc(p.extraPh) + '" class="w-44 rounded-lg border border-slate-200 px-3 py-1.5 font-mono" />'
+              : '<div class="hidden lg:block w-44"></div>')
+            + '<div class="flex items-center gap-1.5 shrink-0">'
+            + '<a href="' + esc(safeHref(p.url)) + '" target="_blank" rel="noopener" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-slate-600 hover:bg-slate-50">获取 ↗</a>'
+            + '<button type="button" data-save-plat="' + p.id + '" class="cursor-pointer rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-slate-800">' + (saved ? '更新' : '保存') + '</button>'
+            + (saved ? '<button type="button" data-del-plat="' + p.id + '" class="cursor-pointer rounded-lg border border-rose-200 px-2 py-1.5 text-rose-600 hover:bg-rose-50">清除</button>' : '')
+            + '</div></div>';
+        }).join('');
+
+        box.querySelectorAll('button[data-save-plat]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const pid = btn.getAttribute('data-save-plat');
+            const plat = DIST_PLATFORMS.find((x) => x.id === pid);
+            const kIn = document.getElementById('dist-key-' + pid);
+            const eIn = document.getElementById('dist-ext-' + pid);
+            const apiKey = (kIn && kIn.value.trim()) || (distMap[pid] && distMap[pid].apiKey) || '';
+            const extraVal = eIn ? eIn.value.trim() : '';
+            const msg = document.getElementById('dist-init-msg');
+            if (!apiKey) {
+              if (msg) { msg.className = 'text-xs font-medium text-rose-600'; msg.textContent = '请先粘贴 ' + plat.name + ' 的 Key / 账号标识'; }
+              return;
+            }
+            const nextMap = { ...distMap, [pid]: { apiKey, extraField: plat.extraField || '', extraVal, updatedAt: new Date().toISOString() } };
+            const ok = await saveSettings({ dist_channels_json: JSON.stringify(nextMap) }, msg, btn, '✓ 已将 ' + plat.name + ' 保存到本站 D1');
+            if (ok) {
+              distMap = nextMap;
+              if (kIn) kIn.value = '';
+              renderDistRows();
+            }
+          });
+        });
+
+        box.querySelectorAll('button[data-del-plat]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const pid = btn.getAttribute('data-del-plat');
+            const plat = DIST_PLATFORMS.find((x) => x.id === pid);
+            if (!confirm('确认清除 ' + plat.name + ' 已保存的 Key？')) return;
+            const nextMap = { ...distMap };
+            delete nextMap[pid];
+            const ok = await saveSettings({ dist_channels_json: JSON.stringify(nextMap) }, document.getElementById('dist-init-msg'), btn, '已清除 ' + plat.name);
+            if (ok) { distMap = nextMap; renderDistRows(); }
+          });
+        });
+      }
+
+      const VALID_IMG_PRESETS = new Set(['dark-data', 'warm-editorial', 'clean-business', 'high-contrast']);
+      const DEF_AI_STYLE = SITE_DEFAULTS.defaultAiStyle || {
+        article: { voice: '', audience: '', angles: '', bannedWords: '' },
+        image: { preset: 'clean-business', bgColor: '#fafaf9', accentColor: '#0f766e', ratio: '1000x1500', prompt: '' },
+        video: { structure: 'hook-demo-cta', duration: '20s', voiceover: '', subtitle: '' },
+        subreddits: ['smallbusiness'],
+        seedKeywords: [],
+        photoFallbackQuery: 'workspace checklist desk',
+      };
+
+      function fillAiStyle(st) {
+        const a = Object.assign({}, DEF_AI_STYLE.article, (st && st.article) || {});
+        const im = Object.assign({}, DEF_AI_STYLE.image, (st && st.image) || {});
+        const v = Object.assign({}, DEF_AI_STYLE.video, (st && st.video) || {});
+        const preset = VALID_IMG_PRESETS.has(im.preset) ? im.preset : 'clean-business';
+        const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+        setV('ai-art-voice', a.voice); setV('ai-art-audience', a.audience); setV('ai-art-angles', a.angles); setV('ai-art-banned', a.bannedWords);
+        setV('ai-img-preset', preset); setV('ai-img-bg', im.bgColor); setV('ai-img-bg-hex', im.bgColor);
+        setV('ai-img-accent', im.accentColor); setV('ai-img-accent-hex', im.accentColor);
+        setV('ai-img-ratio', im.ratio || '1000x1500'); setV('ai-img-prompt', im.prompt);
+        setV('ai-vid-structure', v.structure || 'hook-demo-cta'); setV('ai-vid-duration', v.duration || '20s');
+        setV('ai-vid-voiceover', v.voiceover); setV('ai-vid-subtitle', v.subtitle);
+        const subs = Array.isArray(st?.subreddits) && st.subreddits.length ? st.subreddits : (DEF_AI_STYLE.subreddits || []);
+        const seeds = Array.isArray(st?.seedKeywords) && st.seedKeywords.length ? st.seedKeywords : (DEF_AI_STYLE.seedKeywords || []);
+        setV('ai-radar-subs', subs.join(', '));
+        setV('ai-radar-seeds', seeds.join(', '));
+        setV('ai-radar-photo', (st && st.photoFallbackQuery) || DEF_AI_STYLE.photoFallbackQuery || '');
+      }
+
+      ['bg', 'accent'].forEach((k) => {
+        const c = document.getElementById('ai-img-' + k);
+        const h = document.getElementById('ai-img-' + k + '-hex');
+        if (c && h) {
+          c.addEventListener('input', () => { h.value = c.value; });
+          h.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(h.value.trim())) c.value = h.value.trim(); });
+        }
+      });
+
+      document.getElementById('btn-ai-style-save')?.addEventListener('click', async (e) => {
+        const getV = (id) => (document.getElementById(id)?.value || '').trim();
+        const splitCsv = (s) => s.split(/[,，]/).map((x) => x.trim()).filter(Boolean);
+        const payload = {
+          article: { voice: getV('ai-art-voice'), audience: getV('ai-art-audience'), angles: getV('ai-art-angles'), bannedWords: getV('ai-art-banned') },
+          image: { preset: getV('ai-img-preset'), bgColor: getV('ai-img-bg-hex') || getV('ai-img-bg'), accentColor: getV('ai-img-accent-hex') || getV('ai-img-accent'), ratio: getV('ai-img-ratio'), prompt: getV('ai-img-prompt') },
+          video: { structure: getV('ai-vid-structure'), duration: getV('ai-vid-duration'), voiceover: getV('ai-vid-voiceover'), subtitle: getV('ai-vid-subtitle') },
+          subreddits: splitCsv(getV('ai-radar-subs')),
+          seedKeywords: splitCsv(getV('ai-radar-seeds')),
+          photoFallbackQuery: getV('ai-radar-photo'),
+          updatedAt: new Date().toISOString(),
+        };
+        await saveSettings({ ai_style_json: JSON.stringify(payload) }, document.getElementById('ai-style-msg'), e.currentTarget, '✓ AI 风格与雷达配置已保存至 D1');
+      });
+
+      // --- Main Data Loader ---
+      let resendSecretBoundFlag = false;
+      async function loadOverview(fresh = false) {
+        const res = await fetch('/api/admin/overview?days=' + encodeURIComponent(typeof funnelDays === 'string' ? funnelDays : '7') + (fresh ? '&fresh=1' : ''));
+        if (res.status === 401) {
+          document.getElementById('login-view').classList.remove('hidden');
+          document.getElementById('app-view').classList.add('hidden');
+          return;
+        }
+        const data = await res.json();
+        try { localStorage.setItem('_adm', '1'); } catch {}
+        document.getElementById('login-view').classList.add('hidden');
+        document.getElementById('app-view').classList.remove('hidden');
+
+        const t = data.totals || {};
+        document.getElementById('nav-orders-badge').textContent = String(t.paidOrders || 0);
+        document.getElementById('kpi-grid').innerHTML = [
+          ['页面浏览 (PV)', t.pageviews || 0, 'text-slate-900'],
+          ['免费预览 PDF 导出', t.previews || 0, 'text-slate-900'],
+          ['结账按钮点击（溯源 ↗）', t.checkoutClicks || 0, 'text-amber-700', 'checkout_click'],
+          ['已付款订单', t.paidOrders || 0, 'text-emerald-700'],
+          ['实收金额 (USD)', '$' + Number(t.revenueUsd || 0).toFixed(2), 'text-emerald-700'],
+        ]
+          .map(([label, val, color, evFilter]) =>
+            `<div ${evFilter ? `onclick="setFunnelFilter('${evFilter}', true, true)"` : ''} class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs ${evFilter ? 'cursor-pointer hover:border-amber-400 transition-colors' : ''}"><p class="text-xs font-medium text-slate-500">${esc(label)}</p><p class="mt-1.5 text-2xl font-bold tracking-tight font-mono ${color}">${esc(val)}</p></div>`
+          )
+          .join('');
+
+        dailyCache = Array.isArray(data.daily) ? data.daily : [];
+        renderTrendChart();
+
+        renderMiniList('top-pages-list', data.topPages || [], 'path', 'pv', '暂无访问数据', { asLink: true });
+        renderMiniList('top-templates-list', data.topTemplates || [], 'template', 'cnt', '暂无模板导出数据');
+        renderMiniList('top-countries-list', data.topCountries || [], 'country', 'cnt', '暂无地区数据');
+        renderMiniList('top-referrers-list', data.topReferrers || [], 'referrer', 'cnt', '暂无外部来路', { asRef: true });
+        renderSignalCards(data);
+        renderFunnelAnalysis(data);
+
+        ordersCache = Array.isArray(data.orders) ? data.orders : [];
+        renderOrdersTable();
+
+        const s = data.settings || {};
+        const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+        setV('pay-store-id', s.pancake_store_id || '');
+        setV('pay-price-usd', s.price_usd || Number(SITE_DEFAULTS.priceUsd || 9.9).toFixed(2));
+        setV('seo-gsc', s.gsc_verification || '');
+        setV('seo-bing', s.bing_verification || '');
+        setV('seo-head-html', s.head_custom_html || '');
+        const ga4Link = document.getElementById('link-ga4');
+        if (ga4Link && s.ga4_url && /^https:\/\/analytics\.google\.com\//.test(s.ga4_url)) ga4Link.href = s.ga4_url;
+        setV('ads-enabled', s.ads_enabled ?? SITE_DEFAULTS.defaultAdsEnabled ?? '0');
+        setV('ads-lazy-load', s.ads_lazy_load ?? '1');
+        setV('ads-exclude-paths', s.ads_exclude_paths || SITE_DEFAULTS.defaultExcludePaths || '/,/admin,/submit,/checkout,/privacy,/terms,/refund');
+        setV('ads-head-html', s.ads_head_html || '');
+        setV('ads-txt', s.ads_txt || '');
+        setV('ad-slot-top', s.ad_slot_top || '');
+        setV('ad-slot-in-article', s.ad_slot_in_article || '');
+        setV('ad-slot-bottom', s.ad_slot_bottom || '');
+        setV('ad-slot-sidebar', s.ad_slot_sidebar || '');
+        syncAdsStatusPill();
+
+        try {
+          const savedAff = s.affiliates_json ? JSON.parse(s.affiliates_json) : null;
+          affiliatesState = Array.isArray(savedAff) && savedAff.length ? savedAff : JSON.parse(JSON.stringify(DEFAULT_AFFILIATES));
+        } catch {
+          affiliatesState = JSON.parse(JSON.stringify(DEFAULT_AFFILIATES));
+        }
+        renderAffiliates();
+
+        if (s.indexnow_last_push) {
+          try {
+            const rec = JSON.parse(s.indexnow_last_push);
+            document.getElementById('indexnow-history').textContent = `最近推送：${rec.at.slice(0, 19).replace('T', ' ')} UTC · 共 ${rec.count} 条 URL · HTTP ${rec.status}`;
+          } catch {}
+        }
+
+        try {
+          const savedProviders = s.payment_providers_json ? JSON.parse(s.payment_providers_json) : [];
+          providersState = DEFAULT_PROVIDERS.map((def) => {
+            const found = savedProviders.find((x) => x.id === def.id);
+            return found
+              ? { ...def, ...found, group: def.group, signupUrl: def.signupUrl, webhookPath: def.webhookPath, webhookNote: def.webhookNote, applyStatus: found.applyStatus || 'not_applied', applyNote: found.applyNote || '' }
+              : { ...def };
+          });
+        } catch {
+          providersState = JSON.parse(JSON.stringify(DEFAULT_PROVIDERS));
+        }
+        renderProviders();
+
+        try {
+          const savedBl = s.backlinks_json ? JSON.parse(s.backlinks_json) : [];
+          backlinksState = DEFAULT_BACKLINKS.map((def) => {
+            const key = def.name.split(/\s*[（(]/)[0].split('/')[0].trim().toLowerCase();
+            const prev = Array.isArray(savedBl)
+              ? savedBl.find((x) => (def.id && x.id && x.id === def.id) || String(x.name || '').split(/\s*[（(]/)[0].split('/')[0].trim().toLowerCase() === key || String(x.name || '').toLowerCase().includes(key))
+              : null;
+            return prev ? { ...def, done: Boolean(prev.done), liveUrl: prev.liveUrl || '', method: prev.method || def.method } : { ...def };
+          });
+        } catch {
+          backlinksState = JSON.parse(JSON.stringify(DEFAULT_BACKLINKS));
+        }
+        renderBacklinks();
+
+        resendSecretBoundFlag = Boolean(data.resendSecretBound);
+        updateResendStatusPill(resendSecretBoundFlag || Boolean((s.resend_api_key_override || '').trim()));
+        setV('resend-from', s.resend_from || `${SITE_DEFAULTS.name || ''} <${SITE_DEFAULTS.email || ''}>`);
+        setV('resend-domain-id', s.resend_domain_id || '');
+        setV('resend-key-override', s.resend_api_key_override || '');
+
+        // Hydrate channels & AI style directly (zero extra fetches!)
+        try { distMap = s.dist_channels_json ? JSON.parse(s.dist_channels_json) : {}; } catch { distMap = {}; }
+        renderDistRows();
+        try { fillAiStyle(s.ai_style_json ? JSON.parse(s.ai_style_json) : null); } catch { fillAiStyle(null); }
+
+        if (typeof window.__loadDynGuides === 'function') window.__loadDynGuides();
+      }
+
+      // --- Event Handlers ---
+      window.toggleOrderStatus = async function (id, status) {
+        const res = await fetch('/api/admin/orders', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, status }) });
+        if (res.ok) loadOverview();
+      };
+      window.deleteOrder = async function (id) {
+        if (!confirm('确认删除该订单记录？')) return;
+        const res = await fetch('/api/admin/orders?id=' + id, { method: 'DELETE' });
+        if (res.ok) loadOverview();
+      };
+
+      document.getElementById('btn-save-resend')?.addEventListener('click', async (e) => {
+        const ov = document.getElementById('resend-key-override').value.trim();
+        const ok = await saveSettings({
+          resend_from: document.getElementById('resend-from').value.trim(),
+          resend_domain_id: document.getElementById('resend-domain-id').value.trim(),
+          resend_api_key_override: ov,
+        }, document.getElementById('resend-save-msg'), e.currentTarget, 'Resend 配置已保存到 D1 ✓');
+        if (ok) updateResendStatusPill(resendSecretBoundFlag || Boolean(ov));
+      });
+
+      document.getElementById('btn-send-test-email')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        const to = document.getElementById('test-email-to').value.trim();
+        const msg = document.getElementById('test-email-msg');
+        if (!to || !to.includes('@')) {
+          msg.className = 'text-xs font-medium text-rose-600';
+          msg.textContent = '请先输入有效的收件邮箱。';
+          return;
+        }
+        btn.disabled = true;
+        msg.className = 'text-xs font-medium text-slate-600';
+        msg.textContent = '发送中...';
+        try {
+          const res = await fetch('/api/admin/test-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to }) });
+          const d = await res.json().catch(() => ({}));
+          if (res.ok && d.ok) {
+            msg.className = 'text-xs font-medium text-emerald-700';
+            msg.textContent = '✓ 已发出（ID: ' + (d.id || 'ok') + '）';
+          } else {
+            msg.className = 'text-xs font-medium text-rose-600';
+            msg.textContent = '✗ ' + (d.error || '发送失败 HTTP ' + res.status);
+          }
+        } catch (err) {
+          msg.className = 'text-xs font-medium text-rose-600';
+          msg.textContent = '✗ 网络异常：' + err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('login-submit-btn');
+        const err = document.getElementById('login-error');
+        err.classList.add('hidden');
+        if (btn) { btn.disabled = true; btn.textContent = '登录中...'; }
+        try {
+          const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: document.getElementById('admin-password').value }),
+          });
+          if (res.ok) await loadOverview();
+          else { err.textContent = '密码错误，请重试。'; err.classList.remove('hidden'); }
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '进入控制台'; }
+        }
+      });
+
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        try { localStorage.removeItem('_adm'); } catch {}
+        await fetch('/api/admin/login', { method: 'DELETE' });
+        location.reload();
+      });
+
+      document.getElementById('refresh-btn').addEventListener('click', () => loadOverview(true));
+
+      document.getElementById('btn-issue-code').addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        const msg = document.getElementById('orders-action-msg');
+        const email = document.getElementById('manual-email').value.trim();
+        if (!email || !email.includes('@')) {
+          if (msg) { msg.className = 'text-xs font-medium text-rose-600'; msg.textContent = '请先填写有效的买家邮箱再签发解锁码'; }
+          document.getElementById('manual-email').focus();
+          return;
+        }
+        btn.disabled = true;
+        try {
+          const res = await fetch('/api/admin/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, amount: Number(document.getElementById('pay-price-usd').value || SITE_DEFAULTS.priceUsd || 9.9) }),
+          });
+          if (res.ok) {
+            document.getElementById('manual-email').value = '';
+            if (msg) { msg.className = 'text-xs font-medium text-emerald-700'; msg.textContent = '✓ 已为 ' + email + ' 签发解锁码'; }
+            loadOverview();
+          } else if (msg) {
+            msg.className = 'text-xs font-medium text-rose-600';
+            msg.textContent = '✗ 签发失败 (HTTP ' + res.status + ')';
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('btn-save-pay').addEventListener('click', async (e) => {
+        // Strict: only consider ENABLED providers when syncing checkout_url & backup_checkout_url
+        const primary = providersState.find((p) => p.enabled && p.is_primary && p.checkoutUrl)
+          || providersState.find((p) => p.enabled && p.checkoutUrl);
+        const backup = providersState.find((p) => p.enabled && p !== primary && p.checkoutUrl);
+        await saveSettings({
+          checkout_url: (primary?.checkoutUrl || '').trim(),
+          backup_checkout_url: (backup?.checkoutUrl || '').trim(),
+          pancake_store_id: document.getElementById('pay-store-id').value.trim(),
+          price_usd: document.getElementById('pay-price-usd').value.trim(),
+          payment_providers_json: JSON.stringify(providersState),
+        }, document.getElementById('pay-save-msg'), e.currentTarget, '全部支付配置已保存并全站生效 ✓');
+      });
+
+      async function saveAffiliatesNow(btnEl, okText) {
+        return saveSettings(
+          { affiliates_json: JSON.stringify(affiliatesState) },
+          document.getElementById('aff-save-msg'),
+          btnEl,
+          okText || '全部联盟配置已保存到 D1 ✓'
+        );
+      }
+      document.getElementById('btn-save-aff')?.addEventListener('click', (e) => saveAffiliatesNow(e.currentTarget));
+
+      document.getElementById('add-aff-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('add-aff-err');
+        if (errEl) errEl.textContent = '';
+        const fd = new FormData(e.target);
+        const slug = String(fd.get('slug') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        if (!slug) { if (errEl) errEl.textContent = 'slug 仅支持小写字母、数字与短横线'; return; }
+        if (affiliatesState.some((x) => x.slug === slug)) {
+          if (errEl) errEl.textContent = '已存在相同 slug：' + slug + '，请更换唯一标识';
+          return;
+        }
+        affiliatesState.push({
+          slug,
+          name: String(fd.get('name') || '').trim(),
+          badge: String(fd.get('badge') || '').trim(),
+          commission: String(fd.get('commission') || '').trim(),
+          url: String(fd.get('url') || '').trim(),
+          signupUrl: '',
+          placement: String(fd.get('placement') || 'both'),
+          note: String(fd.get('note') || '').trim(),
+          is_primary: affiliatesState.length === 0,
+          enabled: Boolean(String(fd.get('url') || '').trim()),
+        });
+        renderAffiliates();
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const ok = await saveAffiliatesNow(submitBtn, '✓ 已新增「' + slug + '」并立即保存到 D1');
+        if (ok) e.target.reset();
+      });
+
+      document.getElementById('btn-save-ads')?.addEventListener('click', async (e) => {
+        const g = (id) => document.getElementById(id)?.value ?? '';
+        await saveSettings({
+          ads_enabled: g('ads-enabled') || '0',
+          ads_lazy_load: g('ads-lazy-load') || '1',
+          ads_exclude_paths: g('ads-exclude-paths').trim(),
+          ads_head_html: g('ads-head-html'),
+          ads_txt: g('ads-txt').trim(),
+          ad_slot_top: g('ad-slot-top'),
+          ad_slot_in_article: g('ad-slot-in-article'),
+          ad_slot_bottom: g('ad-slot-bottom'),
+          ad_slot_sidebar: g('ad-slot-sidebar'),
+        }, document.getElementById('ads-save-msg'), e.currentTarget, '全部广告位配置与 ads.txt 已保存并生效 ✓');
+      });
+
+      document.getElementById('btn-save-seo').addEventListener('click', async (e) => {
+        await saveSettings({
+          gsc_verification: document.getElementById('seo-gsc').value.trim(),
+          bing_verification: document.getElementById('seo-bing').value.trim(),
+          head_custom_html: document.getElementById('seo-head-html').value,
+        }, document.getElementById('seo-save-msg'), e.currentTarget, '已保存并边缘注入生效 ✓');
+      });
+
+      document.getElementById('btn-save-backlinks').addEventListener('click', (e) => persistBacklinks(e.currentTarget));
+
+      document.getElementById('btn-indexnow').addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        const hist = document.getElementById('indexnow-history');
+        btn.disabled = true;
+        hist.textContent = '正在推送全站 URL...';
+        try {
+          const res = await fetch('/api/admin/indexnow', { method: 'POST' });
+          const d = await res.json().catch(() => ({}));
+          hist.textContent = d.ok
+            ? `✓ 推送成功：${(d.at || '').slice(0, 19).replace('T', ' ')} UTC · 共 ${d.count} 条 URL · HTTP ${d.status}`
+            : `✗ 推送失败：${d.error || d.status || res.status}`;
+        } catch (err) {
+          hist.textContent = '✗ 网络异常：' + err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // --- Dynamic D1 Edge Blog Manager (Search + Status Filter + Unsaved Guard) ---
+      (function initDynGuidesPanel() {
+        const listEl = document.getElementById('dyn-guides-list');
+        const msgEl = document.getElementById('dyn-guides-msg');
+        const btnRefresh = document.getElementById('btn-refresh-dyn-guides');
+        const btnNew = document.getElementById('btn-new-dyn-guide');
+        const indexLink = document.getElementById('link-blog-index');
+        const modal = document.getElementById('blog-editor-modal');
+        if (!listEl) return;
+
+        let blogBasePath = SITE_DEFAULTS.blogBasePath || '/guides';
+        let slugAutoSync = true;
+        let blogRowsCache = [];
+        let blogStatusFilter = 'all';
+        let editorDirty = false;
+
+        const slugify = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 72);
+        const $ = (id) => document.getElementById(id);
+
+        const showGMsg = (text, isErr) => {
+          if (!msgEl) return;
+          msgEl.className = isErr
+            ? 'rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700'
+            : 'rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800';
+          msgEl.textContent = text;
+          msgEl.classList.remove('hidden');
+        };
+        const showModalMsg = (text, isErr) => {
+          const el = $('be-status-msg');
+          if (!el) return;
+          if (!text) { el.classList.add('hidden'); return; }
+          el.className = isErr
+            ? 'rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 font-medium text-rose-700'
+            : 'rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 font-medium text-emerald-800';
+          el.textContent = text;
+          el.classList.remove('hidden');
+        };
+
+        function sectionsToMarkdown(sections) {
+          return (sections || []).map((sec) => {
+            const lines = ['## ' + (sec.heading || 'Section')];
+            if (sec.image) {
+              const u = typeof sec.image === 'string' ? sec.image : (sec.image.url || '');
+              const a = typeof sec.image === 'string' ? (sec.heading || '') : (sec.image.caption || sec.image.alt || sec.heading || '');
+              if (u) lines.push('', '![' + a + '](' + u + ')');
+            }
+            const paras = Array.isArray(sec.paragraphs) && sec.paragraphs.length ? sec.paragraphs : (sec.body ? [sec.body] : []);
+            paras.forEach((p) => { if (p && p.trim()) lines.push('', p.trim()); });
+            if (Array.isArray(sec.bullets) && sec.bullets.length) {
+              lines.push('');
+              sec.bullets.forEach((b) => { if (b && b.trim()) lines.push('- ' + b.trim()); });
+            }
+            return lines.join('\n');
+          }).join('\n\n');
+        }
+
+        function markdownToSections(md) {
+          const raw = String(md || '').trim();
+          if (!raw) return [];
+          const blocks = raw.split(/\n(?=##\s+)/);
+          const sections = [];
+          for (const blk of blocks) {
+            const lines = blk.split(/\r?\n/);
+            let heading = 'Overview';
+            let start = 0;
+            if (/^##\s+/.test(lines[0])) { heading = lines[0].replace(/^##\s+/, '').trim(); start = 1; }
+            const paragraphs = [];
+            const bullets = [];
+            let curPara = [];
+            const flushPara = () => { if (curPara.length) { paragraphs.push(curPara.join(' ').trim()); curPara = []; } };
+            for (let i = start; i < lines.length; i++) {
+              const l = lines[i].trim();
+              if (!l) { flushPara(); continue; }
+              if (/^[-*•]\s+/.test(l)) { flushPara(); bullets.push(l.replace(/^[-*•]\s+/, '').trim()); }
+              else curPara.push(l);
+            }
+            flushPara();
+            if (heading && (paragraphs.length || bullets.length)) sections.push({ heading, paragraphs, ...(bullets.length ? { bullets } : {}) });
+          }
+          return sections;
+        }
+
+        function faqsToText(faqs) { return (faqs || []).map((f) => 'Q: ' + (f.q || '') + '\nA: ' + (f.a || '')).join('\n\n'); }
+        function textToFaqs(txt) {
+          const out = [];
+          for (const b of String(txt || '').trim().split(/\n{2,}/)) {
+            const qm = b.match(/^Q:\s*(.+)$/im);
+            const am = b.match(/^A:\s*([\s\S]+)$/im);
+            if (qm && am) out.push({ q: qm[1].trim(), a: am[1].replace(/\s+/g, ' ').trim() });
+          }
+          return out;
+        }
+
+        function updateEditorStats() {
+          const t = ($('be-title')?.value || '') + ' ' + ($('be-intro')?.value || '') + ' ' + ($('be-body')?.value || '') + ' ' + ($('be-checklist')?.value || '') + ' ' + ($('be-faqs')?.value || '');
+          const wc = t.trim() ? t.trim().split(/\s+/).length : 0;
+          const wcEl = $('be-word-count');
+          if (wcEl) {
+            wcEl.textContent = wc + ' 词' + (wc >= 260 ? ' ✓' : ' (上线需≥260)');
+            wcEl.className = wc >= 260
+              ? 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800'
+              : 'rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800';
+          }
+          if ($('be-seotitle-len')) $('be-seotitle-len').textContent = ($('be-seotitle')?.value || '').length + '/65';
+          if ($('be-desc-len')) $('be-desc-len').textContent = ($('be-desc')?.value || '').length + '/160';
+        }
+
+        function syncCoverPreview() {
+          const url = ($('be-cover-image')?.value || '').trim();
+          const img = $('be-cover-preview');
+          const empty = $('be-cover-empty');
+          const valid = (url.startsWith('/') && !url.startsWith('//')) || /^https:\/\//i.test(url);
+          if (img && empty) {
+            if (valid) { img.src = url; img.classList.remove('hidden'); empty.classList.add('hidden'); }
+            else { img.src = ''; img.classList.add('hidden'); empty.classList.remove('hidden'); }
+          }
+        }
+
+        function closeBlogEditor(forceClose) {
+          if (!forceClose && editorDirty && !confirm('文章有未保存修改，确定关闭编辑器？')) return;
+          editorDirty = false;
+          const panel = $('be-drawer-panel');
+          if (panel) panel.classList.add('translate-x-full');
+          setTimeout(() => modal?.classList.add('hidden'), 180);
+        }
+
+        function openBlogEditor(guide) {
+          showModalMsg('', false);
+          editorDirty = false;
+          const isEdit = Boolean(guide && guide.slug);
+          slugAutoSync = !isEdit;
+          if ($('be-modal-title')) $('be-modal-title').textContent = isEdit ? '编辑文章 · ' + blogBasePath + '/' + guide.slug + '/' : '新建站内博客文章';
+          if ($('be-base-preview')) $('be-base-preview').textContent = blogBasePath + '/';
+          if ($('be-cover-image')) $('be-cover-image').value = guide?.coverImage || '';
+          if ($('be-cover-alt')) $('be-cover-alt').value = guide?.coverAlt || '';
+          syncCoverPreview();
+          if ($('be-title')) $('be-title').value = guide?.title || '';
+          if ($('be-slug')) {
+            $('be-slug').value = guide?.slug || '';
+            $('be-slug').readOnly = isEdit;
+            $('be-slug').className = isEdit
+              ? 'w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 font-mono text-xs text-slate-600'
+              : 'w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900';
+          }
+          if ($('be-category')) $('be-category').value = guide?.category || 'Guide';
+          if ($('be-readtime')) $('be-readtime').value = guide?.readTime || '5 min read';
+          if ($('be-seotitle')) $('be-seotitle').value = guide?.seoTitle || '';
+          if ($('be-desc')) $('be-desc').value = guide?.description || '';
+          if ($('be-intro')) $('be-intro').value = guide?.intro || '';
+          if ($('be-body')) $('be-body').value = guide ? sectionsToMarkdown(guide.sections) : '';
+          if ($('be-checklist')) $('be-checklist').value = Array.isArray(guide?.stepChecklist) ? guide.stepChecklist.join('\n') : '';
+          if ($('be-faqs')) $('be-faqs').value = faqsToText(guide?.faqs);
+          if ($('be-cta-label')) $('be-cta-label').value = guide?.ctaLabel || '';
+          if ($('be-cta-href')) $('be-cta-href').value = guide?.ctaHref || '';
+          if ($('be-table-json')) $('be-table-json').value = guide?.comparisonTable ? JSON.stringify(guide.comparisonTable, null, 2) : '';
+          if ($('be-copy-label')) $('be-copy-label').value = guide?.copyableBox?.label || '';
+          if ($('be-copy-content')) $('be-copy-content').value = guide?.copyableBox?.content || '';
+          if ($('be-force')) $('be-force').checked = false;
+          const prevLink = $('be-preview-link');
+          if (prevLink) {
+            if (isEdit) { prevLink.href = safeHref(blogBasePath + '/' + guide.slug + '/'); prevLink.classList.remove('hidden'); }
+            else prevLink.classList.add('hidden');
+          }
+          updateEditorStats();
+          modal?.classList.remove('hidden');
+          requestAnimationFrame(() => $('be-drawer-panel')?.classList.remove('translate-x-full'));
+        }
+
+        async function saveEditorPost(targetStatus) {
+          const title = ($('be-title')?.value || '').trim();
+          const slug = slugify($('be-slug')?.value || title);
+          const sections = markdownToSections($('be-body')?.value || '');
+          if (title.length < 10) return showModalMsg('文章标题至少 10 个字符。', true);
+          if (!slug || slug.length < 3) return showModalMsg('请填写合法的英文小写短横线 Slug。', true);
+          if (!sections.length) return showModalMsg('正文至少需要 1 个小节（可用 ## 标题 + 段落）。', true);
+
+          let comparisonTable = null;
+          const tblRaw = ($('be-table-json')?.value || '').trim();
+          if (tblRaw) {
+            try { comparisonTable = JSON.parse(tblRaw); } catch { return showModalMsg('对比表 JSON 格式有误。', true); }
+          }
+          const copyContent = ($('be-copy-content')?.value || '').trim();
+          const copyableBox = copyContent ? { label: ($('be-copy-label')?.value || 'Ready-to-Use Template').trim(), content: copyContent } : null;
+          const stepChecklist = ($('be-checklist')?.value || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+          const faqs = textToFaqs($('be-faqs')?.value || '');
+
+          const payload = {
+            slug, title,
+            seoTitle: ($('be-seotitle')?.value || '').trim(),
+            description: ($('be-desc')?.value || '').trim(),
+            category: ($('be-category')?.value || 'Guide').trim(),
+            readTime: ($('be-readtime')?.value || '5 min read').trim(),
+            intro: ($('be-intro')?.value || '').trim(),
+            coverImage: ($('be-cover-image')?.value || '').trim(),
+            coverAlt: ($('be-cover-alt')?.value || '').trim(),
+            sections, comparisonTable, stepChecklist, copyableBox, faqs,
+            ctaLabel: ($('be-cta-label')?.value || '').trim(),
+            ctaHref: ($('be-cta-href')?.value || '').trim(),
+            status: targetStatus,
+            force: Boolean($('be-force')?.checked),
+          };
+          showModalMsg('正在保存到 D1...', false);
+          try {
+            const r = await fetch('/api/admin/guides', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const resJson = await r.json().catch(() => ({}));
+            if (!r.ok || !resJson.ok) return showModalMsg('保存失败：' + (resJson.error || r.status), true);
+            editorDirty = false;
+            let extra = '';
+            if (targetStatus === 'published' && resJson.url) {
+              const idx = await fetch('/api/admin/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ urls: [resJson.url] }) }).then((x) => x.json()).catch(() => null);
+              extra = idx && idx.ok ? ' · IndexNow 增量推送成功 ✓' : ' · 已合并 Sitemap ✓';
+            }
+            const prevLink = $('be-preview-link');
+            if (prevLink) { prevLink.href = safeHref(blogBasePath + '/' + slug + '/'); prevLink.classList.remove('hidden'); }
+            showModalMsg((targetStatus === 'published' ? '✓ 已发布上线：' : '✓ 已保存私密草稿：') + blogBasePath + '/' + slug + '/ (' + (resJson.wordCount || 0) + ' 词)' + extra, false);
+            showGMsg((targetStatus === 'published' ? '✓ 已发布：' : '✓ 已保存草稿：') + blogBasePath + '/' + slug + '/' + extra, false);
+            loadDynGuides();
+          } catch (e) {
+            showModalMsg('网络异常：' + e.message, true);
+          }
+        }
+
+        ['be-title', 'be-slug', 'be-seotitle', 'be-desc', 'be-intro', 'be-body', 'be-checklist', 'be-faqs', 'be-cover-image', 'be-cover-alt'].forEach((id) => {
+          $(id)?.addEventListener('input', () => { editorDirty = true; updateEditorStats(); });
+        });
+        $('be-cover-image')?.addEventListener('input', syncCoverPreview);
+        $('be-use-og-cover')?.addEventListener('click', () => {
+          if ($('be-cover-image')) $('be-cover-image').value = '/og-cover.png';
+          syncCoverPreview();
+        });
+        $('be-insert-link')?.addEventListener('click', () => {
+          const text = prompt('输入链接锚文本（自然描述文字，勿填裸网址）：', 'free online tool');
+          if (!text || !text.trim()) return;
+          const href = prompt('输入链接地址（站内如 /editor/ 或外链 https://...）：', SITE_DEFAULTS.primaryCtaHref || '/editor/');
+          if (!href || !href.trim()) return;
+          const ta = $('be-body');
+          if (!ta) return;
+          const snippet = '[' + text.trim() + '](' + href.trim() + ')';
+          const start = ta.selectionStart ?? ta.value.length;
+          const end = ta.selectionEnd ?? ta.value.length;
+          ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
+          ta.focus();
+          editorDirty = true;
+          updateEditorStats();
+        });
+        $('be-insert-img')?.addEventListener('click', () => {
+          const url = prompt('输入正文配图 URL（支持 https://... 或 /pins/... 或 /og-cover.png）：', '/og-cover.png');
+          if (!url || !url.trim()) return;
+          const alt = prompt('输入图片说明 / Alt（可选）：', 'Step-by-step visual reference') || '';
+          const ta = $('be-body');
+          if (!ta) return;
+          const snippet = '\n\n![' + alt.trim() + '](' + url.trim() + ')\n\n';
+          const start = ta.selectionStart ?? ta.value.length;
+          const end = ta.selectionEnd ?? ta.value.length;
+          ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
+          ta.focus();
+          editorDirty = true;
+          updateEditorStats();
+        });
+        $('be-title')?.addEventListener('input', () => { if (slugAutoSync && $('be-slug')) $('be-slug').value = slugify($('be-title').value); });
+        $('be-slug')?.addEventListener('input', () => { slugAutoSync = false; });
+        $('be-close')?.addEventListener('click', () => closeBlogEditor(false));
+        $('be-cancel')?.addEventListener('click', () => closeBlogEditor(false));
+        modal?.addEventListener('click', (e) => { if (e.target === modal) closeBlogEditor(false); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) closeBlogEditor(false); });
+        $('be-save-draft')?.addEventListener('click', () => saveEditorPost('draft'));
+        $('be-save-publish')?.addEventListener('click', () => saveEditorPost('published'));
+        btnNew?.addEventListener('click', () => openBlogEditor(null));
+
+        function renderDynGuidesList() {
+          const q = ($('blog-search-input')?.value || '').trim().toLowerCase();
+          const rows = blogRowsCache.filter((g) => {
+            if (blogStatusFilter !== 'all' && g.status !== blogStatusFilter) return false;
+            if (!q) return true;
+            return [g.title, g.slug, g.category].some((v) => String(v || '').toLowerCase().includes(q));
+          });
+          const sumEl = $('blog-count-summary');
+          if (sumEl) {
+            const pubN = blogRowsCache.filter((x) => x.status === 'published').length;
+            sumEl.textContent = `共 ${blogRowsCache.length} 篇（已上线 ${pubN} · 草稿 ${blogRowsCache.length - pubN}）`;
+          }
+          if (!rows.length) {
+            listEl.innerHTML = '<div class="px-4 py-4 text-slate-500">暂无匹配文章（点击右上角「+ 新建文章」或在总站/选题雷达推送）。</div>';
+            return;
+          }
+          listEl.innerHTML = rows.map((g) => {
+            const isPub = g.status === 'published';
+            const badge = isPub
+              ? '<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">已上线</span>'
+              : '<span class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">私密草稿</span>';
+            const toggleBtn = isPub
+              ? '<button type="button" data-g-toggle="' + esc(g.slug) + '" data-g-next="draft" class="cursor-pointer rounded-md border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100">退回草稿</button>'
+              : '<button type="button" data-g-toggle="' + esc(g.slug) + '" data-g-next="published" class="cursor-pointer rounded-md bg-emerald-700 px-2.5 py-1 font-medium text-white hover:bg-emerald-800">一键上线 + 推IndexNow</button>';
+            const thumbHtml = g.cover_image
+              ? '<img src="' + esc(g.cover_image) + '" alt="" class="h-11 w-16 shrink-0 rounded-lg border border-slate-200 object-cover bg-slate-50" />'
+              : '<div class="flex h-11 w-16 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-[10px] font-semibold text-slate-400">信息图</div>';
+            return '<div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-white">'
+              + '<div class="flex items-center gap-3 min-w-0 flex-1">' + thumbHtml
+              + '<div class="min-w-0 flex-1">'
+              + '<div class="flex flex-wrap items-center gap-2">' + badge + '<span class="font-semibold text-slate-900 truncate">' + esc(g.title) + '</span></div>'
+              + '<div class="mt-1 font-mono text-[11px] text-slate-500">' + esc(blogBasePath) + '/' + esc(g.slug) + '/ · ' + esc(g.category || 'Guide') + ' · ' + esc((g.updated_at || '').slice(0, 16)) + '</div>'
+              + '</div></div>'
+              + '<div class="flex flex-wrap items-center gap-1.5 shrink-0">'
+              + '<button type="button" data-g-edit="' + esc(g.slug) + '" class="cursor-pointer rounded-md border border-sky-200 bg-sky-50 px-2.5 py-1 font-semibold text-sky-800 hover:bg-sky-100">编辑</button>'
+              + '<a href="' + esc(safeHref(blogBasePath + '/' + g.slug + '/')) + '" target="_blank" class="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100">预览 ↗</a>'
+              + toggleBtn
+              + '<button type="button" data-g-del="' + esc(g.slug) + '" class="cursor-pointer rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 font-medium text-rose-700 hover:bg-rose-100">删除</button>'
+              + '</div></div>';
+          }).join('');
+
+          listEl.querySelectorAll('[data-g-edit]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const slug = btn.getAttribute('data-g-edit');
+              btn.disabled = true;
+              try {
+                const r = await fetch('/api/admin/guides?slug=' + encodeURIComponent(slug));
+                const resJson = await r.json();
+                if (!r.ok || !resJson.ok || !resJson.guide) showGMsg('加载文章失败：' + (resJson.error || r.status), true);
+                else openBlogEditor(resJson.guide);
+              } catch (e) { showGMsg('加载文章异常：' + e.message, true); }
+              finally { btn.disabled = false; }
+            });
+          });
+          listEl.querySelectorAll('[data-g-toggle]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const slug = btn.getAttribute('data-g-toggle');
+              const nextStatus = btn.getAttribute('data-g-next');
+              btn.disabled = true;
+              try {
+                const r = await fetch('/api/admin/guides', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, status: nextStatus }) });
+                const resJson = await r.json();
+                if (!r.ok || !resJson.ok) { showGMsg('操作失败：' + (resJson.error || r.status), true); btn.disabled = false; return; }
+                let extra = '';
+                if (nextStatus === 'published' && resJson.url) {
+                  const idx = await fetch('/api/admin/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ urls: [resJson.url] }) }).then((x) => x.json()).catch(() => null);
+                  extra = idx && idx.ok ? ' · IndexNow 增量推送成功 ✓' : '';
+                }
+                showGMsg((nextStatus === 'published' ? '✓ 已上线：' : '✓ 已退回草稿：') + blogBasePath + '/' + slug + '/' + extra, false);
+                loadDynGuides();
+              } catch (e) { showGMsg('网络异常：' + e.message, true); btn.disabled = false; }
+            });
+          });
+          listEl.querySelectorAll('[data-g-del]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const slug = btn.getAttribute('data-g-del');
+              if (!confirm('确认永久删除文章 ' + blogBasePath + '/' + slug + '/ ？')) return;
+              btn.disabled = true;
+              const r = await fetch('/api/admin/guides?slug=' + encodeURIComponent(slug), { method: 'DELETE' });
+              const resJson = await r.json().catch(() => ({}));
+              if (r.ok && resJson.ok) { showGMsg('✓ 已删除 ' + blogBasePath + '/' + slug + '/', false); loadDynGuides(); }
+              else { showGMsg('删除失败：' + (resJson.error || r.status), true); btn.disabled = false; }
+            });
+          });
+        }
+
+        $('blog-search-input')?.addEventListener('input', renderDynGuidesList);
+        document.querySelectorAll('.blog-st-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            blogStatusFilter = b.dataset.blogSt || 'all';
+            document.querySelectorAll('.blog-st-btn').forEach((x) => {
+              const act = x.dataset.blogSt === blogStatusFilter;
+              x.className = 'blog-st-btn cursor-pointer rounded-md px-2.5 py-1 ' + (act ? 'bg-slate-900 font-semibold text-white' : 'font-medium text-slate-600');
+            });
+            renderDynGuidesList();
+          });
+        });
+
+        async function loadDynGuides() {
+          try {
+            const res = await fetch('/api/admin/guides');
+            if (res.status === 401) return;
+            const d = await res.json();
+            if (!d.ok) return;
+            if (d.basePath) {
+              blogBasePath = d.basePath;
+              if (indexLink) { indexLink.href = safeHref(blogBasePath + '/'); indexLink.textContent = '查看 ' + blogBasePath + '/ ↗'; }
+            }
+            blogRowsCache = Array.isArray(d.guides) ? d.guides : [];
+            const blogBadge = document.getElementById('nav-blog-badge');
+            if (blogBadge) blogBadge.textContent = String(blogRowsCache.length);
+            renderDynGuidesList();
+          } catch {}
+        }
+
+        window.__loadDynGuides = loadDynGuides;
+        if (btnRefresh) btnRefresh.addEventListener('click', loadDynGuides);
+        document.querySelectorAll('[data-tab="blog"]').forEach((el) => el.addEventListener('click', loadDynGuides));
+      })();
+
+      // Restore tab from URL hash on init, then load data
+      const initHash = (location.hash || '').replace(/^#/, '');
+      if (initHash && TAB_TITLES[initHash]) switchTab(initHash, true);
+      loadOverview();
+    </script>
+  </body>
+</html>

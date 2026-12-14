@@ -1,0 +1,219 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const effectiveDate = 'December 12, 2026';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Privacy Policy', item: `${SITE.url}/privacy/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`Privacy Policy | ${SITE.name}`}
+  description="TVViewLab Privacy Policy: browser-local optical calculations, Google Analytics 4 (GA4), Microsoft Clarity, theme storage, affiliate redirects, retention, and GDPR/CCPA rights."
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="ql-doc mx-auto max-w-3xl px-5 py-16 sm:px-8">
+    <header class="ql-header">
+      <p class="ql-kicker">
+        <span class="ql-dot" aria-hidden="true"></span>
+        Privacy &amp; Data Protection · {SITE.domain}
+      </p>
+      <h1 class="ql-h1">Privacy Policy</h1>
+      <p class="ql-meta">Effective Date: {effectiveDate} · Controller: {SITE.name} ({SITE.email})</p>
+    </header>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">1. Zero-Signup Browser-Local Architecture</h2>
+      <p>
+        <strong>{SITE.name}</strong> (<strong>{SITE.domain}</strong>) is designed to run all TV viewing-distance trigonometry, 1:1 living room SVG scaling, size comparisons, and wall-mount height calculations locally inside your browser with <strong>zero account registration</strong>. We never ask for your name, home address, or credit card to use the studio.
+      </p>
+      <p>
+        For any privacy question or data rights request, contact our privacy desk at{' '}
+        <a href={`mailto:${SITE.email}`} class="ql-link">{SITE.email}</a>.
+      </p>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">2. What Data Is Stored &amp; Processed</h2>
+      <ul class="ql-list">
+        <li>
+          <strong>Local Browser Preferences (Never Uploaded):</strong> Your selected studio lighting theme (Light Stone vs. Matte Noir), measurement unit (metric vs. imperial), and active room parameters are saved strictly in your browser's <code>localStorage</code> so your calibration persists across visits. This data stays on your device.
+        </li>
+        <li>
+          <strong>First-Party Operational Telemetry:</strong> To keep the site fast and detect broken controls, our Cloudflare Workers backend logs minimal, non-identifying operational events (page path, coarse session ID, interaction triggers, outbound click slugs, referral source, and JavaScript error reports). We do not collect or store raw IP-linked personal profiles.
+        </li>
+        <li>
+          <strong>Affiliate Click Redirects (<code>/api/go</code>):</strong> When you click a curated retailer link (Amazon, Best Buy, Crutchfield, Sanus, or Sonos), the request routes through <code>/api/go</code> to log an aggregated partner click count before redirecting you to the merchant's website. Once you land on a retailer's site, that merchant's own privacy and cookie policies apply.
+        </li>
+        <li>
+          <strong>Direct Email Support:</strong> If you email <a href={`mailto:${SITE.email}`} class="ql-link">{SITE.email}</a> with a specification correction or partnership inquiry, we use your email address solely to reply to your message.
+        </li>
+      </ul>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">3. Analytics &amp; Third-Party Services Disclosure</h2>
+      <p>
+        We <strong>never sell or rent</strong> your personal information. {SITE.name} loads a limited set of vetted analytics and infrastructure providers:
+      </p>
+      <ul class="ql-list">
+        <li>
+          <strong>Google Analytics 4 (GA4):</strong> Loaded via <code>googletagmanager.com</code> / <code>google-analytics.com</code> to measure aggregated traffic sources, page engagement, and content performance using first-party analytics cookies. You can opt out via the{' '}
+          <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" class="ql-link">Google Analytics Opt-out Browser Add-on</a> or your browser cookie controls.
+        </li>
+        <li>
+          <strong>Microsoft Clarity:</strong> Loaded via <code>clarity.ms</code> to capture anonymized usability heatmaps, scroll depth, and masked session replays so we can fix mobile slider and layout friction under the{' '}
+          <a href="https://privacy.microsoft.com/en-us/privacystatement" target="_blank" rel="noopener noreferrer" class="ql-link">Microsoft Privacy Statement</a>.
+        </li>
+        <li>
+          <strong>Retail Affiliate Networks &amp; Contextual Ads:</strong> Third-party affiliate partners (Amazon Associates, Best Buy, Crutchfield, Sanus, Sonos) and optional contextual advertising partners may set referral or advertising cookies after you interact with partner links or ad units. Manage personalized Google ad preferences at{' '}
+          <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" class="ql-link">adssettings.google.com</a>.
+        </li>
+        <li>
+          <strong>Cloudflare &amp; Resend:</strong> Cloudflare hosts {SITE.domain} at the edge and provides DDoS protection and D1 operational storage; Resend handles studio support email delivery.
+        </li>
+      </ul>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">4. Data Retention Periods</h2>
+      <ul class="ql-list">
+        <li><strong>Local Storage (Theme &amp; Units):</strong> Kept in your browser until you clear site data.</li>
+        <li><strong>First-Party Operational &amp; Error Logs:</strong> Raw event records are retained on Cloudflare D1 for up to <strong>180 days</strong>; aggregated non-identifying counts may be kept longer for trend analysis.</li>
+        <li><strong>Google Analytics 4 (GA4):</strong> Event-level analytics data is retained for up to <strong>14 months</strong>.</li>
+        <li><strong>Microsoft Clarity:</strong> Session replay data is retained for up to <strong>30 days</strong>; aggregated heatmaps up to <strong>13 months</strong>.</li>
+        <li><strong>Support Emails:</strong> Retained for up to <strong>24 months</strong> after resolution unless you request earlier deletion.</li>
+      </ul>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">5. Your Privacy Rights (GDPR, UK GDPR &amp; CCPA/CPRA)</h2>
+      <p>
+        Depending on your jurisdiction, you have the right to request:
+      </p>
+      <ul class="ql-list">
+        <li><strong>Access</strong> to any personal information we hold about you (such as support correspondence);</li>
+        <li><strong>Correction</strong> of inaccurate contact details;</li>
+        <li><strong>Deletion</strong> of your personal data, subject to lawful security or compliance exceptions;</li>
+        <li><strong>Portability</strong> of your personal data in a structured, machine-readable format;</li>
+        <li><strong>Opt-Out / Restriction</strong> of non-essential analytics cookies via your browser settings or opt-out extensions without losing access to any TVViewLab calculator; and</li>
+        <li><strong>Non-Discrimination</strong> for exercising your statutory privacy rights.</li>
+      </ul>
+      <p>
+        <strong>How to Submit a Request:</strong> Email{' '}
+        <a href={`mailto:${SITE.email}`} class="ql-link">{SITE.email}</a> with the subject line <em>"Privacy Data Request"</em>. After verifying your email identity, we will fulfill your request at no charge within <strong>14–30 calendar days</strong>.
+      </p>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">6. Children's Privacy &amp; Policy Updates</h2>
+      <p>
+        {SITE.name} is a home-architecture and display utility not directed at children under 13 (or 16 in the EEA), and we do not knowingly collect personal data from children. Material changes to this policy will be posted on this page with an updated effective date.
+      </p>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .ql-doc {
+    color: var(--ink-2, var(--muted, #55544F));
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+  .ql-header {
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+  .ql-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3, var(--muted, #8A8880));
+    margin-bottom: 1rem;
+  }
+  .ql-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--accent, #C85A32);
+    display: inline-block;
+  }
+  .ql-h1 {
+    font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+    font-weight: 400;
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--ink, #111111);
+    margin-bottom: 0.75rem;
+  }
+  .ql-meta {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-3, var(--muted, #8A8880));
+  }
+  .ql-section {
+    padding-bottom: 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+  .ql-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  .ql-section p + p,
+  .ql-section ul + p,
+  .ql-section p + ul {
+    margin-top: 0.9rem;
+  }
+  .ql-h2 {
+    font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+    font-weight: 400;
+    font-size: 1.55rem;
+    line-height: 1.22;
+    color: var(--ink, #111111);
+    margin-bottom: 0.85rem;
+  }
+  .ql-list {
+    list-style: disc;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .ql-link {
+    color: var(--ink, #111111);
+    text-decoration: underline;
+    text-decoration-color: var(--accent, #C85A32);
+    text-underline-offset: 3px;
+    transition: color 180ms ease;
+  }
+  .ql-link:hover {
+    color: var(--accent, #C85A32);
+  }
+  .ql-doc strong {
+    color: var(--ink, #111111);
+    font-weight: 600;
+  }
+  .ql-doc code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.82em;
+    color: var(--ink, #111111);
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+</style>

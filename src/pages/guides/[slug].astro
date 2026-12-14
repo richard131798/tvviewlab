@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { GUIDES, PARTNER_URLS, type GuideArticle } from '../../data/tv-specs';
+
+export function getStaticPaths() {
+  return GUIDES.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: GuideArticle;
+}
+
+const { guide } = Astro.props;
+const canonical = `${SITE.url}/guides/${guide.slug}/`;
+const relatedGuides = GUIDES.filter((g) => g.slug !== guide.slug);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.title,
+    description: guide.metaDescription,
+    datePublished: '2026-04-01',
+    dateModified: guide.updatedDate,
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    mainEntityOfPage: canonical,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE.url}/guides/` },
+      { '@type': 'ListItem', position: 3, name: guide.title, item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: guide.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout title={guide.title} description={guide.metaDescription} canonical={canonical} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-4xl px-5 sm:px-8 py-12 sm:py-16 space-y-12">
+    <!-- Front-Loaded Proof Masthead -->
+    <header class="space-y-5 pb-10 border-b" style="border-color:var(--hairline,var(--border))">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--muted)">
+        <a href="/" class="hover:underline">Studio</a>
+        <span>/</span>
+        <a href="/guides/" class="hover:underline">Guides</a>
+        <span>/</span>
+        <span style="color:var(--ink)">{guide.category}</span>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-3 text-[11px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--accent)">
+        <span>{guide.category}</span>
+        <span style="color:var(--muted)">·</span>
+        <span style="color:var(--muted)">{guide.readMinutes} min technical read</span>
+        <span style="color:var(--muted)">·</span>
+        <span style="color:var(--muted)">Audited {guide.updatedDate}</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12]" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        {guide.title}
+      </h1>
+
+      <!-- Front-Loaded Proof Box -->
+      <div class="p-5 sm:p-6 border-l-2 space-y-3" style="background:var(--surface);border-color:var(--accent)">
+        <p class="text-base leading-relaxed font-medium" style="color:var(--ink)">
+          {guide.frontProof}
+        </p>
+        <div class="text-xs px-3 py-2 overflow-x-auto" style="background:var(--bg);font-family:var(--font-mono);color:var(--accent)">
+          {guide.formulaBar}
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 text-xs" style="font-family:var(--font-mono)">
+        <a href={guide.studioUrl} class="px-4 py-2 font-semibold uppercase tracking-wider" style="background:var(--ink);color:var(--bg)">
+          Open in 1:1 Studio →
+        </a>
+        <a href={`/compare/${guide.relatedCompareSlug}/`} class="underline" style="color:var(--ink)">Related Size Comparison</a>
+        <a href="/wall-mount-height/" class="underline" style="color:var(--ink)">Wall-Mount Height Calculator</a>
+        <a href="/sizes/" class="underline" style="color:var(--muted)">All TV Sizes</a>
+      </div>
+    </header>
+
+    <!-- Structured Technical Sections -->
+    <div class="space-y-12">
+      {guide.sections.map((sec) => (
+        <section class="space-y-5">
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+            {sec.heading}
+          </h2>
+          {sec.paragraphs.map((p) => (
+            <p class="text-base leading-[1.78]" style="color:var(--ink)">{p}</p>
+          ))}
+          {sec.codeBlock && (
+            <pre class="p-5 border overflow-x-auto text-xs sm:text-sm leading-relaxed" style="background:var(--surface);border-color:var(--hairline,var(--border));font-family:var(--font-mono);color:var(--ink)"><code>{sec.codeBlock}</code></pre>
+          )}
+          {sec.table && (
+            <div class="space-y-2">
+              <div class="text-[11px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--muted)">{sec.table.caption}</div>
+              <div class="overflow-x-auto border" style="border-color:var(--hairline,var(--border));background:var(--surface)">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="border-b uppercase text-[11px]" style="border-color:var(--hairline,var(--border));background:var(--surface-alt);font-family:var(--font-mono);color:var(--muted)">
+                      {sec.table.headers.map((h) => <th class="py-3 px-4 font-semibold whitespace-nowrap">{h}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y" style="border-color:var(--hairline,var(--border));font-family:var(--font-mono)">
+                    {sec.table.rows.map((row) => (
+                      <tr>
+                        {row.map((cell, ci) => (
+                          <td class={`py-3 px-4 ${ci === 0 ? 'font-semibold' : ''}`} style={ci === 0 ? 'color:var(--ink)' : 'color:var(--muted)'}>{cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+          {sec.bullets && (
+            <ul class="space-y-2.5 text-sm sm:text-base leading-relaxed list-disc pl-5" style="color:var(--ink)">
+              {sec.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+          )}
+        </section>
+      ))}
+    </div>
+
+    <!-- Mandatory Who Should Skip / Do NOT Buy Callout -->
+    <section aria-labelledby="guide-skip-heading" class="p-6 sm:p-8 border space-y-4" style="background:var(--surface);border-color:var(--accent)">
+      <p class="text-[11px] uppercase tracking-[0.18em] font-semibold" style="font-family:var(--font-mono);color:var(--accent)">Who Should Skip / Do NOT Buy</p>
+      <h2 id="guide-skip-heading" class="text-xl sm:text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        {guide.whoShouldSkipTitle}
+      </h2>
+      <ul class="space-y-2.5 text-sm sm:text-base leading-relaxed list-disc pl-5" style="color:var(--ink)">
+        {guide.whoShouldSkip.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
+
+    <!-- Hardware Pairings -->
+    <section aria-labelledby="guide-gear-heading" class="space-y-5 pb-10 border-b" style="border-color:var(--hairline,var(--border))">
+      <h2 id="guide-gear-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Reference 2026 Hardware for This Standard
+      </h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {guide.picks.map((m) => (
+          <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <div class="md:col-span-4 space-y-1">
+              <div class="font-semibold text-base" style="color:var(--ink)">{m.name}</div>
+              <div class="text-xs" style="font-family:var(--font-mono);color:var(--accent)">{m.role}</div>
+              <div class="text-xs" style="font-family:var(--font-mono);color:var(--muted)">{m.priceBand}</div>
+            </div>
+            <div class="md:col-span-5 space-y-1 text-sm">
+              <p style="color:var(--ink)"><strong>Buy if:</strong> {m.whyBuy}</p>
+              <p style="color:var(--muted)"><strong>Skip if:</strong> {m.skipIf}</p>
+            </div>
+            <div class="md:col-span-3 flex md:justify-end">
+              <a
+                href={PARTNER_URLS[m.partnerSlug]}
+                target="_blank"
+                rel="sponsored nofollow noopener"
+                class="inline-flex items-center px-4 py-2 text-xs font-semibold uppercase tracking-wider"
+                style="background:var(--ink);color:var(--bg);font-family:var(--font-mono)"
+              >
+                Check Price →
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="text-[11px]" style="color:var(--muted)">Affiliate disclosure: outbound hardware links earn a commission at zero cost to you.</p>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="guide-faq-heading" class="space-y-5 pb-10 border-b" style="border-color:var(--hairline,var(--border))">
+      <h2 id="guide-faq-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Technical FAQs
+      </h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {guide.faqs.map((f) => (
+          <div class="py-4 space-y-1.5">
+            <h3 class="text-base font-semibold" style="color:var(--ink)">{f.question}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted)">{f.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Related Guides & Tools Footer Nav -->
+    <nav aria-label="Further reading" class="space-y-4">
+      <div class="text-xs uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--muted)">Continue Reading</div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {relatedGuides.map((rg) => (
+          <a href={`/guides/${rg.slug}/`} class="block p-4 border space-y-1.5 hover:border-[var(--accent)] transition-colors" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+            <div class="text-[10px] uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--accent)">{rg.category}</div>
+            <div class="text-sm font-semibold leading-snug" style="color:var(--ink)">{rg.title}</div>
+          </a>
+        ))}
+      </div>
+    </nav>
+  </article>
+</BaseLayout>

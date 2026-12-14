@@ -1,0 +1,253 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LocalizedTvSimulator from '../../components/LocalizedTvSimulator.astro';
+import { SITE } from '../../config/site';
+import { TV_SIZES, PARTNER_URLS } from '../../data/tv-specs';
+import { buildCanonicalUrl, buildHreflang } from '../../lib/i18n';
+
+const canonical = buildCanonicalUrl('/ja/');
+const hreflangLinks = buildHreflang('/', '/ja/', '/de/');
+const pageTitle = 'テレビ視聴距離シミュレーター｜55型〜98型・6畳〜12畳目安';
+const pageDescription =
+  '4Kテレビの最適視聴距離とインチ数を1:1スケールで算出。THX映画館基準（視野角40°）、SMPTE標準（30°）、6畳〜12畳リビング目安、壁掛け目線高さを無料で計測できます。';
+
+const faqs = [
+  {
+    q: 'THX映画館基準（視野角40°）とSMPTE標準（視野角30°）の違いは何ですか？',
+    a: 'SMPTE標準（視野角30°）は16:9画面が水平視野角30°を占める距離（対角長の約1.6倍、65型で約2.69m）で、地デジやスポーツなど日常視聴に適しています。THX映画館基準（視野角40°）は対角長の約1.2倍（65型で約1.98m）まで近づき、4K映画の没入感と精細感を最大限に引き出すホームシアター基準です。',
+  },
+  {
+    q: '8畳や10畳のリビングでは65型と77型のどちらを選ぶべきですか？',
+    a: 'ソファから画面まで2.0m〜2.5mの8畳・10畳リビングなら65型（視野角32°〜40°）が最適です。2.6m以上離れて座れる10畳・12畳リビングでは65型の視野角が31°未満に落ちるため、画面面積が+40.3%広い77型をおすすめします。',
+  },
+  {
+    q: '4K解像度とフルHDの違いを肉眼で見分けられる距離はどれくらいですか？',
+    a: '視力1.0（20/20、1分角＝60 PPD）を基準にすると、4K（水平3840画素）がフルHDを上回る鮮明さを維持できる上限は水平視野角32°付近です。55型なら2.12m以内、65型なら2.51m以内、77型なら2.97m以内で4Kの高精細差を明確に実感できます。',
+  },
+  {
+    q: '日本のリビングでテレビを壁掛けする理想的な高さは何cmですか？',
+    a: 'ソファ着座時の平均的な目線高さ（床から約105〜106cm）にテレビ画面の中央を合わせるのが人間工学の鉄則です。65型（縦80.9cm）なら下端約65.5cm、77型（縦95.9cm）なら下端約58.1cmとなり、首を見上げずに長時間視聴できます。',
+  },
+];
+
+const tatamiGuide = [
+  { room: '6畳（ワンルーム・寝室）', dist: '1.5 m 〜 1.9 m', size: '55型（55インチ）', slug: '55-inch', note: 'THX 1.67m / 4K限界 2.12m。1.7mで映画館級の迫力を確保できます。' },
+  { room: '8畳（マンション標準LD）', dist: '1.9 m 〜 2.4 m', size: '65型（65インチ）', slug: '65-inch', note: 'THX 1.98m / 4K限界 2.51m。日本の都市型リビングの決定版です。' },
+  { room: '10畳〜12畳（ファミリーLDK）', dist: '2.4 m 〜 3.0 m', size: '77型（77インチ）', slug: '77-inch', note: 'THX 2.34m / 4K限界 2.97m。65型比+40.3%の画面面積で圧倒的没入感。' },
+  { room: '12畳〜16畳以上（戸建て大空間）', dist: '3.0 m 〜 3.8 m', size: '85型・98型', slug: '85-inch', note: '85型はTHX 2.59m〜SMPTE 3.51m、98型は2.98m〜4.05mに対応します。' },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'TVViewLab 日本語版 — 1:1 テレビ視聴距離・サイズ診断シミュレーター',
+    url: canonical,
+    inLanguage: 'ja',
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any',
+    description: pageDescription,
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: buildCanonicalUrl('/') },
+      { '@type': 'ListItem', position: 2, name: '日本語シミュレーター', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonical={canonical}
+  lang="ja"
+  hreflangLinks={hreflangLinks}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-6xl px-5 sm:px-8 py-10 sm:py-14 space-y-14">
+    <!-- Architectural Header & Front-Loaded Proof -->
+    <header class="space-y-4 border-b pb-8" style="border-color:var(--hairline);">
+      <nav aria-label="パンくずリスト" class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">
+        <a href="/ja/" style="color:var(--ink);">TVViewLab 日本語版</a> / <span>1:1 テレビ視聴距離シミュレーター</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-normal tracking-tight leading-[1.15]" style="color:var(--ink);">
+        4Kテレビ最適視聴距離・サイズ診断シミュレーター
+      </h1>
+      <p class="max-w-3xl text-sm sm:text-base leading-relaxed" style="color:var(--ink-2);">
+        <strong style="color:var(--ink);">光学三角法（SMPTE EG-18・THX 40°・4K視力基準 2026年検証済み）に基づく1:1実寸シミュレーション：</strong>
+        すべての距離とインチ推奨は、16:9画面の有効横幅から算出する <code class="px-1.5 py-0.5 text-xs" style="background:var(--surface-alt);font-family:var(--font-mono);">HFOV = 2 × arctan(W / 2D)</code> で厳密に計算しています。
+        日本の6畳・8畳・10畳・12畳リビングの視聴距離（m / cm）を入力し、購入前に55型〜98型の最適な画面サイズと壁掛け高さを確認できます。
+      </p>
+      <div class="flex flex-wrap items-center gap-4 pt-1 text-xs" style="font-family:var(--font-mono);color:var(--muted);">
+        <span>THX映画館基準：視野角 40°</span>
+        <span>·</span>
+        <span>SMPTE標準：視野角 30°</span>
+        <span>·</span>
+        <a href="/ja/sizes/" class="underline font-semibold" style="color:var(--accent);">55型〜98型サイズ一覧 →</a>
+        <span>·</span>
+        <a href="/ja/wall-mount-height/" class="underline" style="color:var(--ink);">壁掛け高さ計算</a>
+        <span>·</span>
+        <a href="/ja/monitor-distance/" class="underline" style="color:var(--ink);">PCモニター距離</a>
+      </div>
+    </header>
+
+    <!-- Interactive Metric-First 1:1 Simulator -->
+    <LocalizedTvSimulator lang="ja" initialDiagonal={65} mode="tv" />
+
+    <!-- Japanese Living Room Tatami Guide (6畳・8畳・10畳・12畳) -->
+    <section aria-labelledby="ja-tatami-heading" class="space-y-5 border-b pb-12" style="border-color:var(--hairline);" data-track-sec="ja_tatami_guide">
+      <div class="space-y-1">
+        <p class="text-[11px] uppercase tracking-[0.16em]" style="font-family:var(--font-mono);color:var(--accent);">日本の住環境に合わせた部屋別基準</p>
+        <h2 id="ja-tatami-heading" class="text-2xl sm:text-3xl font-normal" style="color:var(--ink);">
+          6畳・8畳・10畳・12畳リビングの最適インチ数早見表
+        </h2>
+      </div>
+      <p class="text-sm leading-relaxed max-w-3xl" style="color:var(--ink-2);">
+        テレビの大きさを畳数だけで決めると失敗しやすいため、ソファの背もたれから壁までの実効視聴距離（目〜画面）で判定することが重要です。代表的な日本のマンション・戸建て間取りにおける推奨サイズをまとめました。
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {tatamiGuide.map((item) => (
+          <a
+            href={`/ja/sizes/${item.slug}/`}
+            class="block p-5 border transition-colors hover:border-[var(--accent)]"
+            style="background:var(--surface);border-color:var(--hairline);"
+          >
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xs font-semibold" style="font-family:var(--font-mono);color:var(--accent);">{item.room}</span>
+              <span class="text-xs tabular-nums" style="font-family:var(--font-mono);color:var(--muted);">{item.dist}</span>
+            </div>
+            <div class="text-xl font-normal mt-1.5" style="color:var(--ink);">{item.size}</div>
+            <p class="text-xs leading-relaxed mt-2" style="color:var(--ink-2);">{item.note}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Complete Optical Matrix Table (Single Source of Truth from TV_SIZES) -->
+    <section aria-labelledby="ja-matrix-heading" class="space-y-5 border-b pb-12" style="border-color:var(--hairline);" data-track-sec="ja_optical_matrix">
+      <div class="space-y-1">
+        <p class="text-[11px] uppercase tracking-[0.16em]" style="font-family:var(--font-mono);color:var(--muted);">2026年 光学寸法・距離マスター一覧</p>
+        <h2 id="ja-matrix-heading" class="text-2xl sm:text-3xl font-normal" style="color:var(--ink);">
+          55型〜98型 4Kテレビの実寸・THX 40°・SMPTE 30°・壁掛け基準
+        </h2>
+      </div>
+      <div class="overflow-x-auto border" style="background:var(--surface);border-color:var(--hairline);">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--hairline);font-family:var(--font-mono);color:var(--muted);">
+              <th class="py-3 px-4 font-semibold">サイズ</th>
+              <th class="py-3 px-4 font-semibold">画面実寸（幅×高）</th>
+              <th class="py-3 px-4 font-semibold">THX映画館（40°）</th>
+              <th class="py-3 px-4 font-semibold">SMPTE標準（30°）</th>
+              <th class="py-3 px-4 font-semibold">4K解像限界（32°）</th>
+              <th class="py-3 px-4 font-semibold">推奨テレビ台幅</th>
+              <th class="py-3 px-4 font-semibold">壁掛け目線中央</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--hairline);font-family:var(--font-mono);">
+            {TV_SIZES.map((s) => (
+              <tr class="hover:bg-[var(--bg-hover)] transition-colors">
+                <td class="py-3.5 px-4 font-semibold whitespace-nowrap">
+                  <a href={`/ja/sizes/${s.slug}/`} class="underline" style="color:var(--accent);">{s.diagonal}型 →</a>
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.widthCm} × {s.heightCm} cm</td>
+                <td class="py-3.5 px-4 font-semibold whitespace-nowrap" style="color:var(--accent);">{s.thxDistM} m</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.smpteDistM} m</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.max4kAcuityM} m</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.consoleMinWidthCm} cm以上</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.optimalCenterHeightCm} cm</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Decisive Skip Verdict Box -->
+    <section aria-labelledby="ja-skip-heading" class="p-6 sm:p-8 border-l-2 space-y-4" style="background:var(--surface);border-color:var(--accent);" data-track-sec="ja_skip_verdict">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.16em]" style="font-family:var(--font-mono);color:var(--accent);">購入前の最終チェック</p>
+      <h2 id="ja-skip-heading" class="text-xl sm:text-2xl font-normal" style="color:var(--ink);">
+        大型4Kテレビで後悔しやすい3つの失敗パターン
+      </h2>
+      <ul class="space-y-3 text-sm leading-relaxed list-disc pl-5" style="color:var(--ink-2);">
+        <li><strong style="color:var(--ink);">視聴距離2.8m以上なのに55型・65型を選んでしまう：</strong>3.0m離れた位置では65型でも視野角27.0°に縮み、4K解像限界（2.51m）を大きく超えてしまいます。2.7m以上離れるなら77型以上が光学的な正解です。</li>
+        <li><strong style="color:var(--ink);">テレビボードが高すぎて首が痛くなる：</strong>高さ70cm以上のチェストに65型（縦80.9cm）を置くと画面中央が115cm以上に上がり、見上げ角が増えて肩・首の疲労につながります。ローボードは40〜48cm高が基準です。</li>
+        <li><strong style="color:var(--ink);">搬入経路を測らずに77型・85型を注文する：</strong>85型の外箱は約205×125cm・62kg超です。マンションエレベーターの扉高・奥行きと廊下の曲がり角を事前に計測してください。</li>
+      </ul>
+    </section>
+
+    <!-- Curated Hardware & Cross-Tool Hub -->
+    <section aria-labelledby="ja-tools-heading" class="grid grid-cols-1 md:grid-cols-2 gap-8 border-b pb-12" style="border-color:var(--hairline);">
+      <div class="space-y-3">
+        <h2 id="ja-tools-heading" class="text-xl font-normal" style="color:var(--ink);">関連シミュレーション・計算ツール</h2>
+        <div class="divide-y border-t border-b text-sm" style="border-color:var(--hairline);">
+          <a href="/ja/sizes/" class="py-3 flex items-center justify-between hover:text-[var(--accent)]" style="color:var(--ink);">
+            <span>55型〜98型テレビ サイズ・距離比較一覧</span>
+            <span class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">5サイズ →</span>
+          </a>
+          <a href="/ja/wall-mount-height/" class="py-3 flex items-center justify-between hover:text-[var(--accent)]" style="color:var(--ink);">
+            <span>テレビ壁掛け高さ・VESA金具位置計算ツール</span>
+            <span class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">目線105cm基準 →</span>
+          </a>
+          <a href="/ja/monitor-distance/" class="py-3 flex items-center justify-between hover:text-[var(--accent)]" style="color:var(--ink);">
+            <span>PCモニター・ウルトラワイド視聴距離計算</span>
+            <span class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">24〜49インチ →</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-normal" style="color:var(--ink);">検証済みリファレンス機器（2026年）</h2>
+        <div class="divide-y border-t border-b text-sm" style="border-color:var(--hairline);">
+          <div class="py-3 flex items-center justify-between gap-3">
+            <span style="color:var(--ink);">LG G4 MLA有機EL（55型/65型/77型）</span>
+            <a href={`${PARTNER_URLS['lg-g4-oled']}&pos=ja_home_list`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="text-xs font-semibold underline whitespace-nowrap" style="font-family:var(--font-mono);color:var(--accent);">詳細を見る →</a>
+          </div>
+          <div class="py-3 flex items-center justify-between gap-3">
+            <span style="color:var(--ink);">Sony BRAVIA 9 Mini-LED（65型/85型）</span>
+            <a href={`${PARTNER_URLS['sony-bravia-xr']}&pos=ja_home_list`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="text-xs font-semibold underline whitespace-nowrap" style="font-family:var(--font-mono);color:var(--accent);">詳細を見る →</a>
+          </div>
+          <div class="py-3 flex items-center justify-between gap-3">
+            <span style="color:var(--ink);">Samsung S95D 低反射QD-OLED</span>
+            <a href={`${PARTNER_URLS['samsung-s95d']}&pos=ja_home_list`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="text-xs font-semibold underline whitespace-nowrap" style="font-family:var(--font-mono);color:var(--accent);">詳細を見る →</a>
+          </div>
+          <div class="py-3 flex items-center justify-between gap-3">
+            <span style="color:var(--ink);">Sanus 耐荷重VESA壁掛け金具</span>
+            <a href={`${PARTNER_URLS['sanus-mount']}&pos=ja_home_list`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="text-xs font-semibold underline whitespace-nowrap" style="font-family:var(--font-mono);color:var(--accent);">詳細を見る →</a>
+          </div>
+        </div>
+        <p class="text-[11px]" style="color:var(--muted);">※外部機器リンクには提携アフィリエイトリンクが含まれます（購入者の追加負担はありません）。</p>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="ja-faq-heading" class="space-y-4" data-track-sec="ja_faq">
+      <h2 id="ja-faq-heading" class="text-2xl font-normal" style="color:var(--ink);">テレビ視聴距離・サイズ選びのよくある質問</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline);">
+        {faqs.map((f, idx) => (
+          <details class="py-4" open={idx === 0}>
+            <summary class="cursor-pointer font-semibold text-sm sm:text-base list-none flex items-center justify-between gap-4" style="color:var(--ink);">
+              <span>{f.q}</span>
+              <span class="text-xs" style="font-family:var(--font-mono);color:var(--accent);">+</span>
+            </summary>
+            <p class="mt-2.5 text-sm leading-relaxed" style="color:var(--ink-2);">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

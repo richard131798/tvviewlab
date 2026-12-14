@@ -1,0 +1,253 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LocalizedTvSimulator from '../../components/LocalizedTvSimulator.astro';
+import { SITE } from '../../config/site';
+import { TV_SIZES, PARTNER_URLS } from '../../data/tv-specs';
+import { buildCanonicalUrl, buildHreflang } from '../../lib/i18n';
+
+const canonical = buildCanonicalUrl('/de/');
+const hreflangLinks = buildHreflang('/', '/ja/', '/de/');
+const pageTitle = 'TV-Sitzabstand-Rechner (55–98 Zoll): THX 40° & SMPTE 30°';
+const pageDescription =
+  'Berechnen Sie den optimalen Sitzabstand für 4K-Fernseher (55 bis 98 Zoll) in Metern: THX 40° Kino, SMPTE 30°, 4K-Auflösungsgrenze & Wandhalterung Höhe.';
+
+const faqs = [
+  {
+    q: 'Was ist der Unterschied zwischen THX-Kino-Empfehlung (40°) und SMPTE-Standard (30°)?',
+    a: 'Der SMPTE-Standard (30° Sichtfeld) entspricht etwa dem 1,6-Fachen der Bildschirmdiagonale (bei 65 Zoll rund 2,69 m) und eignet sich hervorragend für gemischtes Alltagsfernsehen und Sport. Die THX-Kino-Empfehlung (40° Sichtfeld) entspricht rund dem 1,2-Fachen der Diagonale (bei 65 Zoll rund 1,98 m) und liefert echte Kino-Immersion für 4K-HDR-Filme im abgedunkelten Raum.',
+  },
+  {
+    q: '65 Zoll oder 77 Zoll bei 2,60 bis 3,00 Metern Sitzabstand?',
+    a: 'Ab 2,60 m Augenabstand empfehlen wir klar 77 Zoll: Sie erhalten 36,3° horizontales Sichtfeld sowie +40,3 % mehr aktive Bildfläche als bei 65 Zoll. Ein 65-Zoll-Gerät fällt bei 2,80 bis 3,00 m unter den SMPTE-30°-Richtwert und verschenkt den sichtbaren 4K-Schärfevorteil.',
+  },
+  {
+    q: 'Bis zu welchem Abstand erkennt das menschliche Auge die 4K-Auflösungsgrenze?',
+    a: 'Bei normaler Sehschärfe (Visus 1,0 bzw. 60 Pixel pro Grad) behält ein 4K-UHD-Display mit 3840 horizontalen Pixeln seinen Schärfevorteil gegenüber Full HD bis zu einem Sichtfeld von etwa 32°. Das entspricht maximal 2,12 m bei 55 Zoll, 2,51 m bei 65 Zoll, 2,97 m bei 77 Zoll und 3,28 m bei 85 Zoll.',
+  },
+  {
+    q: 'Wie hoch sollte eine Fernseher-Wandhalterung über dem Boden angebracht werden?',
+    a: 'Richten Sie die vertikale Bildmitte exakt auf Ihre sitzende Augenhöhe von typischerweise 105 bis 106 cm aus. Bei einem 65-Zoll-TV (80,9 cm hoch) landet die Unterkante damit bei 65,5 cm; bei einem 77-Zoll-TV (95,9 cm hoch) bei 58,1 cm. So bleibt der Nacken komplett entspannt.',
+  },
+];
+
+const roomGuides = [
+  { room: 'Kompaktes Zimmer / Schlafzimmer', dist: '1,60 m – 2,20 m', size: '55 Zoll (139 cm)', slug: '55-inch', note: 'THX 40° bei 1,67 m, 4K-Grenze bis 2,12 m. Ideal bei unter 150 cm Wandbreite.' },
+  { room: 'Klassisches Wohnzimmer', dist: '2,00 m – 2,65 m', size: '65 Zoll (164 cm)', slug: '65-inch', note: 'THX 40° bei 1,98 m, SMPTE 30° bis 2,69 m. +39,7 % mehr Fläche als 55 Zoll.' },
+  { room: 'Großzügiges Wohnzimmer', dist: '2,40 m – 3,15 m', size: '77 Zoll (195 cm)', slug: '77-inch', note: 'THX 40° bei 2,34 m, 4K-Grenze bis 2,97 m. Der optische Sweetspot für Heimkino.' },
+  { room: 'Offener Wohnbereich / Loft', dist: '2,90 m – 4,00 m', size: '85 Zoll & 98 Zoll', slug: '85-inch', note: '85 Zoll deckt 2,59–3,51 m ab, 98 Zoll ersetzt den Beamer bis 4,05 m Abstand.' },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'TVViewLab Deutsch — 1:1 TV-Sitzabstand-Rechner & Größen-Simulator',
+    url: canonical,
+    inLanguage: 'de',
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any',
+    description: pageDescription,
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: buildCanonicalUrl('/') },
+      { '@type': 'ListItem', position: 2, name: 'TV-Sitzabstand-Rechner (DE)', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonical={canonical}
+  lang="de"
+  hreflangLinks={hreflangLinks}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-6xl px-5 sm:px-8 py-10 sm:py-14 space-y-14">
+    <!-- Architectural Header & Front-Loaded Optical Proof -->
+    <header class="space-y-4 border-b pb-8" style="border-color:var(--hairline);">
+      <nav aria-label="Brotkrümelnavigation" class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">
+        <a href="/de/" style="color:var(--ink);">TVViewLab Deutsch</a> / <span>1:1 TV-Sitzabstand-Rechner</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-normal tracking-tight leading-[1.12]" style="color:var(--ink);">
+        TV-Sitzabstand-Rechner &amp; 1:1 Wohnzimmer-Simulator
+      </h1>
+      <p class="max-w-3xl text-sm sm:text-base leading-relaxed" style="color:var(--ink-2);">
+        <strong style="color:var(--ink);">Exakte Trigonometrie statt grober Faustregeln (geprüft nach SMPTE EG-18, THX 40° und ITU-R BT.2020):</strong>
+        Jeder empfohlene Sitzabstand in TVViewLab wird aus der realen 16:9-Bildbreite über die Formel <code class="px-1.5 py-0.5 text-xs" style="background:var(--surface-alt);font-family:var(--font-mono);">HFOV = 2 × arctan(W / 2D)</code> berechnet.
+        Stellen Sie Ihren exakten Abstand in Metern ein und vergleichen Sie 55 Zoll, 65 Zoll, 77 Zoll, 85 Zoll und 98 Zoll im echten 1:1-Maßstab, bevor Sie kaufen oder bohren.
+      </p>
+      <div class="flex flex-wrap items-center gap-4 pt-1 text-xs" style="font-family:var(--font-mono);color:var(--muted);">
+        <span>THX-KINO: 40° SICHTFELD</span>
+        <span>·</span>
+        <span>SMPTE-STANDARD: 30°</span>
+        <span>·</span>
+        <a href="/de/sizes/" class="underline font-semibold" style="color:var(--accent);">Alle TV-Größen (55–98 Zoll) →</a>
+        <span>·</span>
+        <a href="/de/wall-mount-height/" class="underline" style="color:var(--ink);">Wandhalterung Höhe</a>
+        <span>·</span>
+        <a href="/de/monitor-distance/" class="underline" style="color:var(--ink);">Monitor-Abstand</a>
+      </div>
+    </header>
+
+    <!-- Metric-First Interactive Simulator -->
+    <LocalizedTvSimulator lang="de" initialDiagonal={77} mode="tv" />
+
+    <!-- Room Distance Quick-Pick Grid -->
+    <section aria-labelledby="de-rooms-heading" class="space-y-5 border-b pb-12" style="border-color:var(--hairline);" data-track-sec="de_room_bands">
+      <div class="space-y-1">
+        <p class="text-[11px] uppercase tracking-[0.16em]" style="font-family:var(--font-mono);color:var(--accent);">Empfehlung nach Wohnzimmer-Tiefe</p>
+        <h2 id="de-rooms-heading" class="text-2xl sm:text-3xl font-normal" style="color:var(--ink);">
+          Welche Fernseher-Größe passt zu Ihrem Sitzabstand?
+        </h2>
+      </div>
+      <p class="text-sm leading-relaxed max-w-3xl" style="color:var(--ink-2);">
+        Messen Sie für eine verlässliche Entscheidung stets die direkte Luftlinie von Ihrer normalen Kopfposition auf dem Sofa bis zur Glasfläche des Fernsehers — nicht die gesamte Zimmerlänge von Wand zu Wand. Die vier folgenden Korridore decken über 95 % aller DACH-Wohnzimmer ab.
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {roomGuides.map((r) => (
+          <a
+            href={`/de/sizes/${r.slug}/`}
+            class="block p-5 border transition-colors hover:border-[var(--accent)]"
+            style="background:var(--surface);border-color:var(--hairline);"
+          >
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xs font-semibold" style="font-family:var(--font-mono);color:var(--accent);">{r.room}</span>
+              <span class="text-xs tabular-nums" style="font-family:var(--font-mono);color:var(--muted);">{r.dist}</span>
+            </div>
+            <div class="text-xl font-normal mt-1.5" style="color:var(--ink);">{r.size}</div>
+            <p class="text-xs leading-relaxed mt-2" style="color:var(--ink-2);">{r.note}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Complete Optical Distance Matrix Table -->
+    <section aria-labelledby="de-matrix-heading" class="space-y-5 border-b pb-12" style="border-color:var(--hairline);" data-track-sec="de_optical_matrix">
+      <div class="space-y-1">
+        <p class="text-[11px] uppercase tracking-[0.16em]" style="font-family:var(--font-mono);color:var(--muted);">Vollständige 2026-Referenztabelle</p>
+        <h2 id="de-matrix-heading" class="text-2xl sm:text-3xl font-normal" style="color:var(--ink);">
+          Optimaler Sitzabstand, Maße &amp; Wandhöhe für 55 bis 98 Zoll
+        </h2>
+      </div>
+      <div class="overflow-x-auto border" style="background:var(--surface);border-color:var(--hairline);">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--hairline);font-family:var(--font-mono);color:var(--muted);">
+              <th class="py-3 px-4 font-semibold">TV-Größe</th>
+              <th class="py-3 px-4 font-semibold">Breite × Höhe</th>
+              <th class="py-3 px-4 font-semibold">THX-Kino (40°)</th>
+              <th class="py-3 px-4 font-semibold">SMPTE (30°)</th>
+              <th class="py-3 px-4 font-semibold">4K-Grenze (32°)</th>
+              <th class="py-3 px-4 font-semibold">Min. Lowboard</th>
+              <th class="py-3 px-4 font-semibold">Bildmitte</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--hairline);font-family:var(--font-mono);">
+            {TV_SIZES.map((s) => (
+              <tr class="hover:bg-[var(--bg-hover)] transition-colors">
+                <td class="py-3.5 px-4 font-semibold whitespace-nowrap">
+                  <a href={`/de/sizes/${s.slug}/`} class="underline" style="color:var(--accent);">{s.diagonal} Zoll →</a>
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.widthCm} × {s.heightCm} cm</td>
+                <td class="py-3.5 px-4 font-semibold whitespace-nowrap" style="color:var(--accent);">{s.thxDistM} m</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.smpteDistM} m</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.max4kAcuityM} m</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.consoleMinWidthCm} cm</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.optimalCenterHeightCm} cm</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Decisive Skip Verdict -->
+    <section aria-labelledby="de-skip-heading" class="p-6 sm:p-8 border-l-2 space-y-4" style="background:var(--surface);border-color:var(--accent);" data-track-sec="de_skip_verdict">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.16em]" style="font-family:var(--font-mono);color:var(--accent);">Klare Kaufgrenzen vor der Bestellung</p>
+      <h2 id="de-skip-heading" class="text-xl sm:text-2xl font-normal" style="color:var(--ink);">
+        Drei typische Planungsfehler beim Kauf großer 4K-Fernseher
+      </h2>
+      <ul class="space-y-3 text-sm leading-relaxed list-disc pl-5" style="color:var(--ink-2);">
+        <li><strong style="color:var(--ink);">Kaufen Sie bei 3,00 m Sitzabstand keinen 55- oder 65-Zoll-Fernseher:</strong> Auf drei Meter schrumpft ein 65-Zoll-Gerät auf 27,0° Sichtfeld und liegt weit hinter der 4K-Auflösungsgrenze von 2,51 m. Ab 2,75 m beginnt das klare Terrain für 77 Zoll oder 85 Zoll.</li>
+        <li><strong style="color:var(--ink);">Montieren Sie Großbild-TVs niemals zu hoch über Sideboards oder Kaminen:</strong> Steigt der Aufwärtsblick über 15°, entstehen bei Spielfilmen rasch Nackenverspannungen. Prüfen Sie Ihre exakten Bohrmaße vorab im <a href="/de/wall-mount-height/" class="underline font-semibold" style="color:var(--accent);">Wandhalterung-Höhenrechner</a>.</li>
+        <li><strong style="color:var(--ink);">Ignorieren Sie nicht die Tageslicht-Spiegelung bei glänzenden Panels:</strong> Gegenüber großen Süd- oder Westfenstern über 350 Lux verwandelt sich ein unentspiegeltes OLED tagsüber in einen dunklen Spiegel — wählen Sie dort matte QD-OLED- oder helle Mini-LED-Technik.</li>
+      </ul>
+    </section>
+
+    <!-- Cross-Links & Curated Hardware -->
+    <section aria-labelledby="de-tools-heading" class="grid grid-cols-1 md:grid-cols-2 gap-8 border-b pb-12" style="border-color:var(--hairline);">
+      <div class="space-y-3">
+        <h2 id="de-tools-heading" class="text-xl font-normal" style="color:var(--ink);">Weitere optische Rechner &amp; Tabellen</h2>
+        <div class="divide-y border-t border-b text-sm" style="border-color:var(--hairline);">
+          <a href="/de/sizes/" class="py-3 flex items-center justify-between hover:text-[var(--accent)]" style="color:var(--ink);">
+            <span>TV-Größen-Matrix (55 bis 98 Zoll im Vergleich)</span>
+            <span class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">5 Größen →</span>
+          </a>
+          <a href="/de/wall-mount-height/" class="py-3 flex items-center justify-between hover:text-[var(--accent)]" style="color:var(--ink);">
+            <span>Fernseher Wandhalterung Höhe &amp; VESA-Rechner</span>
+            <span class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">Augenhöhe →</span>
+          </a>
+          <a href="/de/monitor-distance/" class="py-3 flex items-center justify-between hover:text-[var(--accent)]" style="color:var(--ink);">
+            <span>Schreibtisch-Monitor &amp; Ultrawide Abstand</span>
+            <span class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">24–49 Zoll →</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-xl font-normal" style="color:var(--ink);">Geprüfte Referenz-Hardware (2026)</h2>
+        <div class="divide-y border-t border-b text-sm" style="border-color:var(--hairline);">
+          <div class="py-3 flex items-center justify-between gap-3">
+            <span style="color:var(--ink);">LG G4 MLA OLED (55 / 65 / 77 Zoll)</span>
+            <a href={`${PARTNER_URLS['lg-g4-oled']}&pos=de_home_list`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="text-xs font-semibold underline whitespace-nowrap" style="font-family:var(--font-mono);color:var(--accent);">Preis prüfen →</a>
+          </div>
+          <div class="py-3 flex items-center justify-between gap-3">
+            <span style="color:var(--ink);">Sony BRAVIA 9 Mini-LED (65 / 85 Zoll)</span>
+            <a href={`${PARTNER_URLS['sony-bravia-xr']}&pos=de_home_list`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="text-xs font-semibold underline whitespace-nowrap" style="font-family:var(--font-mono);color:var(--accent);">Preis prüfen →</a>
+          </div>
+          <div class="py-3 flex items-center justify-between gap-3">
+            <span style="color:var(--ink);">Samsung S95D Matt QD-OLED</span>
+            <a href={`${PARTNER_URLS['samsung-s95d']}&pos=de_home_list`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="text-xs font-semibold underline whitespace-nowrap" style="font-family:var(--font-mono);color:var(--accent);">Preis prüfen →</a>
+          </div>
+          <div class="py-3 flex items-center justify-between gap-3">
+            <span style="color:var(--ink);">Sanus UL-geprüfte VESA-Wandhalterungen</span>
+            <a href={`${PARTNER_URLS['sanus-mount']}&pos=de_home_list`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="text-xs font-semibold underline whitespace-nowrap" style="font-family:var(--font-mono);color:var(--accent);">Halterungen →</a>
+          </div>
+        </div>
+        <p class="text-[11px]" style="color:var(--muted);">Transparenzhinweis: Externe Hardware-Links enthalten Partner-Verweise ohne Mehrkosten für Sie.</p>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="de-faq-heading" class="space-y-4" data-track-sec="de_faq">
+      <h2 id="de-faq-heading" class="text-2xl font-normal" style="color:var(--ink);">Häufig gestellte Fragen zum TV-Sitzabstand</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline);">
+        {faqs.map((f, idx) => (
+          <details class="py-4" open={idx === 0}>
+            <summary class="cursor-pointer font-semibold text-sm sm:text-base list-none flex items-center justify-between gap-4" style="color:var(--ink);">
+              <span>{f.q}</span>
+              <span class="text-xs" style="font-family:var(--font-mono);color:var(--accent);">+</span>
+            </summary>
+            <p class="mt-2.5 text-sm leading-relaxed" style="color:var(--ink-2);">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

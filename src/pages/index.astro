@@ -1,0 +1,2251 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import { SITE } from '../config/site';
+import { buildHomeJsonLd } from '../lib/home-schema';
+import { buildHreflang } from '../lib/i18n';
+
+const faqItems = [
+  {
+    q: 'What is the difference between THX 40° and SMPTE 30° TV viewing distance?',
+    a: 'SMPTE 30° places the 16:9 screen across 30 degrees of your horizontal field of view (roughly 1.6× screen diagonal, or 2.66 m / 8 ft 9 in for a 65-inch TV), which works best for mixed daytime television and sports. THX 40° fills 40 degrees of your field of view (roughly 1.2× screen diagonal, or 1.97 m / 6 ft 6 in for a 65-inch TV), delivering cinema-grade immersion for dark-room 4K movies.',
+  },
+  {
+    q: 'Should I buy a 65-inch or 77-inch OLED TV for an 8.5-foot (2.6 m) living room?',
+    a: 'At 2.60 meters (8 ft 6 in), a 77-inch 16:9 OLED delivers a 36.3° horizontal field of view—hitting the balanced 4K living-room sweet spot with +40.3% more screen area than a 65-inch panel. A 65-inch TV at 2.60 m drops to 30.9° HFOV, which is comfortable for casual broadcast TV but noticeably less immersive for widescreen cinema.',
+  },
+  {
+    q: 'At what distance can human eyes actually see 4K UHD resolution?',
+    a: 'For 20/20 visual acuity (1 arcminute, or 60 pixels per degree), a 3840-pixel 4K UHD display reaches full pixel-resolving acuity at a 64° horizontal field of view (~1.15 m for 65-inch, ~1.36 m for 77-inch). Between 32° and 42° HFOV (roughly 1.8 m to 2.8 m on a 77-inch screen), 4K retains clear edge sharpness over 1080p; beyond ~24° HFOV, most viewers can no longer distinguish 4K from 1080p.',
+  },
+  {
+    q: 'How high should I wall-mount a 65-inch or 77-inch TV?',
+    a: 'Align the vertical center of the TV with your seated eye height—typically 106 cm (42 inches) from the finished floor on a standard living room sofa. For a 65-inch TV (81 cm / 31.9 in active height), that puts the bottom bezel around 65 cm (25.5 in) off the floor; for a 77-inch TV (96 cm / 37.8 in height), mount center at 106–113 cm so the lower bezel cleanly clears a low-profile media console.',
+  },
+];
+
+const homeJsonLd = buildHomeJsonLd();
+const hreflangLinks = buildHreflang('/', '/ja/', '/de/');
+---
+
+<BaseLayout
+  title={`${SITE.name} — 1:1 Living Room OLED TV & Monitor Viewing Distance Studio`}
+  description={SITE.description}
+  canonical={`${SITE.url}/`}
+  hreflangLinks={hreflangLinks}
+  jsonLd={homeJsonLd}
+  hideNextSteps={true}
+>
+  <!-- Full-Bleed Immersive Stage (Protected from Edge Ad Insertion) -->
+  <section data-immersive-stage class="studio-shell" aria-label="1:1 Optical Proportion Studio">
+    <!-- Editorial Masthead & Live Optical Telemetry -->
+    <div class="masthead">
+      <div>
+        <div class="masthead-eyebrow-row">
+          <div class="seg-text" role="group" aria-label="Studio environment mode">
+            <button class="seg-btn" id="modeTvBtn" aria-pressed="true" type="button">Living Room TV</button>
+            <span class="seg-slash">/</span>
+            <button class="seg-btn" id="modeMonitorBtn" aria-pressed="false" type="button">Desk Monitor</button>
+          </div>
+          <span class="ql-brand-sep" aria-hidden="true"></span>
+          <div class="seg-text" role="group" aria-label="Measurement unit">
+            <button class="seg-btn" id="unitMetric" aria-pressed="true" type="button">M</button>
+            <span class="seg-slash">/</span>
+            <button class="seg-btn" id="unitImperial" aria-pressed="false" type="button">FT</button>
+          </div>
+        </div>
+        <h1 class="masthead-title" id="mastheadHeading">Living Room Proportion <em>Study</em></h1>
+        <p class="masthead-caption" id="mastheadCaption">
+          Real-time 1:1 architectural elevation &amp; horizontal field-of-view calibration — SMPTE 30°, THX 40° &amp; 4K acuity.
+        </p>
+      </div>
+
+      <div class="telemetry-strip">
+        <div class="metric">
+          <span class="metric-label">Horizontal FOV</span>
+          <span class="metric-val" id="outFov">36.3°</span>
+          <span class="metric-sub optimal" id="outVerdictWrap">
+            <span class="status-dot optimal" id="outVerdictDot"></span>
+            <span id="outVerdict">4K Sweet Spot</span>
+          </span>
+        </div>
+
+        <div class="metric">
+          <span class="metric-label">Physical Frame</span>
+          <span class="metric-val mono-val" id="outDims">172 × 98 cm</span>
+          <span class="metric-sub" id="outArea">1.64 m² active OLED</span>
+        </div>
+
+        <div class="metric">
+          <span class="metric-label" id="mountMetricLabel">Mount Center</span>
+          <span class="metric-val mono-val" id="outMount">113 cm</span>
+          <span class="metric-sub" id="outClearance">+18 cm above console</span>
+        </div>
+
+        <div class="metric">
+          <span class="metric-label" id="acuityMetricLabel">4K Visual Acuity</span>
+          <span class="metric-val" id="outAcuity">96%</span>
+          <span class="metric-sub" id="outPpd">106 PPD · Retina</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Serene Architectural 1:1 Stage -->
+    <div class="stage-wrap" aria-label="Architectural 1:1 Stage">
+      <div class="stage-toolbar">
+        <div class="stage-tabs" role="tablist" aria-label="Stage view">
+          <button class="stage-tab active" data-mode="dual" role="tab" aria-selected="true" type="button">Dual Study</button>
+          <button class="stage-tab" data-mode="elevation" role="tab" aria-selected="false" type="button">1:1 Elevation</button>
+          <button class="stage-tab" data-mode="plan" role="tab" aria-selected="false" type="button">Optical Plan</button>
+        </div>
+
+        <div class="stage-options">
+          <button class="mini-toggle" id="gridToggle" aria-pressed="true" type="button">
+            <span class="mini-dot"></span>
+            <span>Datum Grid</span>
+          </button>
+          <button class="mini-toggle" id="cinemaToggle" aria-pressed="false" type="button">
+            <span class="mini-dot"></span>
+            <span>2.39:1 Mask</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-grid" id="stageGrid" data-view="dual">
+        <!-- FIG 01 · Front Architectural Elevation -->
+        <div class="stage-pane pane-elevation">
+          <span class="pane-tag" id="elevPaneTag">FIG 01 · FRONT ELEVATION — 4.40M ARCHITECTURAL BAY</span>
+          <span class="pane-note" id="elevScaleNote">SCALE 1:1 PROPORTIONAL · CONSOLE 220 × 46 CM</span>
+          <svg
+            id="elevSvg"
+            class="stage-svg"
+            viewBox="0 0 880 540"
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label="Proportional 1:1 architectural elevation showing display dimensions and eye-level mount height"
+          >
+            <defs>
+              <linearGradient id="oledSky" x1="0" y1="0" x2="0.85" y2="1">
+                <stop offset="0%" stop-color="#1A1D21" />
+                <stop offset="48%" stop-color="#282623" />
+                <stop offset="76%" stop-color="#4A382C" />
+                <stop offset="100%" stop-color="#191614" />
+              </linearGradient>
+              <radialGradient id="oledSun" cx="68%" cy="62%" r="48%">
+                <stop offset="0%" stop-color="#E09467" stop-opacity="0.46" />
+                <stop offset="45%" stop-color="#C85A32" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#111111" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="oledReflection" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.09" />
+                <stop offset="32%" stop-color="#FFFFFF" stop-opacity="0.015" />
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+              </linearGradient>
+              <filter id="biasBlur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="24" />
+              </filter>
+              <filter id="softDrop" x="-15%" y="-15%" width="130%" height="140%">
+                <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.16" />
+              </filter>
+            </defs>
+
+            <!-- Architectural Datum Grid -->
+            <g id="elevGrid"></g>
+
+            <!-- Limestone Wall Panel Joints -->
+            <g opacity="0.9">
+              <line x1="44" y1="32" x2="836" y2="32" stroke="var(--hairline)" stroke-width="1" />
+              <line x1="242" y1="32" x2="242" y2="472" stroke="var(--wall-panel)" stroke-width="1" />
+              <line x1="440" y1="32" x2="440" y2="472" stroke="var(--wall-panel)" stroke-width="1" />
+              <line x1="638" y1="32" x2="638" y2="472" stroke="var(--wall-panel)" stroke-width="1" />
+            </g>
+
+            <!-- Floor & Baseboard Line -->
+            <line x1="24" y1="472" x2="856" y2="472" stroke="var(--hairline-strong)" stroke-width="1.2" />
+            <line x1="44" y1="462" x2="836" y2="462" stroke="var(--hairline)" stroke-width="0.75" />
+
+            <!-- Eye-Level Horizontal Datum -->
+            <g id="eyeDatumGroup">
+              <line id="eyeDatumLine" x1="44" y1="281.2" x2="836" y2="281.2" stroke="var(--hairline-strong)" stroke-width="0.75" stroke-dasharray="3 5" />
+              <text id="eyeDatumLabel" x="48" y="274" fill="var(--ink-3)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1.2">SEATED EYE DATUM · 106 CM</text>
+            </g>
+
+            <!-- TV Mode: Mid-Century Architectural Console (220cm W x 46cm H) -->
+            <g id="consoleGroup">
+              <ellipse cx="440" cy="472.5" rx="206" ry="3.5" fill="var(--screen-shadow)" opacity="0.32" />
+              <line x1="276" y1="443" x2="270" y2="472" stroke="var(--console-leg)" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="604" y1="443" x2="610" y2="472" stroke="var(--console-leg)" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="440" y1="443" x2="440" y2="472" stroke="var(--console-leg)" stroke-width="1.4" stroke-opacity="0.5" />
+              <rect x="242" y="389.2" width="396" height="54" rx="1.5" fill="var(--console-fill)" stroke="var(--console-stroke)" stroke-width="1" />
+              <line x1="374" y1="389.2" x2="374" y2="443.2" stroke="var(--hairline)" stroke-width="1" />
+              <line x1="506" y1="389.2" x2="506" y2="443.2" stroke="var(--hairline)" stroke-width="1" />
+              <line x1="386" y1="405" x2="494" y2="405" stroke="var(--hairline)" stroke-width="0.8" />
+              <line x1="386" y1="416" x2="494" y2="416" stroke="var(--hairline)" stroke-width="0.8" />
+              <line x1="386" y1="427" x2="494" y2="427" stroke="var(--hairline)" stroke-width="0.8" />
+              <path d="M266 389.2 C264 373 269 361 273 355 L281 355 C285 361 290 373 288 389.2 Z" fill="var(--bg)" stroke="var(--console-stroke)" stroke-width="1" />
+              <line x1="272" y1="355" x2="282" y2="355" stroke="var(--console-stroke)" stroke-width="1" />
+              <rect x="572" y="382.2" width="46" height="7" fill="var(--bg)" stroke="var(--console-stroke)" stroke-width="0.9" />
+              <rect x="576" y="376.2" width="38" height="6" fill="var(--bg)" stroke="var(--console-stroke)" stroke-width="0.9" />
+            </g>
+
+            <!-- Monitor Mode: Minimalist Studio Desk (160cm W x 74cm H) -->
+            <g id="deskGroup" style="display:none;">
+              <rect x="120" y="352" width="640" height="16" rx="1.5" fill="var(--console-fill)" stroke="var(--console-stroke)" stroke-width="1" />
+              <line x1="158" y1="368" x2="158" y2="472" stroke="var(--console-leg)" stroke-width="3" />
+              <line x1="722" y1="368" x2="722" y2="472" stroke="var(--console-leg)" stroke-width="3" />
+              <!-- Monitor arm center column & base -->
+              <rect id="deskStandPost" x="434" y="290" width="12" height="62" fill="var(--console-fill)" stroke="var(--console-stroke)" stroke-width="0.9" />
+              <rect x="410" y="347" width="60" height="5" rx="1" fill="var(--console-stroke)" />
+              <!-- Minimal studio monitor speaker left + lamp right -->
+              <rect x="148" y="302" width="34" height="50" rx="1.5" fill="var(--bg)" stroke="var(--console-stroke)" stroke-width="0.9" />
+              <circle cx="165" cy="319" r="6" fill="none" stroke="var(--hairline-strong)" stroke-width="0.9" />
+              <circle cx="165" cy="338" r="9" fill="none" stroke="var(--hairline-strong)" stroke-width="0.9" />
+              <rect x="698" y="302" width="34" height="50" rx="1.5" fill="var(--bg)" stroke="var(--console-stroke)" stroke-width="0.9" />
+              <circle cx="715" cy="319" r="6" fill="none" stroke="var(--hairline-strong)" stroke-width="0.9" />
+              <circle cx="715" cy="338" r="9" fill="none" stroke="var(--hairline-strong)" stroke-width="0.9" />
+            </g>
+
+            <!-- Seated Human Silhouette (TV Mode Scale Reference) -->
+            <g id="humanScale" opacity="0.85">
+              <circle cx="136" cy="282" r="14" fill="var(--human-fill)" stroke="var(--human-stroke)" stroke-width="1" />
+              <path d="M116 348 C116 314 124 302 136 302 C148 302 156 314 157 348 L159 406 L124 406 Z" fill="var(--human-fill)" stroke="var(--human-stroke)" stroke-width="1" />
+              <path d="M112 406 L166 406 L166 472" fill="none" stroke="var(--human-stroke)" stroke-width="1" />
+              <line x1="112" y1="406" x2="112" y2="472" stroke="var(--human-stroke)" stroke-width="1" />
+              <circle cx="136" cy="281.2" r="2.2" fill="var(--accent)" />
+            </g>
+
+            <!-- Dynamic OLED Bias Lighting Halo (visible in Matte Noir) -->
+            <rect id="oledBias" x="285" y="180" width="310" height="176" rx="4" fill="var(--bias-glow)" filter="url(#biasBlur)" />
+
+            <!-- Dynamic 1:1 OLED Display Assembly -->
+            <g id="oledGroup" filter="url(#softDrop)">
+              <rect id="oledChassis" x="285" y="180" width="310" height="176" rx="1.5" fill="var(--screen-chassis)" stroke="var(--screen-bezel)" stroke-width="1" />
+              <rect id="oledPanel" x="288" y="183" width="304" height="170" fill="url(#oledSky)" />
+              <rect id="oledGlow" x="288" y="183" width="304" height="170" fill="url(#oledSun)" />
+              <path id="oledHorizon" d="M288 308 Q390 294 592 312 L592 353 L288 353 Z" fill="#0B0B0C" opacity="0.72" />
+              <line id="oledHorizonLine" x1="288" y1="306" x2="592" y2="306" stroke="#E5B796" stroke-opacity="0.22" stroke-width="0.75" />
+              <rect id="cinemaBarTop" x="288" y="183" width="304" height="0" fill="#050506" opacity="0.96" />
+              <rect id="cinemaBarBot" x="288" y="353" width="304" height="0" fill="#050506" opacity="0.96" />
+              <line id="oledDiagLine" x1="296" y1="345" x2="584" y2="191" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="0.75" stroke-dasharray="2 4" />
+              <text id="oledDiagText" x="440" y="272" text-anchor="middle" fill="#F5F5F3" fill-opacity="0.88" font-family="Instrument Serif, Georgia, serif" font-size="30" letter-spacing="0.5">77″</text>
+              <text id="oledSubText" x="440" y="290" text-anchor="middle" fill="#F5F5F3" fill-opacity="0.46" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="2">16:9 OLED REFERENCE</text>
+              <rect id="oledGlass" x="288" y="183" width="304" height="170" fill="url(#oledReflection)" pointer-events="none" />
+              <circle id="oledCenterDot" cx="440" cy="268" r="2" fill="var(--accent)" opacity="0.85" />
+            </g>
+
+            <!-- Live Architectural CAD Dimensions -->
+            <g id="elevDims" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="0.8">
+              <line id="dimWLine" x1="285" y1="158" x2="595" y2="158" stroke="var(--ink-2)" stroke-width="0.85" />
+              <line id="dimWL" x1="285" y1="152" x2="285" y2="164" stroke="var(--ink-2)" stroke-width="0.85" />
+              <line id="dimWR" x1="595" y1="152" x2="595" y2="164" stroke="var(--ink-2)" stroke-width="0.85" />
+              <text id="dimWText" x="440" y="149" text-anchor="middle" fill="var(--ink)">172 CM</text>
+
+              <line id="dimHLine" x1="617" y1="180" x2="617" y2="356" stroke="var(--ink-2)" stroke-width="0.85" />
+              <line id="dimHT" x1="611" y1="180" x2="623" y2="180" stroke="var(--ink-2)" stroke-width="0.85" />
+              <line id="dimHB" x1="611" y1="356" x2="623" y2="356" stroke="var(--ink-2)" stroke-width="0.85" />
+              <text id="dimHText" x="630" y="271" fill="var(--ink)">98 CM</text>
+
+              <line id="dimGapLine" x1="617" y1="356" x2="617" y2="389.2" stroke="var(--accent)" stroke-width="0.9" />
+              <line id="dimGapBot" x1="611" y1="389.2" x2="623" y2="389.2" stroke="var(--accent)" stroke-width="0.9" />
+              <text id="dimGapText" x="630" y="376" fill="var(--accent)">+18 CM</text>
+
+              <line id="dimMountLine" x1="262" y1="268" x2="262" y2="472" stroke="var(--ink-3)" stroke-width="0.75" stroke-dasharray="2 3" />
+              <line id="dimMountTop" x1="256" y1="268" x2="268" y2="268" stroke="var(--accent)" stroke-width="1" />
+              <text id="dimMountText" x="252" y="346" text-anchor="end" fill="var(--ink-2)">CTR 113 CM</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- FIG 02 · Interactive Top-Down Optical Viewing Cone Plan -->
+        <div class="stage-pane pane-plan">
+          <span class="pane-tag" id="planPaneTag">FIG 02 · OPTICAL PLAN — DRAG SOFA TO CALIBRATE</span>
+          <span class="pane-note" id="planZoneNote">THX 40° · SMPTE 30° REFERENCE ARCS</span>
+          <svg
+            id="planSvg"
+            class="stage-svg"
+            viewBox="0 0 540 564"
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label="Interactive top-down optical viewing cone showing field of view angle and viewing distance"
+          >
+            <g id="planGrid"></g>
+
+            <!-- Feature Wall / Desk Back Edge -->
+            <rect x="44" y="48" width="452" height="14" fill="var(--console-fill)" stroke="var(--hairline-strong)" stroke-width="1" />
+            <text id="planWallLabel" x="52" y="40" fill="var(--ink-3)" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1.4">FEATURE WALL</text>
+
+            <!-- Console / Desk Top-Down Footprint -->
+            <rect id="planFurnitureFootprint" x="171" y="62" width="198" height="38" fill="var(--console-fill)" stroke="var(--console-stroke)" stroke-width="0.9" opacity="0.75" />
+
+            <!-- Optical Reference Arcs -->
+            <g id="planRefArcs">
+              <path id="arcThx" d="" fill="none" stroke="var(--accent)" stroke-opacity="0.42" stroke-width="0.9" stroke-dasharray="3 4" />
+              <text id="arcThxLabel" x="424" y="250" fill="var(--accent)" fill-opacity="0.82" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="0.8">40° THX</text>
+
+              <path id="arcSmpte" d="" fill="none" stroke="var(--ink-3)" stroke-opacity="0.55" stroke-width="0.85" stroke-dasharray="3 4" />
+              <text id="arcSmpteLabel" x="424" y="340" fill="var(--ink-3)" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="0.8">30° SMPTE</text>
+            </g>
+
+            <!-- Live Optical Viewing Cone Fan -->
+            <polygon id="planConeFill" points="270,296 193,65 347,65" fill="var(--cone-fill-opt)" />
+            <line id="planRayL" x1="270" y1="296" x2="193" y2="65" stroke="var(--accent)" stroke-width="1.15" stroke-opacity="0.85" />
+            <line id="planRayR" x1="270" y1="296" x2="347" y2="65" stroke="var(--accent)" stroke-width="1.15" stroke-opacity="0.85" />
+            <line id="planAxis" x1="270" y1="65" x2="270" y2="296" stroke="var(--hairline-strong)" stroke-width="0.8" stroke-dasharray="2 4" />
+
+            <!-- Live Angle Arc near Eye Point -->
+            <path id="planAngleArc" d="" fill="none" stroke="var(--accent)" stroke-width="1.35" />
+            <text id="planAngleText" x="270" y="236" text-anchor="middle" fill="var(--ink)" font-family="Instrument Serif, Georgia, serif" font-size="25">36.3°</text>
+
+            <!-- Display Top-Down Blade -->
+            <rect id="planTvBlade" x="193" y="62" width="154" height="5.5" rx="1" fill="var(--ink)" />
+
+            <!-- Right-Side Distance Measurement Rail -->
+            <g id="planDistRail" font-family="JetBrains Mono, monospace" font-size="9.5">
+              <line x1="484" y1="65" x2="484" y2="296" id="planDistLine" stroke="var(--ink-2)" stroke-width="0.9" />
+              <line x1="478" y1="65" x2="490" y2="65" stroke="var(--ink-2)" stroke-width="0.9" />
+              <line x1="478" y1="296" x2="490" y2="296" id="planDistBotTick" stroke="var(--accent)" stroke-width="1.1" />
+              <text id="planDistText" x="476" y="184" text-anchor="end" fill="var(--ink)">2.60 M</text>
+            </g>
+
+            <!-- Draggable Sofa / Chair & Eye-Point -->
+            <g id="sofaGroup" class="sofa-drag-handle" transform="translate(0, 296)">
+              <rect id="seatBody" x="176" y="-8" width="188" height="62" rx="4" fill="var(--sofa-fill)" stroke="var(--sofa-stroke)" stroke-width="1.1" />
+              <rect id="seatBack" x="176" y="36" width="188" height="18" rx="3" fill="var(--bg)" fill-opacity="0.45" stroke="var(--sofa-stroke)" stroke-width="0.9" />
+              <rect id="seatArmL" x="176" y="-8" width="18" height="62" rx="2.5" fill="var(--bg)" fill-opacity="0.35" stroke="var(--sofa-stroke)" stroke-width="0.85" />
+              <rect id="seatArmR" x="346" y="-8" width="18" height="62" rx="2.5" fill="var(--bg)" fill-opacity="0.35" stroke="var(--sofa-stroke)" stroke-width="0.85" />
+              <line id="seatSplit" x1="270" y1="-8" x2="270" y2="36" stroke="var(--hairline)" stroke-width="0.85" />
+              <circle class="sofa-ring" cx="270" cy="0" r="11" fill="none" stroke="var(--accent)" stroke-width="1" stroke-opacity="0.42" />
+              <circle cx="270" cy="0" r="4.2" fill="var(--accent)" />
+              <text id="seatDragCue" x="270" y="70" text-anchor="middle" fill="var(--ink-3)" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1.4">↕ DRAG VIEWING DISTANCE</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Borderless Floating Specification Control Bar -->
+    <div class="spec-bar" aria-label="Proportion Specification Controls">
+      <!-- Screen Diagonal Selector -->
+      <div class="ctrl-group">
+        <div class="ctrl-head">
+          <span class="ctrl-label" id="ctrlSizeLabel">Screen Diagonal</span>
+          <span class="ctrl-readout" id="ctrlDiagCm">196 cm diag</span>
+        </div>
+        <div class="size-rail" id="sizeRail" role="group" aria-label="Screen diagonal sizes"></div>
+      </div>
+
+      <!-- Viewing Distance Precision Slider -->
+      <div class="ctrl-group distance-wrap">
+        <div class="ctrl-head">
+          <span class="ctrl-label">Viewing Distance</span>
+          <div style="display:flex; align-items:baseline; gap:14px;">
+            <button class="snap-btn" id="snapOptimalBtn" type="button">Snap Optimal</button>
+            <span class="ctrl-readout" id="ctrlDistReadout">2.60 m</span>
+          </div>
+        </div>
+        <div class="slider-track-shell">
+          <div class="slider-optimal-band" id="optimalBand"></div>
+          <div class="slider-optimal-tick" id="optimalTick"></div>
+          <input
+            type="range"
+            id="distanceSlider"
+            name="viewing_distance"
+            class="leica-range"
+            min="1.50"
+            max="4.50"
+            step="0.05"
+            value="2.60"
+            aria-label="Viewing distance"
+          />
+        </div>
+        <div class="slider-scale" id="sliderScale">
+          <span>1.5 m</span>
+          <span>2.5 m</span>
+          <span>3.5 m</span>
+          <span>4.5 m</span>
+        </div>
+      </div>
+
+      <!-- Optical Standard Presets -->
+      <div class="ctrl-group">
+        <div class="ctrl-head">
+          <span class="ctrl-label">Optical Standard</span>
+          <span class="ctrl-readout" id="ctrlPresetTarget">Target 36° 4K</span>
+        </div>
+        <div class="preset-rail" id="presetRail" role="group" aria-label="Optical viewing standard"></div>
+      </div>
+    </div>
+
+    <!-- Real-World Living Room & Desk Presets Strip -->
+    <div class="room-preset-strip" aria-label="Real-world room presets">
+      <span class="room-preset-label">Quick Rooms:</span>
+      <button class="room-preset-btn" type="button" data-room-preset="apt7">Small Apt · 7 ft (65″)</button>
+      <button class="room-preset-btn" type="button" data-room-preset="living9">Standard Living Room · 9 ft (77″)</button>
+      <button class="room-preset-btn" type="button" data-room-preset="loft12">Open Loft · 12 ft (85″)</button>
+      <button class="room-preset-btn" type="button" data-room-preset="ikea63">IKEA Karlby 63 cm Desk (34″ UW)</button>
+    </div>
+
+    <!-- Share, Permalink & Spec Card Export Utility Strip -->
+    <div class="action-strip">
+      <div class="action-strip-left">
+        <button class="action-link-btn primary-accent" id="downloadPngBtn" type="button">
+          Download 1:1 Spec Card PNG ↓
+        </button>
+        <button class="action-link-btn" id="copyRedditBtn" type="button">
+          Copy Reddit Spec
+        </button>
+        <button class="action-link-btn" id="copyLinkBtn" type="button">
+          Copy Room Link
+        </button>
+        <button class="action-link-btn" id="copySpecBtn" type="button">
+          Copy Architectural Spec
+        </button>
+        <a class="action-link-btn" href="/editor/">
+          Embed Studio ↗
+        </a>
+      </div>
+      <span class="mono footer-kbd" style="font-size:9.5px;letter-spacing:0.14em;color:var(--ink-3);text-transform:uppercase;">
+        KEYS: 1–5 SIZE · ← → DISTANCE · L LIGHTING · U UNITS
+      </span>
+    </div>
+  </section>
+
+  <!-- Curated Reference Match · Leica Boutique Spec Sheet -->
+  <div class="studio-shell">
+    <section class="atelier-section" aria-label="Curated Reference Match" data-track-sec="reference_hardware">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Curated Reference Match · Hardware Architecture</p>
+          <h2 class="section-title">Reference Hardware for <span id="refHeadingSize">77″</span></h2>
+        </div>
+        <span class="section-context" id="refContext">CALIBRATED FOR 2.60 M · 36.3° HFOV · LIGHT STONE GALLERY</span>
+      </div>
+
+      <div class="ref-list" id="refList"></div>
+
+      <!-- Quiet Architectural Placement Notes -->
+      <div class="notes-strip">
+        <div>
+          <p class="note-col-k">01 · Console Proportion Ratio</p>
+          <p class="note-col-v" id="noteConsole">
+            At <strong>172 cm</strong> wide, pair with a console at least <strong>212 cm</strong> wide to preserve architectural balance.
+          </p>
+        </div>
+        <div>
+          <p class="note-col-k">02 · Vertical Sightline Datum</p>
+          <p class="note-col-v" id="noteSightline">
+            Mount center at <strong>113 cm</strong> off finished floor. Keeps seated neck tilt within <strong>+1.5°</strong>, well inside SMPTE's 15° ergonomic threshold.
+          </p>
+        </div>
+        <div>
+          <p class="note-col-k">03 · Ambient Lighting Calibration</p>
+          <p class="note-col-v" id="noteLighting">
+            In <strong>Light Stone</strong> daylight rooms, prioritize micro-lens anti-reflection or matte diffusion; switch to <strong>Noir</strong> to inspect dark-room bias lighting.
+          </p>
+        </div>
+      </div>
+
+      <!-- Email 1:1 Room Spec Sheet (Direct Resend API, zero newsletter spam) -->
+      <div class="spec-email-strip" aria-label="Email this calibrated room specification">
+        <div class="spec-email-copy">
+          <span class="spec-email-kicker">Showroom Reference · Direct Delivery</span>
+          <h3 class="spec-email-title">Email Me This 1:1 Room Spec Sheet</h3>
+          <p class="spec-email-sub">
+            Receive a permanent permalink restoring your exact screen size, seating distance, mount height, and calibrated hardware match — one email, zero mailing list.
+          </p>
+        </div>
+        <form id="specEmailForm" class="spec-email-form" novalidate>
+          <label for="specEmailInput" class="sr-only">Your email address</label>
+          <input
+            id="specEmailInput"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="you@domain.com"
+            class="spec-email-input"
+          />
+          <button id="specEmailBtn" type="submit" class="spec-email-btn">
+            Send Spec Link →
+          </button>
+        </form>
+        <p id="specEmailStatus" class="spec-email-status" aria-live="polite" hidden></p>
+      </div>
+    </section>
+
+    <!-- First-3-Lines E-E-A-T Optical Proof & Anti-Hedging Verdict -->
+    <section class="editorial-band" aria-label="Optical Methodology and Verdict" data-track-sec="optical_methodology">
+      <p class="section-kicker">2026 Optical Audit · Verified Trigonometric Standards</p>
+      <h2 class="section-title">Exact Field-of-View Physics — Zero Guesswork</h2>
+
+      <div class="proof-grid">
+        <div>
+          <p style="font-size:14px;line-height:1.75;color:var(--ink-2);">
+            <strong style="color:var(--ink);">Verified against SMPTE EG-18-1994, THX 40° cinema geometry, and ITU-R BT.2020 4K visual acuity (audited 2026):</strong>
+            every dimension in TVViewLab is derived from active 16:9, 21:9, or 32:9 panel width rather than marketing diagonal shortcuts.
+            At 3840 horizontal pixels, human 20/20 vision (1 arcminute, 60 PPD) fully resolves 4K micro-detail between <strong style="color:var(--ink);">32° and 42° horizontal FOV</strong>.
+          </p>
+
+          <div class="formula-slab">
+            HFOV = 2 × arctan( W<sub>active</sub> / (2 × D<sub>eye</sub>) ) &nbsp;·&nbsp; PPD = H<sub>px</sub> / HFOV
+          </div>
+
+          <p style="font-size:13.5px;line-height:1.75;color:var(--ink-2);">
+            <strong style="color:var(--ink);">Worked proof for a 77″ OLED at 2.60 m (8 ft 6 in):</strong>
+            Active screen width is <span class="mono">1.704 m</span> (67.1″). Computing
+            <span class="mono">2 × arctan(1.704 / 5.20)</span> yields exactly <strong style="color:var(--ink);">36.3° HFOV</strong> and
+            <span class="mono">3840 / 36.3 = 105.8 PPD</span> — right inside the 4K retinal sweet spot.
+            Drop to a 65″ panel at the same 2.60 m distance and FOV shrinks to <span class="mono">31.0°</span> (124 PPD), forfeiting 28% of perceived cinema immersion.
+          </p>
+
+          <!-- 2026 Quick-Reference Optical Matrix (GEO Benchmark Table) -->
+          <div class="geo-table-wrap" aria-label="2026 TV Size Optical Distance Benchmark Table">
+            <table class="geo-matrix-table">
+              <thead>
+                <tr>
+                  <th>TV Size</th>
+                  <th>Active Frame (16:9)</th>
+                  <th>THX 40° Cinema</th>
+                  <th>SMPTE 30° Mixed</th>
+                  <th>Min Console</th>
+                  <th>Eye-Level Center</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="/sizes/55-inch/" style="text-decoration:underline;text-underline-offset:3px;"><strong>55″</strong></a></td>
+                  <td class="mono">121.8 × 68.5 cm</td>
+                  <td class="mono">1.67 m (5.5 ft)</td>
+                  <td class="mono">2.27 m (7.4 ft)</td>
+                  <td class="mono">160 cm</td>
+                  <td class="mono">106 cm (42″)</td>
+                </tr>
+                <tr>
+                  <td><a href="/sizes/65-inch/" style="text-decoration:underline;text-underline-offset:3px;"><strong>65″</strong></a></td>
+                  <td class="mono">143.9 × 80.9 cm</td>
+                  <td class="mono">1.98 m (6.5 ft)</td>
+                  <td class="mono">2.69 m (8.8 ft)</td>
+                  <td class="mono">185 cm</td>
+                  <td class="mono">106 cm (42″)</td>
+                </tr>
+                <tr>
+                  <td><a href="/sizes/77-inch/" style="text-decoration:underline;text-underline-offset:3px;"><strong>77″</strong></a></td>
+                  <td class="mono">170.5 × 95.9 cm</td>
+                  <td class="mono">2.34 m (7.7 ft)</td>
+                  <td class="mono">3.18 m (10.4 ft)</td>
+                  <td class="mono">210 cm</td>
+                  <td class="mono">106–113 cm</td>
+                </tr>
+                <tr>
+                  <td><a href="/sizes/85-inch/" style="text-decoration:underline;text-underline-offset:3px;"><strong>85″</strong></a></td>
+                  <td class="mono">188.2 × 105.8 cm</td>
+                  <td class="mono">2.59 m (8.5 ft)</td>
+                  <td class="mono">3.51 m (11.5 ft)</td>
+                  <td class="mono">230 cm</td>
+                  <td class="mono">113–118 cm</td>
+                </tr>
+                <tr>
+                  <td><a href="/sizes/98-inch/" style="text-decoration:underline;text-underline-offset:3px;"><strong>98″</strong></a></td>
+                  <td class="mono">217.0 × 122.0 cm</td>
+                  <td class="mono">2.98 m (9.8 ft)</td>
+                  <td class="mono">4.05 m (13.3 ft)</td>
+                  <td class="mono">260 cm</td>
+                  <td class="mono">120–126 cm</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="skip-verdict-box" aria-label="Who Should Skip 77 Inch Plus Screens">
+          <p class="note-col-k" style="color:var(--accent);">Hard Verdict · Who Should Skip 77″+ Screens</p>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:11px;font-size:13px;line-height:1.6;color:var(--ink-2);margin-top:8px;">
+            <li>
+              <strong style="color:var(--ink);">Skip 77″ if your eyes sit closer than 2.05 m (6 ft 9 in):</strong>
+              HFOV exceeds 45°, forcing horizontal eye scanning during sports and subtitles. Buy a 65″ OLED instead.
+            </li>
+            <li>
+              <strong style="color:var(--ink);">Skip 77″+ if your console is under 190 cm (75 in) wide:</strong>
+              A 172 cm chassis overhanging a narrow credenza destroys visual proportion and raises tip-hazard risk on floor stands.
+            </li>
+            <li>
+              <strong style="color:var(--ink);">Skip glossy WOLED in south-facing rooms without blinds:</strong>
+              Direct afternoon window reflection turns dark scenes into mirrors. Buy a UL-matte QD-OLED (Samsung S95D) or high-nit Mini-LED (Sony BRAVIA 9).
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Clean Architectural Reference Index -->
+    <section class="editorial-band" aria-label="Size Charts and Comparisons" data-track-sec="reference_index">
+      <p class="section-kicker">Architectural Reference Index</p>
+      <h2 class="section-title">Calibration Charts, Head-to-Head Comparisons &amp; Mount Specs</h2>
+
+      <div class="index-grid">
+        <div>
+          <h3 class="index-col-head">Screen Size Blueprints</h3>
+          <a href="/sizes/55-inch/" class="index-link-row">
+            <span>55-Inch TV Viewing Distance</span>
+            <span class="index-link-meta">1.67–2.27 m →</span>
+          </a>
+          <a href="/sizes/65-inch/" class="index-link-row">
+            <span>65-Inch TV Viewing Distance</span>
+            <span class="index-link-meta">1.98–2.68 m →</span>
+          </a>
+          <a href="/sizes/77-inch/" class="index-link-row">
+            <span>77-Inch OLED Viewing Distance</span>
+            <span class="index-link-meta">2.34–3.18 m →</span>
+          </a>
+          <a href="/sizes/85-inch/" class="index-link-row">
+            <span>85-Inch TV Viewing Distance</span>
+            <span class="index-link-meta">2.59–3.51 m →</span>
+          </a>
+          <a href="/sizes/98-inch/" class="index-link-row">
+            <span>98-Inch Home Cinema Distance</span>
+            <span class="index-link-meta">2.98–4.05 m →</span>
+          </a>
+        </div>
+
+        <div>
+          <h3 class="index-col-head">Head-to-Head Decisions</h3>
+          <a href="/compare/55-vs-65-inch-tv/" class="index-link-row">
+            <span>55″ vs 65″ TV Distance Audit</span>
+            <span class="index-link-meta">+40% Area →</span>
+          </a>
+          <a href="/compare/65-vs-77-inch-tv/" class="index-link-row">
+            <span>65″ vs 77″ OLED at 8–10 ft</span>
+            <span class="index-link-meta">+40% Area →</span>
+          </a>
+          <a href="/compare/77-vs-85-inch-tv/" class="index-link-row">
+            <span>77″ OLED vs 85″ Mini-LED</span>
+            <span class="index-link-meta">FOV + Wall →</span>
+          </a>
+          <a href="/compare/oled-vs-miniled-bright-room/" class="index-link-row">
+            <span>OLED vs Mini-LED Bright Room</span>
+            <span class="index-link-meta">Glare Audit →</span>
+          </a>
+          <a href="/compare/" class="index-link-row">
+            <span>All Size &amp; Panel Comparisons</span>
+            <span class="index-link-meta">Directory →</span>
+          </a>
+        </div>
+
+        <div>
+          <h3 class="index-col-head">Mount Ergonomics &amp; Guides</h3>
+          <a href="/wall-mount-height/" class="index-link-row">
+            <span>Eye-Level Wall Mount Calculator</span>
+            <span class="index-link-meta">106 cm Datum →</span>
+          </a>
+          <a href="/monitor-distance/" class="index-link-row">
+            <span>Desk Monitor &amp; Ultrawide Distance</span>
+            <span class="index-link-meta">27″ to 49″ →</span>
+          </a>
+          <a href="/sizes/" class="index-link-row">
+            <span>Complete TV Size Scale Index</span>
+            <span class="index-link-meta">55″ to 98″ →</span>
+          </a>
+          <a href="/guides/" class="index-link-row">
+            <span>Optical Calibration Guides</span>
+            <span class="index-link-meta">Read Guides →</span>
+          </a>
+          <a href="/editor/" class="index-link-row">
+            <span>Free Embeddable Room Widget</span>
+            <span class="index-link-meta">iframe Code →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Optical FAQ Section -->
+    <section class="editorial-band" style="border-bottom:none;" aria-label="Frequently Asked Questions" data-track-sec="faq">
+      <p class="section-kicker">Technical Reference · FAQ</p>
+      <h2 class="section-title">Optical Distance &amp; Mounting Questions</h2>
+
+      <div class="faq-list">
+        {faqItems.map((item, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary>{item.q}</summary>
+            <p class="faq-answer">{item.a}</p>
+          </details>
+        ))}
+      </div>
+
+      <div style="margin-top:28px;">
+        <MicroFeedbackBar label="1:1 optical studio" />
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      'use strict';
+
+      var INCH_TO_M = 0.0254;
+      var TV_EYE_CM = 106;
+      var TV_CONSOLE_H_CM = 46;
+      var TV_CONSOLE_W_CM = 220;
+      var TV_MIN_GAP_CM = 18;
+      var MON_EYE_CM = 118;
+      var MON_DESK_H_CM = 74;
+      var MON_MIN_GAP_CM = 12;
+
+      var MODES = {
+        tv: {
+          headingHtml: 'Living Room Proportion <em>Study</em>',
+          caption: 'Real-time 1:1 architectural elevation & horizontal field-of-view calibration — SMPTE 30°, THX 40° & 4K acuity.',
+          elevTag: 'FIG 01 · FRONT ELEVATION — 4.40M ARCHITECTURAL BAY',
+          planTag: 'FIG 02 · OPTICAL PLAN — DRAG SOFA TO CALIBRATE',
+          planZone: 'THX 40° · SMPTE 30° REFERENCE ARCS',
+          planWall: 'FEATURE WALL',
+          mountLabel: 'Mount Center',
+          acuityLabel: '4K Visual Acuity',
+          sizeLabel: 'Screen Diagonal',
+          minDist: 1.50,
+          maxDist: 4.50,
+          step: 0.05,
+          defaultSize: 77,
+          defaultDist: 2.60,
+          defaultPreset: 'acuity',
+          sizes: [
+            { id: 55, label: '55″', arW: 16, arH: 9, hPx: 3840, sub: '16:9 4K OLED' },
+            { id: 65, label: '65″', arW: 16, arH: 9, hPx: 3840, sub: '16:9 4K OLED' },
+            { id: 77, label: '77″', arW: 16, arH: 9, hPx: 3840, sub: '16:9 4K OLED' },
+            { id: 85, label: '85″', arW: 16, arH: 9, hPx: 3840, sub: '16:9 4K PANEL' },
+            { id: 98, label: '98″', arW: 16, arH: 9, hPx: 3840, sub: '16:9 4K CINEMA' }
+          ],
+          presets: {
+            cinema: { id: 'cinema', name: 'Cinema 40°', sub: 'THX Reference', label: 'Cinema 40° THX', targetDeg: 40, minDeg: 36, maxDeg: 46, targetText: 'Target 40° THX', cinemaMask: true },
+            mixed: { id: 'mixed', name: 'Mixed 30°', sub: 'SMPTE Balance', label: 'Mixed 30° SMPTE', targetDeg: 30, minDeg: 27, maxDeg: 34, targetText: 'Target 30° SMPTE', cinemaMask: false },
+            acuity: { id: 'acuity', name: '4K Acuity', sub: 'Retina 36°', label: '4K Acuity 36°', targetDeg: 36, minDeg: 32, maxDeg: 42, targetText: 'Target 36° 4K', cinemaMask: false }
+          }
+        },
+        monitor: {
+          headingHtml: 'Desk Monitor Proportion <em>Study</em>',
+          caption: 'True 1:1 desk studio elevation for 27″–49″ 4K, 21:9 ultrawide & 32:9 super-ultrawide monitors — zero neck strain.',
+          elevTag: 'FIG 01 · DESK ELEVATION — 1.80M STUDIO WORKBENCH',
+          planTag: 'FIG 02 · DESK OPTICAL PLAN — DRAG CHAIR TO CALIBRATE',
+          planZone: '45° WRAP · 35° ERGONOMIC ARCS',
+          planWall: 'DESK BACK EDGE',
+          mountLabel: 'Center Height',
+          acuityLabel: 'Retinal Sharpness',
+          sizeLabel: 'Monitor Format',
+          minDist: 0.45,
+          maxDist: 1.40,
+          step: 0.02,
+          defaultSize: 34,
+          defaultDist: 0.75,
+          defaultPreset: 'coding',
+          sizes: [
+            { id: 27, label: '27″', arW: 16, arH: 9, hPx: 3840, sub: '16:9 4K HI-DPI' },
+            { id: 32, label: '32″', arW: 16, arH: 9, hPx: 3840, sub: '16:9 4K OLED' },
+            { id: 34, label: '34″ UW', arW: 21, arH: 9, hPx: 3440, sub: '21:9 ULTRAWIDE' },
+            { id: 42, label: '42″ OLED', arW: 16, arH: 9, hPx: 3840, sub: '16:9 4K DESK OLED' },
+            { id: 49, label: '49″ SUW', arW: 32, arH: 9, hPx: 5120, sub: '32:9 SUPER-UW' }
+          ],
+          presets: {
+            design: { id: 'design', name: 'Design 35°', sub: 'Zero Head-Turn', label: 'Design 35° Precision', targetDeg: 35, minDeg: 30, maxDeg: 39, targetText: 'Target 35° Focus', cinemaMask: false },
+            coding: { id: 'coding', name: 'Coding 40°', sub: 'Dual-Pane Ideal', label: 'Coding 40° Balanced', targetDeg: 40, minDeg: 36, maxDeg: 45, targetText: 'Target 40° Desk', cinemaMask: false },
+            sim: { id: 'sim', name: 'Wrap 48°', sub: 'Ultrawide Sim', label: 'Wrap 48° Immersion', targetDeg: 48, minDeg: 43, maxDeg: 55, targetText: 'Target 48° Wrap', cinemaMask: false }
+          }
+        }
+      };
+
+      function getSizeSpec(modeKey, sizeId) {
+        var list = MODES[modeKey].sizes;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === sizeId) return list[i];
+        }
+        return list[2];
+      }
+
+      function getReferenceModels(modeKey, sizeIn, theme, preset) {
+        if (modeKey === 'monitor') {
+          return [
+            {
+              id: 'lg',
+              slug: 'lg-g4-oled',
+              index: 'REF · 01',
+              name: sizeIn === 42 ? 'LG OLED evo 42″ C4 / G-Series' : 'LG UltraGear OLED Monitor Line',
+              sizeLabel: sizeIn + '″',
+              series: 'Reference 4K / Ultrawide Desktop OLED',
+              panel: '240Hz WOLED · 0.03ms GTG · Anti-Glare',
+              profile: 'Ultra-thin VESA 100×100 / 300×200 arm-ready',
+              price: '$899 – $1,399',
+              vesa: sizeIn === 42 ? '300 × 200 mm' : '100 × 100 mm',
+              weight: sizeIn === 42 ? '9.8 kg' : '6.4 kg',
+              luminance: '1,000 nits HDR peak',
+              mountStyle: 'Heavy-Duty Gas Spring Arm or Wall Bracket',
+              skipIf: 'Skip if you edit static white spreadsheets 10 hrs/day at 100% SDR brightness — choose IPS Mini-LED to avoid subpixel fringing.',
+              note: 'Delivers infinite desktop contrast and zero motion blur. For 42″ models, verify desk depth ≥ 80 cm before buying.',
+              isMatch: sizeIn >= 42 || theme === 'noir',
+              matchReason: 'Studio Match · OLED Precision',
+              ctaLabel: 'Check LG OLED Pricing →'
+            },
+            {
+              id: 'samsung',
+              slug: 'samsung-s95d',
+              index: 'REF · 02',
+              name: sizeIn >= 34 ? 'Samsung Odyssey OLED G8 / G9 Matte' : 'Samsung Matte QD-OLED Reference',
+              sizeLabel: sizeIn + '″',
+              series: 'Glare-Free Bright Office QD-OLED',
+              panel: 'UL-Verified Matte QD-OLED · 240Hz',
+              profile: 'Slim metal chassis · 1800R / Flat',
+              price: '$999 – $1,599',
+              vesa: '100 × 100 mm',
+              weight: sizeIn === 49 ? '10.6 kg' : '5.9 kg',
+              luminance: '1,000 nits peak',
+              mountStyle: 'Reinforced Ultrawide Pivot Arm',
+              skipIf: 'Skip 49″ 32:9 if your desk is narrower than 140 cm or you share full-screen calls — 34″ 21:9 is cleaner for video calls.',
+              note: 'Matte anti-glare coating kills overhead office LED reflections without washing out color saturation.',
+              isMatch: theme === 'light' && sizeIn < 42,
+              matchReason: 'Studio Match · Sunlit Desk',
+              ctaLabel: 'Check Samsung Matte Pricing →'
+            },
+            {
+              id: 'sanus',
+              slug: 'sanus-mount',
+              index: 'REF · 03',
+              name: 'Sanus Heavy-Duty VESA Mount & Arm',
+              sizeLabel: 'VESA Certified',
+              series: 'Precision Eye-Level Ergonomic Mounting',
+              panel: 'UL-Listed Solid Steel · Micro-Leveling',
+              profile: 'Reclaims 15–20 cm of desk depth',
+              price: '$99 – $249',
+              vesa: sizeIn === 42 ? '300 × 200 mm' : '100 × 100 mm',
+              weight: 'Rated up to 34 kg',
+              luminance: 'Zero Desk Stand Clutter',
+              mountStyle: 'Wall-Flush or Clamp Arm',
+              skipIf: 'Skip wall-mounting if you rent with drywall-only restrictions and no wood/steel studs behind the desk.',
+              note: 'Pushing a 42″ OLED 15 cm further back on a flush wall bracket fixes desk FOV immediately without buying a deeper table.',
+              isMatch: false,
+              matchReason: 'Ergonomic Essential',
+              ctaLabel: 'Check Sanus VESA Mounts →'
+            }
+          ];
+        }
+
+        var isUltraLarge = sizeIn >= 85;
+        var lgSize = sizeIn === 85 ? '83″' : (sizeIn === 98 ? '97″' : sizeIn + '″');
+        var lgModel = sizeIn === 98 ? 'LG OLED evo M4 / G4' : 'LG OLED evo G4 / G5 Series';
+        var sonyModel = isUltraLarge ? 'Sony BRAVIA 9 Mini-LED' : 'Sony BRAVIA XR A95L OLED';
+        var sonyPanel = isUltraLarge ? 'XR Backlight Master Drive · 2,800 nits' : 'QD-OLED Reference · Cognitive XR';
+        var sonyDepth = isUltraLarge ? '48.0 mm' : '34.2 mm';
+        var samModel = isUltraLarge ? 'Samsung QN90D Neo QLED' : 'Samsung S95D Matte QD-OLED';
+        var samPanel = isUltraLarge ? 'Anti-Reflection Quantum Matrix' : 'UL-Verified Matte QD-OLED';
+        var samDepth = isUltraLarge ? '27.4 mm' : '11.0 mm';
+
+        var priceMap = {
+          55: ['$1,799 – $2,299', '$1,999 – $2,799', '$1,699 – $2,199'],
+          65: ['$2,299 – $2,999', '$2,699 – $3,499', '$2,199 – $2,899'],
+          77: ['$3,299 – $4,299', '$3,999 – $4,999', '$2,999 – $3,699'],
+          85: ['$4,499 – $5,999', '$3,799 – $4,799', '$2,799 – $3,699'],
+          98: ['$19,999 – $24,999', '$5,999 – $7,999', '$4,999 – $7,999']
+        };
+        var prices = priceMap[sizeIn] || priceMap[77];
+        var vesaMap = { 55: '300 × 200 mm', 65: '300 × 300 mm', 77: '300 × 300 mm', 85: '400 × 400 mm', 98: '600 × 400 mm' };
+        var weightMap = {
+          55: ['17.9 kg', '17.6 kg', '13.8 kg'],
+          65: ['23.8 kg', '23.4 kg', '18.9 kg'],
+          77: ['37.4 kg', '35.2 kg', '28.2 kg'],
+          85: ['40.9 kg', '49.8 kg', '43.1 kg'],
+          98: ['57.0 kg', '67.5 kg', '61.4 kg']
+        };
+        var weights = weightMap[sizeIn] || weightMap[77];
+
+        var matchIndex =
+          preset === 'cinema' && theme === 'noir' ? 1 :
+          theme === 'light' && !isUltraLarge && preset !== 'cinema' ? 2 :
+          0;
+
+        return [
+          {
+            id: 'lg',
+            slug: 'lg-g4-oled',
+            index: 'REF · 01',
+            name: lgModel,
+            sizeLabel: lgSize,
+            series: 'Zero-Gap Gallery Flush Architecture',
+            panel: sizeIn === 98 ? 'Zero Connect Wireless 4K 144Hz OLED' : 'MLA+ Micro Lens Array OLED · α11',
+            profile: sizeIn === 98 ? '28.2 mm flush blade' : '24.3 mm uniform wall profile',
+            price: prices[0],
+            vesa: vesaMap[sizeIn],
+            weight: weights[0],
+            luminance: sizeIn === 98 ? '1,550 nits peak' : '2,100 nits peak',
+            mountStyle: 'Zero-Gap Recessed Flush Bracket',
+            skipIf: 'Skip if you will set it on a console without wall-mounting — the flagship G-series value is its flush gallery chassis.',
+            note: 'Uniform monolithic backplate sits like framed architectural stonework against plaster or limestone walls with zero vertical tilt gap.',
+            isMatch: matchIndex === 0,
+            matchReason: 'Architect’s Match · Gallery Flush',
+            ctaLabel: 'Check LG OLED Pricing →'
+          },
+          {
+            id: 'sony',
+            slug: 'sony-bravia-xr',
+            index: 'REF · 02',
+            name: sonyModel,
+            sizeLabel: sizeIn === 98 ? '85″ / 98″' : sizeIn + '″',
+            series: 'Studio Reference Cinema Mastering',
+            panel: sonyPanel,
+            profile: sonyDepth + ' sculpted slate chassis',
+            price: prices[1],
+            vesa: vesaMap[sizeIn],
+            weight: weights[1],
+            luminance: isUltraLarge ? '2,800 nits sustained' : '1,450 nits QD-OLED',
+            mountStyle: 'Ultra-Slim VESA Swivel Mount',
+            skipIf: 'Skip if you need 4 full-bandwidth HDMI 2.1 ports for multiple consoles — Sony reserves 2 ports for HDMI 2.1.',
+            note: 'Calibrated to Sony BVM mastering monitors for faithful 24p cinema cadence and Acoustic Surface dialogue anchored to the glass.',
+            isMatch: matchIndex === 1,
+            matchReason: 'Architect’s Match · Dark Cinema',
+            ctaLabel: 'Check Sony BRAVIA Pricing →'
+          },
+          {
+            id: 'samsung',
+            slug: 'samsung-s95d',
+            index: 'REF · 03',
+            name: samModel,
+            sizeLabel: sizeIn + '″',
+            series: 'Daylight Matte Diffusion Architecture',
+            panel: samPanel,
+            profile: samDepth + ' monolithic One Connect',
+            price: prices[2],
+            vesa: vesaMap[sizeIn],
+            weight: weights[2],
+            luminance: isUltraLarge ? '2,200 nits peak' : '1,750 nits peak',
+            mountStyle: 'Slim Fit Wall Mount · Single Fiber Cable',
+            skipIf: 'Skip if you demand Dolby Vision metadata support or pitch-black glossy glass contrast in a windowless theater.',
+            note: 'Eliminates mirror-like window glare in sun-drenched living rooms while routing power and HDMI through one translucent fiber cable.',
+            isMatch: matchIndex === 2,
+            matchReason: 'Architect’s Match · Sunlit Room',
+            ctaLabel: 'Check Samsung S95D Pricing →'
+          },
+          {
+            id: 'sanus',
+            slug: 'sanus-mount',
+            index: 'REF · 04',
+            name: 'Sanus Elite Full-Motion & Slim Mount',
+            sizeLabel: vesaMap[sizeIn],
+            series: 'UL-Listed Structural Wall Anchoring',
+            panel: 'Heavy-Gauge Steel · Post-Install Leveling',
+            profile: '4.1 cm ultra-slim or 71 cm extension',
+            price: '$99 – $299',
+            vesa: vesaMap[sizeIn],
+            weight: 'Rated to 68 kg (150 lb)',
+            luminance: '16″ / 24″ Stud Span',
+            mountStyle: 'Low-Profile Fixed or Full-Motion Arm',
+            skipIf: 'you sit straight-on — a slim fixed bracket keeps OLEDs 3 cm closer to the wall than full-motion cantilever arms.',
+            note: 'OLED VESA holes sit lower on the panel than legacy LCDs; micro-height adjustment prevents mounting above the 106 cm eye datum.',
+            isMatch: false,
+            matchReason: 'Mounting Hardware',
+            ctaLabel: 'Check Sanus Mounts →'
+          },
+          {
+            id: 'sonos',
+            slug: 'sonos-arc-ultra',
+            index: 'REF · 05',
+            name: 'Sonos Arc Ultra Dolby Atmos Bar',
+            sizeLabel: '117.8 × 7.5 cm',
+            series: 'Low-Profile Living Room Spatial Audio',
+            panel: '9.1.4 Sound Motion · Trueplay Tuning',
+            profile: '75 mm tall · Clears 18 cm OLED gap',
+            price: '$999',
+            vesa: 'Console or Wall Bracket',
+            weight: '5.9 kg',
+            luminance: 'HDMI eARC Single Cable',
+            mountStyle: 'Console Top or Flush Under-TV Mount',
+            skipIf: 'Skip if you already have room for a dedicated 5.1.2 AVR + discrete bookshelf speakers — separates beat any soundbar for wide soundstage.',
+            note: 'At just 7.5 cm tall, it sits cleanly inside our 18 cm console-to-bezel clearance zone without obscuring IR sensors or upward-firing paths.',
+            isMatch: false,
+            matchReason: 'Acoustics Companion',
+            ctaLabel: 'Check Sonos Arc Ultra →'
+          }
+        ];
+      }
+
+      /* ── Studio State & URL Query Hydration ────────────────────── */
+      var sp = new URLSearchParams(location.search);
+      var initMode = sp.get('mode') === 'monitor' ? 'monitor' : 'tv';
+      var modeCfg0 = MODES[initMode];
+      var qSize = Number(sp.get('size'));
+      var validSize = modeCfg0.sizes.some(function (s) { return s.id === qSize; }) ? qSize : modeCfg0.defaultSize;
+      var qDist = Number(sp.get('dist'));
+      var validDist = !isNaN(qDist) && qDist >= modeCfg0.minDist && qDist <= modeCfg0.maxDist ? qDist : modeCfg0.defaultDist;
+      var initUnit = sp.get('unit') === 'ft' || sp.get('unit') === 'imperial' ? 'imperial' : 'metric';
+      var qPreset = sp.get('preset');
+      var validPreset = qPreset && modeCfg0.presets[qPreset] ? qPreset : modeCfg0.defaultPreset;
+      var initTheme = document.documentElement.getAttribute('data-theme') === 'noir' ? 'noir' : 'light';
+
+      var state = {
+        mode: initMode,
+        size: validSize,
+        distance: validDist,
+        preset: validPreset,
+        unit: initUnit,
+        theme: initTheme,
+        view: 'dual',
+        showGrid: true,
+        cinemaMask: Boolean(modeCfg0.presets[validPreset].cinemaMask),
+        openRefId: '__auto__'
+      };
+
+      var anim = {
+        size: state.size,
+        distance: state.distance,
+        maskRatio: state.cinemaMask ? 1 : 0,
+        rafId: null
+      };
+
+      /* ── DOM References ────────────────────────────────────────── */
+      var dom = {
+        html: document.documentElement,
+        modeTvBtn: document.getElementById('modeTvBtn'),
+        modeMonitorBtn: document.getElementById('modeMonitorBtn'),
+        unitMetric: document.getElementById('unitMetric'),
+        unitImperial: document.getElementById('unitImperial'),
+        mastheadHeading: document.getElementById('mastheadHeading'),
+        mastheadCaption: document.getElementById('mastheadCaption'),
+        mountMetricLabel: document.getElementById('mountMetricLabel'),
+        acuityMetricLabel: document.getElementById('acuityMetricLabel'),
+        ctrlSizeLabel: document.getElementById('ctrlSizeLabel'),
+        elevPaneTag: document.getElementById('elevPaneTag'),
+        planPaneTag: document.getElementById('planPaneTag'),
+        planZoneNote: document.getElementById('planZoneNote'),
+        planWallLabel: document.getElementById('planWallLabel'),
+        planFurnitureFootprint: document.getElementById('planFurnitureFootprint'),
+
+        outFov: document.getElementById('outFov'),
+        outVerdictWrap: document.getElementById('outVerdictWrap'),
+        outVerdictDot: document.getElementById('outVerdictDot'),
+        outVerdict: document.getElementById('outVerdict'),
+        outDims: document.getElementById('outDims'),
+        outArea: document.getElementById('outArea'),
+        outMount: document.getElementById('outMount'),
+        outClearance: document.getElementById('outClearance'),
+        outAcuity: document.getElementById('outAcuity'),
+        outPpd: document.getElementById('outPpd'),
+
+        stageGrid: document.getElementById('stageGrid'),
+        stageTabs: Array.from(document.querySelectorAll('.stage-tab')),
+        gridToggle: document.getElementById('gridToggle'),
+        cinemaToggle: document.getElementById('cinemaToggle'),
+
+        elevGrid: document.getElementById('elevGrid'),
+        planGrid: document.getElementById('planGrid'),
+        elevScaleNote: document.getElementById('elevScaleNote'),
+        eyeDatumLine: document.getElementById('eyeDatumLine'),
+        eyeDatumLabel: document.getElementById('eyeDatumLabel'),
+        consoleGroup: document.getElementById('consoleGroup'),
+        deskGroup: document.getElementById('deskGroup'),
+        deskStandPost: document.getElementById('deskStandPost'),
+        humanScale: document.getElementById('humanScale'),
+
+        oledBias: document.getElementById('oledBias'),
+        oledChassis: document.getElementById('oledChassis'),
+        oledPanel: document.getElementById('oledPanel'),
+        oledGlow: document.getElementById('oledGlow'),
+        oledHorizon: document.getElementById('oledHorizon'),
+        oledHorizonLine: document.getElementById('oledHorizonLine'),
+        cinemaBarTop: document.getElementById('cinemaBarTop'),
+        cinemaBarBot: document.getElementById('cinemaBarBot'),
+        oledDiagLine: document.getElementById('oledDiagLine'),
+        oledDiagText: document.getElementById('oledDiagText'),
+        oledSubText: document.getElementById('oledSubText'),
+        oledGlass: document.getElementById('oledGlass'),
+        oledCenterDot: document.getElementById('oledCenterDot'),
+
+        dimWLine: document.getElementById('dimWLine'),
+        dimWL: document.getElementById('dimWL'),
+        dimWR: document.getElementById('dimWR'),
+        dimWText: document.getElementById('dimWText'),
+        dimHLine: document.getElementById('dimHLine'),
+        dimHT: document.getElementById('dimHT'),
+        dimHB: document.getElementById('dimHB'),
+        dimHText: document.getElementById('dimHText'),
+        dimGapLine: document.getElementById('dimGapLine'),
+        dimGapBot: document.getElementById('dimGapBot'),
+        dimGapText: document.getElementById('dimGapText'),
+        dimMountLine: document.getElementById('dimMountLine'),
+        dimMountTop: document.getElementById('dimMountTop'),
+        dimMountText: document.getElementById('dimMountText'),
+
+        planSvg: document.getElementById('planSvg'),
+        arcThx: document.getElementById('arcThx'),
+        arcThxLabel: document.getElementById('arcThxLabel'),
+        arcSmpte: document.getElementById('arcSmpte'),
+        arcSmpteLabel: document.getElementById('arcSmpteLabel'),
+        planConeFill: document.getElementById('planConeFill'),
+        planRayL: document.getElementById('planRayL'),
+        planRayR: document.getElementById('planRayR'),
+        planAxis: document.getElementById('planAxis'),
+        planAngleArc: document.getElementById('planAngleArc'),
+        planAngleText: document.getElementById('planAngleText'),
+        planTvBlade: document.getElementById('planTvBlade'),
+        planDistLine: document.getElementById('planDistLine'),
+        planDistBotTick: document.getElementById('planDistBotTick'),
+        planDistText: document.getElementById('planDistText'),
+        sofaGroup: document.getElementById('sofaGroup'),
+        seatBody: document.getElementById('seatBody'),
+        seatBack: document.getElementById('seatBack'),
+        seatArmL: document.getElementById('seatArmL'),
+        seatArmR: document.getElementById('seatArmR'),
+        seatSplit: document.getElementById('seatSplit'),
+        seatDragCue: document.getElementById('seatDragCue'),
+
+        sizeRail: document.getElementById('sizeRail'),
+        presetRail: document.getElementById('presetRail'),
+        distanceSlider: document.getElementById('distanceSlider'),
+        snapOptimalBtn: document.getElementById('snapOptimalBtn'),
+        ctrlDiagCm: document.getElementById('ctrlDiagCm'),
+        ctrlDistReadout: document.getElementById('ctrlDistReadout'),
+        ctrlPresetTarget: document.getElementById('ctrlPresetTarget'),
+        optimalBand: document.getElementById('optimalBand'),
+        optimalTick: document.getElementById('optimalTick'),
+        sliderScale: document.getElementById('sliderScale'),
+
+        refHeadingSize: document.getElementById('refHeadingSize'),
+        refContext: document.getElementById('refContext'),
+        refList: document.getElementById('refList'),
+        noteConsole: document.getElementById('noteConsole'),
+        noteSightline: document.getElementById('noteSightline'),
+        noteLighting: document.getElementById('noteLighting'),
+        copySpecBtn: document.getElementById('copySpecBtn'),
+        copyRedditBtn: document.getElementById('copyRedditBtn'),
+        copyLinkBtn: document.getElementById('copyLinkBtn'),
+        downloadPngBtn: document.getElementById('downloadPngBtn')
+      };
+
+      /* ── Optical Math Helpers ──────────────────────────────────── */
+      function computeOptics(modeKey, sizeIn, distM) {
+        var spec = getSizeSpec(modeKey, Math.round(sizeIn));
+        var hyp = Math.sqrt(spec.arW * spec.arW + spec.arH * spec.arH);
+        var diagM = sizeIn * INCH_TO_M;
+        var activeW = diagM * (spec.arW / hyp);
+        var activeH = diagM * (spec.arH / hyp);
+        var chassisWcm = activeW * 100 + (modeKey === 'tv' ? 1.2 : 1.0);
+        var chassisHcm = activeH * 100 + (modeKey === 'tv' ? 1.8 : 1.4);
+        var areaSqM = activeW * activeH;
+
+        var hfovRad = 2 * Math.atan(activeW / (2 * distM));
+        var hfovDeg = hfovRad * (180 / Math.PI);
+        var ppd = spec.hPx / hfovDeg;
+        var acuityPct = Math.round(Math.max(24, Math.min(100, ((hfovDeg - 18) / (38 - 18)) * 100)));
+
+        var eyeCm = modeKey === 'tv' ? TV_EYE_CM : MON_EYE_CM;
+        var baseH = modeKey === 'tv' ? TV_CONSOLE_H_CM : MON_DESK_H_CM;
+        var minGap = modeKey === 'tv' ? TV_MIN_GAP_CM : MON_MIN_GAP_CM;
+        var minCenterCm = baseH + minGap + chassisHcm / 2;
+        var mountCenterCm = Math.round(Math.max(eyeCm, minCenterCm));
+        var consoleGapCm = Math.round(mountCenterCm - chassisHcm / 2 - baseH);
+        var verticalTiltDeg = Math.atan(((mountCenterCm - eyeCm) / 100) / distM) * (180 / Math.PI);
+
+        return {
+          spec: spec,
+          diagM: diagM,
+          activeW: activeW,
+          activeH: activeH,
+          chassisWcm: chassisWcm,
+          chassisHcm: chassisHcm,
+          areaSqM: areaSqM,
+          hfovDeg: hfovDeg,
+          ppd: ppd,
+          acuityPct: acuityPct,
+          mountCenterCm: mountCenterCm,
+          consoleGapCm: consoleGapCm,
+          verticalTiltDeg: verticalTiltDeg,
+          eyeCm: eyeCm,
+          baseH: baseH
+        };
+      }
+
+      function idealDistanceForAngle(modeKey, sizeIn, targetDeg) {
+        var spec = getSizeSpec(modeKey, Math.round(sizeIn));
+        var hyp = Math.sqrt(spec.arW * spec.arW + spec.arH * spec.arH);
+        var activeW = sizeIn * INCH_TO_M * (spec.arW / hyp);
+        var rad = (targetDeg * Math.PI) / 180;
+        return activeW / (2 * Math.tan(rad / 2));
+      }
+
+      function fmtLengthCm(cm) {
+        if (state.unit === 'imperial') return (cm / 2.54).toFixed(1) + '″';
+        return Math.round(cm) + ' cm';
+      }
+
+      function fmtDimsPair(wCm, hCm) {
+        if (state.unit === 'imperial') return (wCm / 2.54).toFixed(1) + ' × ' + (hCm / 2.54).toFixed(1) + ' in';
+        return Math.round(wCm) + ' × ' + Math.round(hCm) + ' cm';
+      }
+
+      function fmtDist(m) {
+        if (state.unit === 'imperial') {
+          var totalIn = m / INCH_TO_M;
+          if (state.mode === 'monitor') return Math.round(totalIn) + ' in';
+          var ft = Math.floor(totalIn / 12);
+          var inches = Math.round(totalIn % 12);
+          if (inches === 12) return (ft + 1) + '′ 0″';
+          return ft + '′ ' + inches + '″';
+        }
+        return state.mode === 'monitor' ? Math.round(m * 100) + ' cm' : m.toFixed(2) + ' m';
+      }
+
+      function fmtDistShort(m) {
+        if (state.unit === 'imperial') {
+          return state.mode === 'monitor'
+            ? Math.round(m / INCH_TO_M) + ' IN'
+            : (m * 3.28084).toFixed(1) + ' FT';
+        }
+        return state.mode === 'monitor' ? Math.round(m * 100) + ' CM' : m.toFixed(2) + ' M';
+      }
+
+      function getVerdict(hfovDeg, modeKey, presetId) {
+        var p = MODES[modeKey].presets[presetId];
+        if (hfovDeg >= p.minDeg && hfovDeg <= p.maxDeg) {
+          var labels = {
+            cinema: 'THX Cinema Optimal',
+            mixed: 'SMPTE Balanced',
+            acuity: '4K Sweet Spot',
+            design: 'Zero Head-Turn',
+            coding: 'Dual-Pane Optimal',
+            sim: 'Ultrawide Wrap'
+          };
+          return { text: labels[presetId] || 'Optimal', optimal: true };
+        }
+        if (hfovDeg > p.maxDeg) {
+          return { text: hfovDeg > 54 ? 'Too Close · Panning' : 'Ultra-Immersive', optimal: false };
+        }
+        return { text: hfovDeg < 23 ? 'Distant · Upsize' : 'Relaxed Viewing', optimal: false };
+      }
+
+      function syncUrlParams() {
+        try {
+          var u = new URL(location.href);
+          u.searchParams.set('mode', state.mode);
+          u.searchParams.set('size', String(state.size));
+          u.searchParams.set('dist', state.distance.toFixed(2));
+          u.searchParams.set('unit', state.unit === 'imperial' ? 'ft' : 'm');
+          u.searchParams.set('preset', state.preset);
+          history.replaceState(null, '', u.pathname + '?' + u.searchParams.toString());
+        } catch (e) {}
+      }
+
+      function buildArchitecturalGrids() {
+        var elevHtml = '';
+        for (var x = 80; x <= 800; x += 90) {
+          elevHtml += '<line x1="' + x + '" y1="32" x2="' + x + '" y2="472" stroke="var(--grid-line)" stroke-width="1"/>';
+        }
+        for (var y = 472; y >= 32; y -= 90) {
+          elevHtml += '<line x1="44" y1="' + y + '" x2="836" y2="' + y + '" stroke="var(--grid-line)" stroke-width="1"/>';
+        }
+        dom.elevGrid.innerHTML = elevHtml;
+
+        var planHtml = '';
+        for (var px = 45; px <= 495; px += 45) {
+          planHtml += '<line x1="' + px + '" y1="62" x2="' + px + '" y2="512" stroke="var(--grid-line)" stroke-width="1"/>';
+        }
+        for (var py = 62; py <= 512; py += 45) {
+          planHtml += '<line x1="45" y1="' + py + '" x2="495" y2="' + py + '" stroke="var(--grid-line)" stroke-width="1"/>';
+        }
+        dom.planGrid.innerHTML = planHtml;
+      }
+
+      function renderControlsStructure() {
+        var m = MODES[state.mode];
+        dom.sizeRail.innerHTML = m.sizes.map(function (s) {
+          return (
+            '<button class="size-btn" data-size="' + s.id + '" aria-pressed="' + (s.id === state.size ? 'true' : 'false') + '" type="button">' +
+              '<span class="sz-num">' + s.label + '</span>' +
+              '<span class="sz-cm"></span>' +
+            '</button>'
+          );
+        }).join('');
+
+        dom.presetRail.innerHTML = Object.keys(m.presets).map(function (k) {
+          var p = m.presets[k];
+          return (
+            '<button class="preset-btn" data-preset="' + p.id + '" aria-pressed="' + (p.id === state.preset ? 'true' : 'false') + '" type="button">' +
+              '<span class="pr-name">' + p.name + '</span>' +
+              '<span class="pr-sub">' + p.sub + '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        dom.distanceSlider.min = String(m.minDist);
+        dom.distanceSlider.max = String(m.maxDist);
+        dom.distanceSlider.step = String(m.step);
+        dom.distanceSlider.value = state.distance.toFixed(2);
+      }
+
+      /* ── Render 1:1 SVG Geometry ───────────────────────────────── */
+      function renderGeometry(currSize, currDist, currMask) {
+        var isMon = state.mode === 'monitor';
+        var o = computeOptics(state.mode, currSize, currDist);
+
+        /* 1. Front Elevation */
+        var pxPerCm = isMon ? 4.0 : 1.8;
+        var floorY = 472;
+        var surfaceTopY = isMon ? 352 : 389.2;
+        var wPx = o.chassisWcm * pxPerCm;
+        var hPx = o.chassisHcm * pxPerCm;
+        var centerY = isMon
+          ? Math.min(surfaceTopY - 36 - hPx / 2, 232)
+          : (floorY - o.mountCenterCm * pxPerCm);
+        var x = 440 - wPx / 2;
+        var y = centerY - hPx / 2;
+        var bezel = 3;
+        var innerW = Math.max(10, wPx - bezel * 2);
+        var innerH = Math.max(10, hPx - bezel * 2);
+
+        // Toggle TV vs Monitor studio furniture
+        dom.consoleGroup.style.display = isMon ? 'none' : '';
+        dom.humanScale.style.display = isMon ? 'none' : '';
+        dom.deskGroup.style.display = isMon ? '' : 'none';
+        if (isMon && dom.deskStandPost) {
+          dom.deskStandPost.setAttribute('y', (y + hPx).toFixed(1));
+          dom.deskStandPost.setAttribute('height', Math.max(8, surfaceTopY - (y + hPx)).toFixed(1));
+        }
+
+        var eyeLineY = isMon ? Math.max(80, centerY) : 281.2;
+        dom.eyeDatumLine.setAttribute('y1', eyeLineY.toFixed(1));
+        dom.eyeDatumLine.setAttribute('y2', eyeLineY.toFixed(1));
+        dom.eyeDatumLabel.setAttribute('y', (eyeLineY - 7).toFixed(1));
+
+        dom.oledBias.setAttribute('x', (x - 10).toFixed(1));
+        dom.oledBias.setAttribute('y', (y - 10).toFixed(1));
+        dom.oledBias.setAttribute('width', (wPx + 20).toFixed(1));
+        dom.oledBias.setAttribute('height', (hPx + 20).toFixed(1));
+
+        dom.oledChassis.setAttribute('x', x.toFixed(1));
+        dom.oledChassis.setAttribute('y', y.toFixed(1));
+        dom.oledChassis.setAttribute('width', wPx.toFixed(1));
+        dom.oledChassis.setAttribute('height', hPx.toFixed(1));
+
+        [dom.oledPanel, dom.oledGlow, dom.oledGlass].forEach(function (el) {
+          el.setAttribute('x', (x + bezel).toFixed(1));
+          el.setAttribute('y', (y + bezel).toFixed(1));
+          el.setAttribute('width', innerW.toFixed(1));
+          el.setAttribute('height', innerH.toFixed(1));
+        });
+
+        var horY = y + bezel + innerH * 0.72;
+        var horPath =
+          'M' + (x + bezel).toFixed(1) + ' ' + horY.toFixed(1) +
+          ' Q' + (440 - innerW * 0.14).toFixed(1) + ' ' + (horY - innerH * 0.08).toFixed(1) +
+          ' ' + (x + bezel + innerW).toFixed(1) + ' ' + (horY + innerH * 0.03).toFixed(1) +
+          ' L' + (x + bezel + innerW).toFixed(1) + ' ' + (y + bezel + innerH).toFixed(1) +
+          ' L' + (x + bezel).toFixed(1) + ' ' + (y + bezel + innerH).toFixed(1) + ' Z';
+        dom.oledHorizon.setAttribute('d', horPath);
+        dom.oledHorizonLine.setAttribute('x1', (x + bezel).toFixed(1));
+        dom.oledHorizonLine.setAttribute('x2', (x + bezel + innerW).toFixed(1));
+        dom.oledHorizonLine.setAttribute('y1', (horY - 2).toFixed(1));
+        dom.oledHorizonLine.setAttribute('y2', (horY - 2).toFixed(1));
+
+        var barH = isMon ? 0 : innerH * 0.128 * currMask;
+        dom.cinemaBarTop.setAttribute('x', (x + bezel).toFixed(1));
+        dom.cinemaBarTop.setAttribute('y', (y + bezel).toFixed(1));
+        dom.cinemaBarTop.setAttribute('width', innerW.toFixed(1));
+        dom.cinemaBarTop.setAttribute('height', barH.toFixed(1));
+        dom.cinemaBarBot.setAttribute('x', (x + bezel).toFixed(1));
+        dom.cinemaBarBot.setAttribute('y', (y + bezel + innerH - barH).toFixed(1));
+        dom.cinemaBarBot.setAttribute('width', innerW.toFixed(1));
+        dom.cinemaBarBot.setAttribute('height', barH.toFixed(1));
+
+        dom.oledDiagLine.setAttribute('x1', (x + 12).toFixed(1));
+        dom.oledDiagLine.setAttribute('y1', (y + hPx - 12).toFixed(1));
+        dom.oledDiagLine.setAttribute('x2', (x + wPx - 12).toFixed(1));
+        dom.oledDiagLine.setAttribute('y2', (y + 12).toFixed(1));
+
+        dom.oledDiagText.setAttribute('y', (centerY + 4).toFixed(1));
+        dom.oledDiagText.setAttribute('font-size', Math.max(22, Math.min(40, wPx * 0.095)).toFixed(1));
+        dom.oledDiagText.textContent = o.spec.label;
+        dom.oledSubText.setAttribute('y', (centerY + 21).toFixed(1));
+        dom.oledSubText.textContent = !isMon && currMask > 0.5 ? '2.39:1 CINEMASCOPE' : o.spec.sub;
+        dom.oledCenterDot.setAttribute('cy', centerY.toFixed(1));
+
+        var dimTopY = Math.max(48, y - 22);
+        dom.dimWLine.setAttribute('x1', x.toFixed(1));
+        dom.dimWLine.setAttribute('x2', (x + wPx).toFixed(1));
+        dom.dimWLine.setAttribute('y1', dimTopY.toFixed(1));
+        dom.dimWLine.setAttribute('y2', dimTopY.toFixed(1));
+        dom.dimWL.setAttribute('x1', x.toFixed(1));
+        dom.dimWL.setAttribute('x2', x.toFixed(1));
+        dom.dimWL.setAttribute('y1', (dimTopY - 5).toFixed(1));
+        dom.dimWL.setAttribute('y2', (dimTopY + 5).toFixed(1));
+        dom.dimWR.setAttribute('x1', (x + wPx).toFixed(1));
+        dom.dimWR.setAttribute('x2', (x + wPx).toFixed(1));
+        dom.dimWR.setAttribute('y1', (dimTopY - 5).toFixed(1));
+        dom.dimWR.setAttribute('y2', (dimTopY + 5).toFixed(1));
+        dom.dimWText.setAttribute('y', (dimTopY - 8).toFixed(1));
+        dom.dimWText.textContent = fmtLengthCm(o.chassisWcm).toUpperCase();
+
+        var dimRightX = Math.min(805, x + wPx + 18);
+        dom.dimHLine.setAttribute('x1', dimRightX.toFixed(1));
+        dom.dimHLine.setAttribute('x2', dimRightX.toFixed(1));
+        dom.dimHLine.setAttribute('y1', y.toFixed(1));
+        dom.dimHLine.setAttribute('y2', (y + hPx).toFixed(1));
+        dom.dimHT.setAttribute('x1', (dimRightX - 5).toFixed(1));
+        dom.dimHT.setAttribute('x2', (dimRightX + 5).toFixed(1));
+        dom.dimHT.setAttribute('y1', y.toFixed(1));
+        dom.dimHT.setAttribute('y2', y.toFixed(1));
+        dom.dimHB.setAttribute('x1', (dimRightX - 5).toFixed(1));
+        dom.dimHB.setAttribute('x2', (dimRightX + 5).toFixed(1));
+        dom.dimHB.setAttribute('y1', (y + hPx).toFixed(1));
+        dom.dimHB.setAttribute('y2', (y + hPx).toFixed(1));
+        dom.dimHText.setAttribute('x', (dimRightX + 8).toFixed(1));
+        dom.dimHText.setAttribute('y', (centerY + 3).toFixed(1));
+        dom.dimHText.textContent = fmtLengthCm(o.chassisHcm).toUpperCase();
+
+        dom.dimGapLine.setAttribute('x1', dimRightX.toFixed(1));
+        dom.dimGapLine.setAttribute('x2', dimRightX.toFixed(1));
+        dom.dimGapLine.setAttribute('y1', (y + hPx).toFixed(1));
+        dom.dimGapLine.setAttribute('y2', surfaceTopY.toFixed(1));
+        dom.dimGapBot.setAttribute('x1', (dimRightX - 5).toFixed(1));
+        dom.dimGapBot.setAttribute('x2', (dimRightX + 5).toFixed(1));
+        dom.dimGapBot.setAttribute('y1', surfaceTopY.toFixed(1));
+        dom.dimGapBot.setAttribute('y2', surfaceTopY.toFixed(1));
+        dom.dimGapText.setAttribute('x', (dimRightX + 8).toFixed(1));
+        dom.dimGapText.setAttribute('y', (((y + hPx) + surfaceTopY) / 2 + 3).toFixed(1));
+        dom.dimGapText.textContent = '+' + fmtLengthCm(o.consoleGapCm).toUpperCase();
+
+        var dimLeftX = Math.max(82, x - 18);
+        dom.dimMountLine.setAttribute('x1', dimLeftX.toFixed(1));
+        dom.dimMountLine.setAttribute('x2', dimLeftX.toFixed(1));
+        dom.dimMountLine.setAttribute('y1', centerY.toFixed(1));
+        dom.dimMountTop.setAttribute('x1', (dimLeftX - 5).toFixed(1));
+        dom.dimMountTop.setAttribute('x2', (dimLeftX + 5).toFixed(1));
+        dom.dimMountTop.setAttribute('y1', centerY.toFixed(1));
+        dom.dimMountTop.setAttribute('y2', centerY.toFixed(1));
+        dom.dimMountText.setAttribute('x', (dimLeftX - 8).toFixed(1));
+        dom.dimMountText.setAttribute('y', (centerY + 48).toFixed(1));
+        dom.dimMountText.textContent = 'CTR ' + fmtLengthCm(o.mountCenterCm).toUpperCase();
+
+        /* 2. Top-Down Optical Plan */
+        var planPxPerM = isMon ? 280 : 90;
+        var wallY = 65;
+        var tvHalfW = Math.min(205, (o.activeW * planPxPerM) / 2);
+        var tvLeftX = 270 - tvHalfW;
+        var tvRightX = 270 + tvHalfW;
+        var eyeY = wallY + currDist * planPxPerM;
+
+        if (isMon) {
+          dom.planFurnitureFootprint.setAttribute('x', '95');
+          dom.planFurnitureFootprint.setAttribute('width', '350');
+          dom.planFurnitureFootprint.setAttribute('height', '165');
+          dom.seatBody.setAttribute('x', '228');
+          dom.seatBody.setAttribute('width', '84');
+          dom.seatBack.setAttribute('x', '228');
+          dom.seatBack.setAttribute('width', '84');
+          dom.seatArmL.setAttribute('x', '220');
+          dom.seatArmL.setAttribute('width', '10');
+          dom.seatArmR.setAttribute('x', '310');
+          dom.seatArmR.setAttribute('width', '10');
+          dom.seatSplit.style.display = 'none';
+          dom.seatDragCue.textContent = '↕ DRAG DESK DISTANCE';
+        } else {
+          dom.planFurnitureFootprint.setAttribute('x', '171');
+          dom.planFurnitureFootprint.setAttribute('width', '198');
+          dom.planFurnitureFootprint.setAttribute('height', '38');
+          dom.seatBody.setAttribute('x', '176');
+          dom.seatBody.setAttribute('width', '188');
+          dom.seatBack.setAttribute('x', '176');
+          dom.seatBack.setAttribute('width', '188');
+          dom.seatArmL.setAttribute('x', '176');
+          dom.seatArmL.setAttribute('width', '18');
+          dom.seatArmR.setAttribute('x', '346');
+          dom.seatArmR.setAttribute('width', '18');
+          dom.seatSplit.style.display = '';
+          dom.seatDragCue.textContent = '↕ DRAG VIEWING DISTANCE';
+        }
+
+        dom.planTvBlade.setAttribute('x', tvLeftX.toFixed(1));
+        dom.planTvBlade.setAttribute('width', (tvHalfW * 2).toFixed(1));
+
+        var pts = '270,' + eyeY.toFixed(1) + ' ' + tvLeftX.toFixed(1) + ',' + wallY + ' ' + tvRightX.toFixed(1) + ',' + wallY;
+        dom.planConeFill.setAttribute('points', pts);
+        var verdict = getVerdict(o.hfovDeg, state.mode, state.preset);
+        dom.planConeFill.setAttribute('fill', verdict.optimal ? 'var(--cone-fill-opt)' : 'var(--cone-fill)');
+
+        dom.planRayL.setAttribute('x1', '270');
+        dom.planRayL.setAttribute('y1', eyeY.toFixed(1));
+        dom.planRayL.setAttribute('x2', tvLeftX.toFixed(1));
+        dom.planRayL.setAttribute('y2', wallY);
+        dom.planRayL.setAttribute('stroke', verdict.optimal ? 'var(--accent)' : 'var(--ink-2)');
+
+        dom.planRayR.setAttribute('x1', '270');
+        dom.planRayR.setAttribute('y1', eyeY.toFixed(1));
+        dom.planRayR.setAttribute('x2', tvRightX.toFixed(1));
+        dom.planRayR.setAttribute('y2', wallY);
+        dom.planRayR.setAttribute('stroke', verdict.optimal ? 'var(--accent)' : 'var(--ink-2)');
+        dom.planAxis.setAttribute('y2', eyeY.toFixed(1));
+
+        var halfRad = (o.hfovDeg * Math.PI) / 360;
+        var arcR = Math.min(64, Math.max(32, (eyeY - wallY) * 0.28));
+        var ax1 = 270 - Math.sin(halfRad) * arcR;
+        var ay1 = eyeY - Math.cos(halfRad) * arcR;
+        var ax2 = 270 + Math.sin(halfRad) * arcR;
+        dom.planAngleArc.setAttribute(
+          'd',
+          'M ' + ax1.toFixed(1) + ' ' + ay1.toFixed(1) +
+          ' A ' + arcR.toFixed(1) + ' ' + arcR.toFixed(1) + ' 0 0 1 ' +
+          ax2.toFixed(1) + ' ' + ay1.toFixed(1)
+        );
+        dom.planAngleArc.setAttribute('stroke', verdict.optimal ? 'var(--accent)' : 'var(--ink-2)');
+        dom.planAngleText.setAttribute('y', (ay1 - 12).toFixed(1));
+        dom.planAngleText.textContent = o.hfovDeg.toFixed(1) + '°';
+
+        var nearDeg = isMon ? 45 : 40;
+        var farDeg = isMon ? 35 : 30;
+        var maxArcDist = isMon ? 1.48 : 4.7;
+        var dNear = Math.min(maxArcDist, idealDistanceForAngle(state.mode, currSize, nearDeg));
+        var dFar = Math.min(maxArcDist, idealDistanceForAngle(state.mode, currSize, farDeg));
+        var rNear = dNear * planPxPerM;
+        var rFar = dFar * planPxPerM;
+
+        var nearSpan = Math.min(185, rNear * 0.62);
+        var nearY = wallY + rNear;
+        dom.arcThx.setAttribute(
+          'd',
+          'M ' + (270 - nearSpan).toFixed(1) + ' ' + (nearY - 14).toFixed(1) +
+          ' Q 270 ' + (nearY + 12).toFixed(1) +
+          ' ' + (270 + nearSpan).toFixed(1) + ' ' + (nearY - 14).toFixed(1)
+        );
+        dom.arcThxLabel.setAttribute('x', (270 + nearSpan - 2).toFixed(1));
+        dom.arcThxLabel.setAttribute('y', (nearY - 20).toFixed(1));
+        dom.arcThxLabel.setAttribute('text-anchor', 'end');
+        dom.arcThxLabel.textContent = (isMon ? '45° WRAP · ' : '40° THX · ') + fmtDistShort(dNear);
+
+        var farSpan = Math.min(198, rFar * 0.56);
+        var farY = wallY + rFar;
+        dom.arcSmpte.setAttribute(
+          'd',
+          'M ' + (270 - farSpan).toFixed(1) + ' ' + (farY - 14).toFixed(1) +
+          ' Q 270 ' + (farY + 12).toFixed(1) +
+          ' ' + (270 + farSpan).toFixed(1) + ' ' + (farY - 14).toFixed(1)
+        );
+        dom.arcSmpteLabel.setAttribute('x', (270 + farSpan - 2).toFixed(1));
+        dom.arcSmpteLabel.setAttribute('y', (farY - 20).toFixed(1));
+        dom.arcSmpteLabel.setAttribute('text-anchor', 'end');
+        dom.arcSmpteLabel.textContent = (isMon ? '35° FOCUS · ' : '30° SMPTE · ') + fmtDistShort(dFar);
+
+        dom.planDistLine.setAttribute('y2', eyeY.toFixed(1));
+        dom.planDistBotTick.setAttribute('y1', eyeY.toFixed(1));
+        dom.planDistBotTick.setAttribute('y2', eyeY.toFixed(1));
+        dom.planDistText.setAttribute('y', ((wallY + eyeY) / 2 + 4).toFixed(1));
+        dom.planDistText.textContent = fmtDistShort(currDist);
+
+        dom.sofaGroup.setAttribute('transform', 'translate(0, ' + eyeY.toFixed(1) + ')');
+      }
+
+      function scheduleAnim() {
+        if (anim.rafId !== null) return;
+        function tick() {
+          var targetMask = state.mode === 'tv' && state.cinemaMask ? 1 : 0;
+          var dSize = state.size - anim.size;
+          var dDist = state.distance - anim.distance;
+          var dMask = targetMask - anim.maskRatio;
+          if (Math.abs(dSize) < 0.04 && Math.abs(dDist) < 0.002 && Math.abs(dMask) < 0.008) {
+            anim.size = state.size;
+            anim.distance = state.distance;
+            anim.maskRatio = targetMask;
+            renderGeometry(anim.size, anim.distance, anim.maskRatio);
+            anim.rafId = null;
+            return;
+          }
+          anim.size += dSize * 0.16;
+          anim.distance += dDist * 0.20;
+          anim.maskRatio += dMask * 0.18;
+          renderGeometry(anim.size, anim.distance, anim.maskRatio);
+          anim.rafId = requestAnimationFrame(tick);
+        }
+        anim.rafId = requestAnimationFrame(tick);
+      }
+
+      function renderUI(skipUrlSync) {
+        var m = MODES[state.mode];
+        var p = m.presets[state.preset];
+        var o = computeOptics(state.mode, state.size, state.distance);
+        var verdict = getVerdict(o.hfovDeg, state.mode, state.preset);
+        var isMon = state.mode === 'monitor';
+
+        dom.modeTvBtn.setAttribute('aria-pressed', !isMon ? 'true' : 'false');
+        dom.modeMonitorBtn.setAttribute('aria-pressed', isMon ? 'true' : 'false');
+        dom.unitMetric.setAttribute('aria-pressed', state.unit === 'metric' ? 'true' : 'false');
+        dom.unitImperial.setAttribute('aria-pressed', state.unit === 'imperial' ? 'true' : 'false');
+
+        dom.mastheadHeading.innerHTML = m.headingHtml;
+        dom.mastheadCaption.textContent = m.caption;
+        dom.elevPaneTag.textContent = m.elevTag;
+        dom.planPaneTag.textContent = m.planTag;
+        dom.planZoneNote.textContent = m.planZone;
+        dom.planWallLabel.textContent = m.planWall;
+        dom.mountMetricLabel.textContent = m.mountLabel;
+        dom.acuityMetricLabel.textContent = m.acuityLabel;
+        dom.ctrlSizeLabel.textContent = m.sizeLabel;
+        dom.cinemaToggle.style.display = isMon ? 'none' : '';
+
+        dom.outFov.textContent = o.hfovDeg.toFixed(1) + '°';
+        dom.outVerdict.textContent = verdict.text;
+        dom.outVerdictWrap.classList.toggle('optimal', verdict.optimal);
+        dom.outVerdictDot.classList.toggle('optimal', verdict.optimal);
+
+        dom.outDims.textContent = fmtDimsPair(o.chassisWcm, o.chassisHcm);
+        dom.outArea.textContent = state.unit === 'imperial'
+          ? (o.areaSqM * 10.7639).toFixed(1) + ' ft² active panel'
+          : o.areaSqM.toFixed(2) + ' m² active panel';
+
+        dom.outMount.textContent = fmtLengthCm(o.mountCenterCm);
+        dom.outClearance.textContent = '+' + fmtLengthCm(o.consoleGapCm) + (isMon ? ' above desk' : ' above console');
+
+        dom.outAcuity.textContent = o.acuityPct + '%';
+        var ppdStatus = o.ppd >= 60 && o.ppd <= 115 ? 'Retina Optimal' : (o.ppd < 60 ? 'Subpixel Visible' : 'Sub-4K Range');
+        dom.outPpd.textContent = Math.round(o.ppd) + ' PPD · ' + ppdStatus;
+
+        dom.eyeDatumLabel.textContent = 'EYE DATUM · ' + fmtLengthCm(o.eyeCm).toUpperCase();
+        dom.elevScaleNote.textContent = isMon
+          ? 'SCALE 1:1 DESK STUDIO · WORKBENCH ' + fmtDimsPair(160, 74).toUpperCase()
+          : 'SCALE 1:1 PROPORTIONAL · CONSOLE ' + fmtDimsPair(TV_CONSOLE_W_CM, TV_CONSOLE_H_CM).toUpperCase();
+
+        dom.ctrlDiagCm.textContent = state.unit === 'imperial'
+          ? o.spec.label + ' (' + o.spec.arW + ':' + o.spec.arH + ')'
+          : Math.round(state.size * 2.54) + ' cm (' + o.spec.arW + ':' + o.spec.arH + ')';
+        dom.ctrlDistReadout.textContent = fmtDist(state.distance);
+        dom.ctrlPresetTarget.textContent = p.targetText;
+        dom.distanceSlider.value = state.distance.toFixed(2);
+
+        dom.sizeRail.querySelectorAll('.size-btn').forEach(function (btn) {
+          var sz = Number(btn.getAttribute('data-size'));
+          var spec = getSizeSpec(state.mode, sz);
+          var hyp = Math.sqrt(spec.arW * spec.arW + spec.arH * spec.arH);
+          var wCm = sz * INCH_TO_M * (spec.arW / hyp) * 100 + 1.2;
+          btn.setAttribute('aria-pressed', sz === state.size ? 'true' : 'false');
+          var cmEl = btn.querySelector('.sz-cm');
+          if (cmEl) cmEl.textContent = fmtLengthCm(wCm);
+        });
+
+        dom.presetRail.querySelectorAll('.preset-btn').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-preset') === state.preset ? 'true' : 'false');
+        });
+
+        var minD = m.minDist;
+        var maxD = m.maxDist;
+        var span = maxD - minD;
+        var dLow = Math.max(minD, Math.min(maxD, idealDistanceForAngle(state.mode, state.size, p.maxDeg)));
+        var dHigh = Math.max(minD, Math.min(maxD, idealDistanceForAngle(state.mode, state.size, p.minDeg)));
+        var dIdeal = Math.max(minD, Math.min(maxD, idealDistanceForAngle(state.mode, state.size, p.targetDeg)));
+        dom.optimalBand.style.left = (((dLow - minD) / span) * 100).toFixed(2) + '%';
+        dom.optimalBand.style.width = Math.max(1.5, ((dHigh - dLow) / span) * 100).toFixed(2) + '%';
+        dom.optimalTick.style.left = (((dIdeal - minD) / span) * 100).toFixed(2) + '%';
+
+        var scaleMarks = isMon
+          ? (state.unit === 'imperial' ? ['18 in', '30 in', '42 in', '55 in'] : ['45 cm', '75 cm', '110 cm', '140 cm'])
+          : (state.unit === 'imperial' ? ['4.9 ft', '8.2 ft', '11.5 ft', '14.8 ft'] : ['1.5 m', '2.5 m', '3.5 m', '4.5 m']);
+        dom.sliderScale.innerHTML = scaleMarks.map(function (t) { return '<span>' + t + '</span>'; }).join('');
+
+        dom.elevGrid.style.opacity = state.showGrid ? '1' : '0';
+        dom.planGrid.style.opacity = state.showGrid ? '1' : '0';
+        dom.gridToggle.setAttribute('aria-pressed', state.showGrid ? 'true' : 'false');
+        dom.cinemaToggle.setAttribute('aria-pressed', state.cinemaMask ? 'true' : 'false');
+
+        var recConsoleCm = isMon
+          ? Math.max(120, Math.round((o.chassisWcm + 30) / 5) * 5)
+          : Math.max(180, Math.round((o.chassisWcm + 40) / 5) * 5);
+        dom.noteConsole.innerHTML = isMon
+          ? 'At <strong>' + fmtLengthCm(o.chassisWcm) + '</strong> wide, pair with a desk at least <strong>' + fmtLengthCm(recConsoleCm) + '</strong> wide and <strong>' + fmtDist(Math.max(0.70, state.distance)) + '</strong> deep.'
+          : 'At <strong>' + fmtLengthCm(o.chassisWcm) + '</strong> wide, pair with a console at least <strong>' + fmtLengthCm(recConsoleCm) + '</strong> wide (display stays ≤ 82% of furniture span) to preserve architectural calm.';
+        dom.noteSightline.innerHTML =
+          'Set display center at <strong>' + fmtLengthCm(o.mountCenterCm) + '</strong> off floor. Seated vertical pitch stays at <strong>+' +
+          o.verticalTiltDeg.toFixed(1) + '°</strong> — comfortably inside SMPTE’s 15° ergonomic envelope.';
+        dom.noteLighting.innerHTML = state.theme === 'light'
+          ? 'Viewing in <strong>Light Stone</strong> daylight gallery mode — prioritize micro-lens anti-reflection or matte QD-OLED coatings to kill window glare.'
+          : 'Viewing in <strong>Matte Noir</strong> dark-room cinema mode — subtle 6500K wall bias lighting preserves perceived OLED contrast without eye fatigue.';
+
+        renderReferenceSheet(o);
+        if (!skipUrlSync) syncUrlParams();
+        scheduleAnim();
+      }
+
+      function renderReferenceSheet(o) {
+        var models = getReferenceModels(state.mode, state.size, state.theme, state.preset).slice().sort(function (a, b) {
+          return (b.isMatch ? 1 : 0) - (a.isMatch ? 1 : 0);
+        });
+        dom.refHeadingSize.textContent = o.spec.label;
+        dom.refContext.textContent =
+          'CALIBRATED FOR ' + fmtDist(state.distance).toUpperCase() +
+          ' · ' + o.hfovDeg.toFixed(1) + '° HFOV · ' +
+          (state.theme === 'light' ? 'LIGHT STONE GALLERY' : 'MATTE NOIR CINEMA');
+
+        var activeOpenId = state.openRefId === '__auto__'
+          ? (models[0] ? models[0].id : null)
+          : state.openRefId;
+
+        dom.refList.innerHTML = models.map(function (m) {
+          var isOpen = activeOpenId === m.id;
+          var recConsole = fmtLengthCm(Math.max(state.mode === 'monitor' ? 120 : 180, Math.round((o.chassisWcm + 40) / 5) * 5));
+          return (
+            '<article class="ref-row" data-id="' + m.id + '" data-open="' + (isOpen ? 'true' : 'false') + '">' +
+              '<button class="ref-trigger" type="button" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+                '<div class="ref-badge-col">' +
+                  '<span class="ref-index">' + m.index + ' · ' + m.sizeLabel + '</span>' +
+                  (m.isMatch
+                    ? '<span class="ref-match-tag"><span class="ref-match-dot"></span>' + m.matchReason + '</span>'
+                    : '<span class="ref-index" style="opacity:0.65;">' + m.matchReason + '</span>') +
+                '</div>' +
+                '<div>' +
+                  '<div class="ref-name">' + m.name + '</div>' +
+                  '<div class="ref-series">' + m.series + '</div>' +
+                  '<div class="ref-skip-inline"><strong>Skip if:</strong> ' + m.skipIf.replace(/^Skip if\s*/i, '') + '</div>' +
+                '</div>' +
+                '<div class="ref-arch">' +
+                  '<strong>' + m.panel + '</strong>' +
+                  m.profile +
+                '</div>' +
+                '<div class="ref-price">' +
+                  m.price +
+                  '<span>Est. Street Range</span>' +
+                '</div>' +
+                '<span class="ref-action">' + (isOpen ? 'Close −' : 'Specs +') + '</span>' +
+              '</button>' +
+              '<div class="ref-drawer">' +
+                '<div class="ref-drawer-inner">' +
+                  '<div class="ref-spec-grid">' +
+                    '<div><div class="spec-cell-k">VESA / Footprint</div><div class="spec-cell-v mono">' + m.vesa + '</div></div>' +
+                    '<div><div class="spec-cell-k">Weight / Rating</div><div class="spec-cell-v mono">' + m.weight + '</div></div>' +
+                    '<div><div class="spec-cell-k">Optical Spec</div><div class="spec-cell-v mono">' + m.luminance + '</div></div>' +
+                    '<div><div class="spec-cell-k">Min. Furniture Span</div><div class="spec-cell-v mono">' + recConsole + '</div></div>' +
+                    '<div class="ref-editorial">' +
+                      '<p class="ref-note">' + m.note + '</p>' +
+                      '<div class="ref-cta-group">' +
+                        '<a class="spec-link-btn accent-cta" href="' + ['/api/go?p=', encodeURIComponent(m.slug), '&amp;src=studio_ref'].join('') + '" target="_blank" rel="sponsored nofollow noopener">' + m.ctaLabel + '</a>' +
+                        '<button class="spec-link-btn" type="button" data-copy-model="' + m.name + ' (' + m.sizeLabel + ')">Copy Spec Brief</button>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      /* ── Client-Side 1200x630 Quiet Luxury Spec Card PNG Export ── */
+      function exportSpecCardPng() {
+        var o = computeOptics(state.mode, state.size, state.distance);
+        var p = MODES[state.mode].presets[state.preset];
+        var verdict = getVerdict(o.hfovDeg, state.mode, state.preset);
+        var isNoir = state.theme === 'noir';
+
+        var canvas = document.createElement('canvas');
+        canvas.width = 1200;
+        canvas.height = 630;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        var bg = isNoir ? '#111111' : '#F5F5F3';
+        var stage = isNoir ? '#171715' : '#EFECE6';
+        var ink = isNoir ? '#F2F1ED' : '#111111';
+        var ink2 = isNoir ? '#A6A49B' : '#55544F';
+        var ink3 = isNoir ? '#78766E' : '#8A8880';
+        var hair = isNoir ? 'rgba(242,241,237,0.14)' : 'rgba(17,17,17,0.12)';
+        var accent = isNoir ? '#D96B43' : '#C85A32';
+
+        // Background
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 1200, 630);
+
+        // Top hairline bar
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(52, 46, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = ink;
+        ctx.font = '600 13px "Plus Jakarta Sans", -apple-system, sans-serif';
+        ctx.fillText('TVVIEWLAB  ·  1:1 ARCHITECTURAL OPTICAL SPEC', 68, 51);
+        ctx.fillStyle = ink3;
+        ctx.font = '400 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText('TVVIEWLAB.COM  ·  ' + (state.mode === 'tv' ? 'LIVING ROOM OLED' : 'DESK MONITOR'), 1148, 51);
+        ctx.textAlign = 'left';
+
+        ctx.strokeStyle = hair;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(48, 72);
+        ctx.lineTo(1152, 72);
+        ctx.stroke();
+
+        // Main Title
+        ctx.fillStyle = ink;
+        ctx.font = '400 44px "Instrument Serif", Georgia, serif';
+        ctx.fillText(o.spec.label + ' at ' + fmtDist(state.distance) + ' — ' + o.hfovDeg.toFixed(1) + '° HFOV', 48, 128);
+        ctx.fillStyle = verdict.optimal ? accent : ink2;
+        ctx.font = '500 13px "JetBrains Mono", monospace';
+        ctx.fillText('●  ' + verdict.text.toUpperCase() + '   ·   ' + p.label.toUpperCase() + '   ·   ' + Math.round(o.ppd) + ' PPD', 48, 154);
+
+        // Left Blueprint Panel: 1:1 Elevation
+        ctx.fillStyle = stage;
+        ctx.fillRect(48, 180, 640, 310);
+        ctx.strokeStyle = hair;
+        ctx.strokeRect(48, 180, 640, 310);
+
+        ctx.fillStyle = ink3;
+        ctx.font = '400 11px "JetBrains Mono", monospace';
+        ctx.fillText('FIG 01 · 1:1 ELEVATION', 66, 204);
+
+        // Floor & console
+        var baseLineY = 456;
+        ctx.strokeStyle = ink3;
+        ctx.beginPath();
+        ctx.moveTo(76, baseLineY);
+        ctx.lineTo(660, baseLineY);
+        ctx.stroke();
+
+        var cW = 290;
+        var cH = 42;
+        ctx.fillStyle = isNoir ? '#22211E' : '#E3DFD6';
+        ctx.fillRect(368 - cW / 2, baseLineY - cH - 12, cW, cH);
+        ctx.strokeStyle = hair;
+        ctx.strokeRect(368 - cW / 2, baseLineY - cH - 12, cW, cH);
+
+        // Scaled screen
+        var scalePx = state.mode === 'monitor' ? 2.4 : 1.25;
+        var sw = Math.min(460, o.chassisWcm * scalePx);
+        var sh = Math.min(185, o.chassisHcm * scalePx);
+        var sx = 368 - sw / 2;
+        var sy = baseLineY - cH - 28 - sh;
+        ctx.fillStyle = '#0D0D0F';
+        ctx.fillRect(sx, sy, sw, sh);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(sx, sy, sw, sh);
+
+        ctx.fillStyle = '#F5F5F3';
+        ctx.font = '400 32px "Instrument Serif", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(o.spec.label, 368, sy + sh / 2 + 10);
+        ctx.fillStyle = ink;
+        ctx.font = '400 11px "JetBrains Mono", monospace';
+        ctx.fillText(fmtDimsPair(o.chassisWcm, o.chassisHcm).toUpperCase(), 368, sy - 10);
+        ctx.textAlign = 'left';
+
+        // Right Blueprint Panel: Top-Down Viewing Cone
+        ctx.fillStyle = stage;
+        ctx.fillRect(708, 180, 444, 310);
+        ctx.strokeStyle = hair;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(708, 180, 444, 310);
+
+        ctx.fillStyle = ink3;
+        ctx.font = '400 11px "JetBrains Mono", monospace';
+        ctx.fillText('FIG 02 · OPTICAL CONE', 726, 204);
+
+        var cx = 930;
+        var wy = 232;
+        var bladeHalf = Math.min(150, Math.max(46, sw * 0.36));
+        var eyeY = 442;
+
+        ctx.fillStyle = isNoir ? 'rgba(217,107,67,0.16)' : 'rgba(200,90,50,0.11)';
+        ctx.beginPath();
+        ctx.moveTo(cx, eyeY);
+        ctx.lineTo(cx - bladeHalf, wy);
+        ctx.lineTo(cx + bladeHalf, wy);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, eyeY);
+        ctx.lineTo(cx - bladeHalf, wy);
+        ctx.moveTo(cx, eyeY);
+        ctx.lineTo(cx + bladeHalf, wy);
+        ctx.stroke();
+
+        ctx.fillStyle = ink;
+        ctx.fillRect(cx - bladeHalf, wy - 4, bladeHalf * 2, 6);
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(cx, eyeY, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = ink;
+        ctx.font = '400 30px "Instrument Serif", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(o.hfovDeg.toFixed(1) + '°', cx, 342);
+        ctx.fillStyle = ink2;
+        ctx.font = '400 12px "JetBrains Mono", monospace';
+        ctx.fillText('DISTANCE: ' + fmtDist(state.distance).toUpperCase(), cx, 468);
+        ctx.textAlign = 'left';
+
+        // Bottom 4-Metric Spec Strip
+        var metrics = [
+          ['PHYSICAL FRAME', fmtDimsPair(o.chassisWcm, o.chassisHcm)],
+          [state.mode === 'tv' ? 'MOUNT CENTER' : 'CENTER HEIGHT', fmtLengthCm(o.mountCenterCm) + ' (+' + fmtLengthCm(o.consoleGapCm) + ')'],
+          ['VISUAL ACUITY', o.acuityPct + '% · ' + Math.round(o.ppd) + ' PPD'],
+          ['THX 40° / SMPTE 30°', fmtDistShort(idealDistanceForAngle(state.mode, state.size, 40)) + ' / ' + fmtDistShort(idealDistanceForAngle(state.mode, state.size, 30))]
+        ];
+
+        for (var i = 0; i < metrics.length; i++) {
+          var mx = 48 + i * 276;
+          if (i > 0) {
+            ctx.strokeStyle = hair;
+            ctx.beginPath();
+            ctx.moveTo(mx - 16, 514);
+            ctx.lineTo(mx - 16, 586);
+            ctx.stroke();
+          }
+          ctx.fillStyle = ink3;
+          ctx.font = '400 10.5px "JetBrains Mono", monospace';
+          ctx.fillText(metrics[i][0], mx, 534);
+          ctx.fillStyle = ink;
+          ctx.font = '500 20px "Plus Jakarta Sans", -apple-system, sans-serif';
+          ctx.fillText(metrics[i][1], mx, 566);
+        }
+
+        var link = document.createElement('a');
+        link.download = 'tvviewlab-' + state.size + 'in-' + state.distance.toFixed(2) + 'm.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({ type: 'tool_complete', path: location.pathname, meta: 'png_export:' + state.mode + ':' + state.size })
+        }).catch(function () {});
+      }
+
+      function buildSpecBrief(modelLabel) {
+        var o = computeOptics(state.mode, state.size, state.distance);
+        var p = MODES[state.mode].presets[state.preset];
+        var lines = [
+          'TVVIEWLAB — 1:1 ARCHITECTURAL DISPLAY SPEC',
+          '──────────────────────────────────────────',
+          'Mode             : ' + (state.mode === 'tv' ? 'Living Room TV' : 'Desk Monitor'),
+          'Display Size     : ' + o.spec.label + ' (' + Math.round(state.size * 2.54) + ' cm)',
+          'Physical Frame   : ' + fmtDimsPair(o.chassisWcm, o.chassisHcm),
+          'Viewing Distance : ' + fmtDist(state.distance),
+          'Horizontal FOV   : ' + o.hfovDeg.toFixed(1) + '° (' + p.label + ')',
+          'Pixel Acuity     : ' + o.acuityPct + '% (' + Math.round(o.ppd) + ' PPD)',
+          'Center Datum     : ' + fmtLengthCm(o.mountCenterCm) + ' off floor (+' + fmtLengthCm(o.consoleGapCm) + ' clearance)',
+          'Room Permalink   : ' + location.href
+        ];
+        if (modelLabel) lines.push('Reference Match  : ' + modelLabel);
+        return lines.join('\n');
+      }
+
+      function copyWithFeedback(btn, text, origLabel) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(function () {});
+        }
+        btn.textContent = 'Copied ✓';
+        clearTimeout(btn._t);
+        btn._t = setTimeout(function () { btn.textContent = origLabel; }, 1800);
+      }
+
+      /* ── Dragging Sofa / Chair in Optical Plan ─────────────────── */
+      var isDraggingSeat = false;
+      function updateDistanceFromPointer(clientY) {
+        var rect = dom.planSvg.getBoundingClientRect();
+        if (!rect.height) return;
+        var m = MODES[state.mode];
+        var planPxPerM = state.mode === 'monitor' ? 280 : 90;
+        var vbY = ((clientY - rect.top) / rect.height) * 564;
+        var rawDist = (vbY - 65) / planPxPerM;
+        var stepInv = Math.round(1 / m.step);
+        var clamped = Math.max(m.minDist, Math.min(m.maxDist, Math.round(rawDist * stepInv) / stepInv));
+        if (clamped !== state.distance) {
+          state.distance = clamped;
+          anim.distance = clamped;
+          renderUI();
+          renderGeometry(anim.size, anim.distance, anim.maskRatio);
+        }
+      }
+
+      dom.sofaGroup.addEventListener('pointerdown', function (e) {
+        isDraggingSeat = true;
+        if (dom.sofaGroup.setPointerCapture) dom.sofaGroup.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (isDraggingSeat) updateDistanceFromPointer(e.clientY);
+      });
+      window.addEventListener('pointerup', function () {
+        isDraggingSeat = false;
+      });
+
+      /* ── Interactive Event Handlers ────────────────────────────── */
+      function switchMode(nextMode) {
+        if (state.mode === nextMode) return;
+        var cfg = MODES[nextMode];
+        state.mode = nextMode;
+        state.size = cfg.defaultSize;
+        state.distance = cfg.defaultDist;
+        state.preset = cfg.defaultPreset;
+        state.cinemaMask = false;
+        state.openRefId = null;
+        anim.size = state.size;
+        anim.distance = state.distance;
+        renderControlsStructure();
+        renderUI();
+        renderGeometry(anim.size, anim.distance, anim.maskRatio);
+      }
+
+      dom.modeTvBtn.addEventListener('click', function () { switchMode('tv'); });
+      dom.modeMonitorBtn.addEventListener('click', function () { switchMode('monitor'); });
+
+      dom.sizeRail.addEventListener('click', function (e) {
+        var btn = e.target.closest('.size-btn');
+        if (!btn) return;
+        state.size = Number(btn.getAttribute('data-size'));
+        renderUI();
+      });
+
+      dom.presetRail.addEventListener('click', function (e) {
+        var btn = e.target.closest('.preset-btn');
+        if (!btn) return;
+        var id = btn.getAttribute('data-preset');
+        var m = MODES[state.mode];
+        var p = m.presets[id];
+        if (!p) return;
+        state.preset = id;
+        state.cinemaMask = Boolean(p.cinemaMask);
+        var ideal = idealDistanceForAngle(state.mode, state.size, p.targetDeg);
+        var stepInv = Math.round(1 / m.step);
+        state.distance = Math.max(m.minDist, Math.min(m.maxDist, Math.round(ideal * stepInv) / stepInv));
+        renderUI();
+      });
+
+      dom.distanceSlider.addEventListener('input', function () {
+        state.distance = Number(dom.distanceSlider.value);
+        renderUI();
+      });
+
+      dom.snapOptimalBtn.addEventListener('click', function () {
+        var m = MODES[state.mode];
+        var p = m.presets[state.preset];
+        var ideal = idealDistanceForAngle(state.mode, state.size, p.targetDeg);
+        var stepInv = Math.round(1 / m.step);
+        state.distance = Math.max(m.minDist, Math.min(m.maxDist, Math.round(ideal * stepInv) / stepInv));
+        renderUI();
+      });
+
+      dom.unitMetric.addEventListener('click', function () {
+        state.unit = 'metric';
+        renderUI();
+        renderGeometry(anim.size, anim.distance, anim.maskRatio);
+      });
+
+      dom.unitImperial.addEventListener('click', function () {
+        state.unit = 'imperial';
+        renderUI();
+        renderGeometry(anim.size, anim.distance, anim.maskRatio);
+      });
+
+      window.addEventListener('tvviewlab:themechange', function (ev) {
+        state.theme = ev && ev.detail && ev.detail.theme === 'noir' ? 'noir' : 'light';
+        renderUI(true);
+      });
+
+      dom.gridToggle.addEventListener('click', function () {
+        state.showGrid = !state.showGrid;
+        renderUI(true);
+      });
+
+      dom.cinemaToggle.addEventListener('click', function () {
+        state.cinemaMask = !state.cinemaMask;
+        renderUI(true);
+      });
+
+      function setStageView(mode) {
+        state.view = mode;
+        dom.stageGrid.setAttribute('data-view', mode);
+        dom.stageTabs.forEach(function (t) {
+          var active = t.getAttribute('data-mode') === mode;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+      }
+
+      dom.stageTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          syncResponsiveView._manual = true;
+          setStageView(tab.getAttribute('data-mode'));
+        });
+      });
+
+      dom.refList.addEventListener('click', function (e) {
+        if (e.target.closest('a[href]')) return;
+        var copyBtn = e.target.closest('[data-copy-model]');
+        if (copyBtn) {
+          e.stopPropagation();
+          var model = copyBtn.getAttribute('data-copy-model');
+          copyWithFeedback(copyBtn, buildSpecBrief(model), 'Copy Spec Brief');
+          return;
+        }
+        var trigger = e.target.closest('.ref-trigger');
+        if (!trigger) return;
+        var row = trigger.closest('.ref-row');
+        var id = row.getAttribute('data-id');
+        var wasOpen = row.getAttribute('data-open') === 'true';
+        state.openRefId = wasOpen ? null : id;
+        renderUI(true);
+      });
+
+      dom.copySpecBtn.addEventListener('click', function () {
+        copyWithFeedback(dom.copySpecBtn, buildSpecBrief(null), 'Copy Architectural Spec');
+      });
+
+      if (dom.copyRedditBtn) {
+        dom.copyRedditBtn.addEventListener('click', function () {
+          var o = computeOptics(state.mode, state.size, state.distance);
+          var md = [
+            '| Parameter | Calibrated Spec |',
+            '|---|---|',
+            '| **Display** | ' + o.spec.label + ' (' + (state.mode === 'monitor' ? o.spec.aspect + ' Desk Monitor' : '16:9 4K TV') + ') |',
+            '| **Viewing Distance** | ' + fmtDist(state.distance) + ' |',
+            '| **Horizontal FOV** | **' + o.hfovDeg.toFixed(1) + '°** (' + o.zoneLabel + ') |',
+            '| **Pixel Density (PPD)** | ' + Math.round(o.ppd) + ' PPD (' + o.acuityPct + '% 4K Acuity) |',
+            '| **Active Frame Size** | ' + fmtDimsPair(o.chassisWcm, o.chassisHcm) + ' |',
+            '| **Optimal Mount Center** | ' + fmtLengthCm(o.mountCenterCm) + ' |',
+            '',
+            '*Calibrated 1:1 on [TVViewLab.com](' + location.href + ')*'
+          ].join('\n');
+          copyWithFeedback(dom.copyRedditBtn, md, 'Copy Reddit Spec');
+        });
+      }
+
+      document.querySelectorAll('[data-room-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-room-preset');
+          document.querySelectorAll('[data-room-preset]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.openRefId = '__auto__';
+          if (key === 'apt7') {
+            state.mode = 'tv'; state.size = 65; state.distance = 2.13; state.unit = 'imperial'; state.preset = 'acuity';
+          } else if (key === 'living9') {
+            state.mode = 'tv'; state.size = 77; state.distance = 2.74; state.unit = 'imperial'; state.preset = 'acuity';
+          } else if (key === 'loft12') {
+            state.mode = 'tv'; state.size = 85; state.distance = 3.66; state.unit = 'imperial'; state.preset = 'smpte';
+          } else if (key === 'ikea63') {
+            state.mode = 'monitor'; state.size = 34; state.distance = 0.72; state.unit = 'metric'; state.preset = 'coding';
+          }
+          renderControlsStructure();
+          renderUI();
+        });
+      });
+
+      dom.copyLinkBtn.addEventListener('click', function () {
+        syncUrlParams();
+        copyWithFeedback(dom.copyLinkBtn, location.href, 'Copy Room Link');
+      });
+
+      dom.downloadPngBtn.addEventListener('click', function () {
+        exportSpecCardPng();
+        var orig = dom.downloadPngBtn.textContent;
+        dom.downloadPngBtn.textContent = 'Exported 1200×630 PNG ✓';
+        setTimeout(function () { dom.downloadPngBtn.textContent = orig; }, 1800);
+      });
+
+      var specEmailForm = document.getElementById('specEmailForm');
+      var specEmailInput = document.getElementById('specEmailInput');
+      var specEmailBtn = document.getElementById('specEmailBtn');
+      var specEmailStatus = document.getElementById('specEmailStatus');
+      if (specEmailForm && specEmailInput && specEmailBtn && specEmailStatus) {
+        specEmailForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var email = String(specEmailInput.value || '').trim();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+            specEmailStatus.hidden = false;
+            specEmailStatus.setAttribute('data-state', 'err');
+            specEmailStatus.textContent = 'Enter a valid email address to receive your calibrated room permalink.';
+            specEmailInput.focus();
+            return;
+          }
+          syncUrlParams();
+          var o = computeOptics(state.mode, state.size, state.distance);
+          var draftTitle = 'TVViewLab 1:1 Spec — ' + o.spec.label + ' at ' + fmtDist(state.distance) + ' (' + o.hfovDeg.toFixed(1) + '° HFOV, Center ' + fmtLengthCm(o.mountCenterCm) + ')';
+          var origBtn = specEmailBtn.textContent;
+          specEmailBtn.disabled = true;
+          specEmailBtn.textContent = 'Sending…';
+          specEmailStatus.hidden = true;
+          fetch('/api/draft-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: email,
+              draftUrl: location.href,
+              draftTitle: draftTitle
+            })
+          })
+            .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+            .then(function (res) {
+              specEmailStatus.hidden = false;
+              if (res.ok && res.j && res.j.ok) {
+                specEmailStatus.setAttribute('data-state', 'ok');
+                specEmailStatus.textContent = 'Sent! Check your inbox for your calibrated ' + o.spec.label + ' room spec link.';
+                specEmailInput.value = '';
+                try {
+                  fetch('/api/track', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    keepalive: true,
+                    body: JSON.stringify({ type: 'spec_email_sent', path: location.pathname, label: o.spec.label })
+                  }).catch(function () {});
+                } catch (e) {}
+              } else {
+                specEmailStatus.setAttribute('data-state', 'err');
+                specEmailStatus.textContent = (res.j && res.j.error) ? String(res.j.error) : 'Could not send right now — use Copy Room Link above.';
+              }
+            })
+            .catch(function () {
+              specEmailStatus.hidden = false;
+              specEmailStatus.setAttribute('data-state', 'err');
+              specEmailStatus.textContent = 'Network issue — use Copy Room Link above to save this room.';
+            })
+            .finally(function () {
+              specEmailBtn.disabled = false;
+              specEmailBtn.textContent = origBtn;
+            });
+        });
+      }
+
+      window.addEventListener('keydown', function (e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        var m = MODES[state.mode];
+        if (e.key >= '1' && e.key <= '5') {
+          var idx = Number(e.key) - 1;
+          if (m.sizes[idx]) {
+            state.size = m.sizes[idx].id;
+            renderUI();
+          }
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          state.distance = Math.max(m.minDist, Math.round((state.distance - m.step) * 100) / 100);
+          renderUI();
+        } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          state.distance = Math.min(m.maxDist, Math.round((state.distance + m.step) * 100) / 100);
+          renderUI();
+        } else if (e.key === 'l' || e.key === 'L') {
+          var gt = document.getElementById('globalThemeToggle');
+          if (gt) gt.click();
+        } else if (e.key === 'u' || e.key === 'U') {
+          if (state.unit === 'metric') dom.unitImperial.click();
+          else dom.unitMetric.click();
+        }
+      });
+
+      function syncResponsiveView() {
+        if (window.innerWidth <= 820 && state.view === 'dual') {
+          setStageView('elevation');
+        } else if (window.innerWidth > 820 && state.view !== 'dual' && !syncResponsiveView._manual) {
+          setStageView('dual');
+        }
+      }
+      window.addEventListener('resize', syncResponsiveView);
+
+      /* ── Boot Studio ───────────────────────────────────────────── */
+      buildArchitecturalGrids();
+      renderControlsStructure();
+      syncResponsiveView();
+      renderUI(true);
+      renderGeometry(anim.size, anim.distance, anim.maskRatio);
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout title={`Page Not Found | ${SITE.name}`} noindex={true} pageType="404">
+  <section class="mx-auto max-w-2xl px-5 py-24 text-center space-y-6">
+    <p class="text-[11px] uppercase tracking-[0.2em]" style="font-family:var(--font-mono);color:var(--accent)">
+      404 · Route Not Found
+    </p>
+    <h1 class="text-4xl sm:text-5xl font-normal tracking-tight" style="font-family:var(--font-serif);color:var(--ink)">
+      That Architectural Plate Moved
+    </h1>
+    <p class="text-sm leading-relaxed max-w-md mx-auto" style="color:var(--ink-2)">
+      The page you requested does not exist on {SITE.domain}. Jump straight into our live 1:1 optical calculators or size comparison matrices below.
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+      <a
+        href="/"
+        class="inline-flex items-center px-5 py-2.5 text-xs uppercase tracking-[0.14em]"
+        style="background:var(--ink);color:var(--bg);font-family:var(--font-mono)"
+      >
+        Open 1:1 Studio →
+      </a>
+      <a
+        href="/sizes/"
+        class="inline-flex items-center px-4 py-2.5 text-xs uppercase tracking-[0.14em] border"
+        style="border-color:var(--hairline-strong);color:var(--ink);font-family:var(--font-mono)"
+      >
+        TV Sizes (55″–98″)
+      </a>
+      <a
+        href="/compare/65-vs-77-inch-tv/"
+        class="inline-flex items-center px-4 py-2.5 text-xs uppercase tracking-[0.14em] border"
+        style="border-color:var(--hairline-strong);color:var(--ink);font-family:var(--font-mono)"
+      >
+        65″ vs 77″ Compare
+      </a>
+      <a
+        href="/wall-mount-height/"
+        class="inline-flex items-center px-4 py-2.5 text-xs uppercase tracking-[0.14em] border"
+        style="border-color:var(--hairline-strong);color:var(--ink);font-family:var(--font-mono)"
+      >
+        Wall-Mount Height
+      </a>
+      <a
+        href="/monitor-distance/"
+        class="inline-flex items-center px-4 py-2.5 text-xs uppercase tracking-[0.14em] border"
+        style="border-color:var(--hairline-strong);color:var(--ink);font-family:var(--font-mono)"
+      >
+        Monitor Desk Depth
+      </a>
+    </div>
+  </section>
+  <script is:inline>
+    (function () {
+      try {
+        var n = Number(sessionStorage.getItem('_404_cnt') || '0');
+        if (n >= 5) return;
+        sessionStorage.setItem('_404_cnt', String(n + 1));
+      } catch (e) {}
+      fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ type: 'not_found', path: location.pathname }) }).catch(function () {});
+    })();
+  </script>
+</BaseLayout>

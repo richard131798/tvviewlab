@@ -1,0 +1,307 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { COMPARISONS, TV_SIZES, PARTNER_URLS } from '../../data/tv-specs';
+
+const pageTitle = 'TV Size & Panel Comparisons (2026): Exact Area % Gain & Distance Cutoffs';
+const pageDescription =
+  'Optical TV comparisons with exact 1:1 screen-area math (+39.7%, +40.3%, +21.9%), price per square inch, crossover distances, and OLED vs Mini-LED lux cutoffs.';
+const canonical = `${SITE.url}/compare/`;
+
+const hubFaqs = [
+  {
+    question: 'Why does upgrading from 65 inches to 77 inches feel larger than 77 to 85 inches?',
+    answer:
+      'Screen area grows with the square of the diagonal. Moving from 65" to 77" adds +40.3% glass area (729 extra sq in), whereas moving from 77" to 85" adds +21.9% (553 extra sq in).',
+  },
+  {
+    question: 'Which comparison matters most for a bright living room?',
+    answer:
+      'Measure afternoon light at your screen with a lux meter first. Below 250 lux, prioritize screen size (65" vs 77" OLED). Above 400 lux with direct sunlight, run our OLED vs Mini-LED Bright Room test before locking in a panel.',
+  },
+  {
+    question: 'How is price per square inch calculated for 16:9 televisions?',
+    answer:
+      'Active 16:9 screen area in square inches equals diagonal² × (144 / 337) ≈ 0.4273 × diagonal². Divide street price by active area to compare true physical value across sizes.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'TVViewLab 2026 Optical Comparisons',
+    description: pageDescription,
+    url: canonical,
+    numberOfItems: COMPARISONS.length,
+    itemListElement: COMPARISONS.map((c, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: c.title,
+      url: `${SITE.url}/compare/${c.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Comparisons', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: hubFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} canonical={canonical} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-5xl px-5 sm:px-8 py-12 sm:py-16 space-y-14">
+    <!-- Front-Loaded Proof Masthead -->
+    <header class="space-y-5 pb-10 border-b" style="border-color:var(--hairline,var(--border))">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--muted)">
+        <a href="/" class="hover:underline">Studio</a>
+        <span>/</span>
+        <span style="color:var(--ink)">Comparisons</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.1]" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        TV Size & Panel Comparisons (2026 Optical Lab)
+      </h1>
+      <p class="max-w-3xl text-base sm:text-lg leading-relaxed" style="color:var(--ink)">
+        Television diagonal marketing misleads buyers because screen area scales quadratically: <code class="px-1.5 py-0.5 text-sm" style="background:var(--surface-alt);font-family:var(--font-mono)">Area = 0.4273 × D²</code>. Jumping 12 inches from 65" to 77" adds <strong style="color:var(--accent)">+40.3% active glass</strong>, while <code class="px-1.5 py-0.5 text-sm" style="background:var(--surface-alt);font-family:var(--font-mono)">HFOV = 2 × arctan(W / 2D)</code> sets exact crossover distances at 7.2 ft (55"→65"), 8.5 ft (65"→77"), and 10.0 ft (77"→85").
+      </p>
+      <div class="flex flex-wrap items-center gap-4 pt-2 text-xs" style="font-family:var(--font-mono);color:var(--muted)">
+        <a href="/?size=77&dist=2.7" class="underline font-semibold" style="color:var(--accent)">Open 1:1 Studio Simulator →</a>
+        <span>·</span>
+        <a href="/sizes/" class="underline" style="color:var(--ink)">All TV Sizes (55"–98")</a>
+        <span>·</span>
+        <a href="/wall-mount-height/" class="underline" style="color:var(--ink)">Wall-Mount Height Calculator</a>
+        <span>·</span>
+        <a href="/guides/" class="underline" style="color:var(--ink)">Optical Guides</a>
+      </div>
+    </header>
+
+    <!-- Interactive Area & Price-Per-Square-Inch Calculator -->
+    <section aria-labelledby="area-calc-heading" class="p-6 sm:p-8 border space-y-6" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+      <div class="space-y-1">
+        <p class="text-[11px] uppercase tracking-[0.18em]" style="font-family:var(--font-mono);color:var(--muted)">Instant Area & Value Engine</p>
+        <h2 id="area-calc-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+          Calculate Exact Screen Area Gain & Cost Per Square Inch
+        </h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" style="font-family:var(--font-mono)">
+        <label class="block space-y-1.5 text-xs">
+          <span class="uppercase tracking-wider block" style="color:var(--muted)">Option A Size</span>
+          <select id="cmp-a" class="w-full px-3 py-2 border text-sm" style="background:var(--bg);border-color:var(--hairline,var(--border));color:var(--ink)">
+            {TV_SIZES.map((s) => <option value={s.diagonal} selected={s.diagonal === 65}>{s.diagonal}-Inch ({s.areaSqIn} sq in)</option>)}
+          </select>
+        </label>
+        <label class="block space-y-1.5 text-xs">
+          <span class="uppercase tracking-wider block" style="color:var(--muted)">Option A Price ($)</span>
+          <input id="price-a" type="number" min="200" max="15000" step="50" value="2299" class="w-full px-3 py-2 border text-sm" style="background:var(--bg);border-color:var(--hairline,var(--border));color:var(--ink)" />
+        </label>
+        <label class="block space-y-1.5 text-xs">
+          <span class="uppercase tracking-wider block" style="color:var(--muted)">Option B Size</span>
+          <select id="cmp-b" class="w-full px-3 py-2 border text-sm" style="background:var(--bg);border-color:var(--hairline,var(--border));color:var(--ink)">
+            {TV_SIZES.map((s) => <option value={s.diagonal} selected={s.diagonal === 77}>{s.diagonal}-Inch ({s.areaSqIn} sq in)</option>)}
+          </select>
+        </label>
+        <label class="block space-y-1.5 text-xs">
+          <span class="uppercase tracking-wider block" style="color:var(--muted)">Option B Price ($)</span>
+          <input id="price-b" type="number" min="200" max="15000" step="50" value="3299" class="w-full px-3 py-2 border text-sm" style="background:var(--bg);border-color:var(--hairline,var(--border));color:var(--ink)" />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t" style="border-color:var(--hairline,var(--border));font-family:var(--font-mono)">
+        <div class="p-4" style="background:var(--bg)">
+          <div class="text-[10px] uppercase tracking-widest" style="color:var(--muted)">Active Area Delta</div>
+          <div id="cmp-area-delta" class="text-2xl font-semibold mt-1" style="color:var(--accent)">+40.3%</div>
+          <div id="cmp-area-sqin" class="text-xs mt-0.5" style="color:var(--muted)">+728 sq in extra glass</div>
+        </div>
+        <div class="p-4" style="background:var(--bg)">
+          <div class="text-[10px] uppercase tracking-widest" style="color:var(--muted)">Cost Per Square Inch</div>
+          <div id="cmp-psi" class="text-2xl font-semibold mt-1">$1.27 vs $1.30</div>
+          <div id="cmp-psi-note" class="text-xs mt-0.5" style="color:var(--muted)">Near-identical cost per sq in</div>
+        </div>
+        <div class="p-4" style="background:var(--bg)">
+          <div class="text-[10px] uppercase tracking-widest" style="color:var(--muted)">Decisive Value Call</div>
+          <div id="cmp-call" class="text-sm font-semibold mt-1.5" style="color:var(--ink)">Upgrade to 77" if seating ≥ 8.5 ft</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All 4 Head-to-Head Comparison Cards (Clean Hairline Rows) -->
+    <section aria-labelledby="vs-list-heading" class="space-y-6 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <h2 id="vs-list-heading" class="text-2xl sm:text-3xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Verified 2026 Head-to-Head Matchups
+      </h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {COMPARISONS.map((c) => (
+          <div class="py-7 grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+            <div class="md:col-span-4 space-y-1.5">
+              <div class="text-[11px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--accent)">
+                {c.areaGainPct ? `+${c.areaGainPct}% Screen Area` : 'Bright-Room Lux Test'}
+              </div>
+              <h3 class="text-xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+                <a href={`/compare/${c.slug}/`} class="hover:underline">{c.shortTitle}</a>
+              </h3>
+              <div class="text-xs" style="font-family:var(--font-mono);color:var(--muted)">
+                {c.crossoverRule}
+              </div>
+            </div>
+            <div class="md:col-span-5">
+              <p class="text-sm leading-relaxed" style="color:var(--ink)">{c.decisiveVerdict}</p>
+            </div>
+            <div class="md:col-span-3 flex flex-col gap-2 text-xs" style="font-family:var(--font-mono)">
+              <a href={`/compare/${c.slug}/`} class="px-4 py-2.5 text-center font-semibold" style="background:var(--ink);color:var(--bg)">
+                Read Full Breakdown →
+              </a>
+              <a href={c.studioUrl} class="px-4 py-2 text-center border" style="border-color:var(--hairline,var(--border));color:var(--ink)">
+                Inspect in 1:1 Studio
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Summary Crossover Reference Table -->
+    <section aria-labelledby="crossover-table-heading" class="space-y-5 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <h2 id="crossover-table-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Master Upgrade Crossover Threshold Table (2026)
+      </h2>
+      <div class="overflow-x-auto border" style="border-color:var(--hairline,var(--border));background:var(--surface)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs uppercase" style="border-color:var(--hairline,var(--border));background:var(--surface-alt);font-family:var(--font-mono);color:var(--muted)">
+              <th class="py-3 px-4">Comparison</th>
+              <th class="py-3 px-4">Area / Output Gain</th>
+              <th class="py-3 px-4">Hard Crossover Line</th>
+              <th class="py-3 px-4">Decisive Rule</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--hairline,var(--border))">
+            <tr>
+              <td class="py-3 px-4 font-semibold"><a href="/compare/55-vs-65-inch-tv/" class="underline" style="color:var(--accent)">55" vs 65" TV</a></td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">+39.7% area (+512 sq in)</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">7.2 ft (2.20 m)</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted)">Past 7.2 ft, 55" loses 4K acuity; 65" is mandatory.</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold"><a href="/compare/65-vs-77-inch-tv/" class="underline" style="color:var(--accent)">65" vs 77" TV</a></td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">+40.3% area (+729 sq in)</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">8.5 ft (2.60 m)</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted)">Highest-impact jump in consumer optics; default for 9 ft rooms.</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold"><a href="/compare/77-vs-85-inch-tv/" class="underline" style="color:var(--accent)">77" vs 85" TV</a></td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">+21.9% area (+553 sq in)</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">10.0 ft (3.05 m)</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted)">Under 10 ft dark room → 77" OLED; past 10 ft or bright → 85" Mini-LED.</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold"><a href="/compare/oled-vs-miniled-bright-room/" class="underline" style="color:var(--accent)">OLED vs Mini-LED</a></td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">3× sustained APL nits</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">400 lux direct sun</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted)">Below 250 lux → MLA OLED; 250–450 → Matte QD-OLED; >450 → Mini-LED.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Mandatory Who Should Skip Callout -->
+    <section aria-labelledby="skip-cmp-heading" class="p-6 sm:p-8 border space-y-4" style="background:var(--surface);border-color:var(--accent)">
+      <p class="text-[11px] uppercase tracking-[0.18em] font-semibold" style="font-family:var(--font-mono);color:var(--accent)">Who Should Skip Paying for the Larger Tier</p>
+      <h2 id="skip-cmp-heading" class="text-xl sm:text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        When Stepping Up Size Actually Degrades Picture Quality
+      </h2>
+      <ul class="space-y-2.5 text-sm leading-relaxed list-disc pl-5" style="color:var(--ink)">
+        <li><strong>Do NOT sacrifice local dimming or OLED contrast to chase an extra 10 inches:</strong> A dim 280-nit edge-lit 75" LCD looks dramatically flatter than a 1,450-nit 65" MLA OLED at 8 feet.</li>
+        <li><strong>Do NOT push HFOV past 44° in a compact room:</strong> Buying a 77" panel for a 6.5-foot seating line creates visible pixel structure on 1080p streams and continuous eye fatigue.</li>
+        <li><strong>Do NOT mount an oversized screen above a tall fireplace mantel:</strong> Every inch added to screen height pushes the top bezel even higher into cervical strain territory. Test exact neck tilt on our <a href="/wall-mount-height/" class="underline font-semibold" style="color:var(--accent)">Wall-Mount Height Calculator</a>.</li>
+      </ul>
+      <div class="pt-2 flex flex-wrap gap-4 text-xs" style="font-family:var(--font-mono)">
+        <a href={PARTNER_URLS['lg-g4-oled']} target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">LG G4 MLA OLED Deals →</a>
+        <a href={PARTNER_URLS['sony-bravia-xr']} target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Sony BRAVIA 9 Mini-LED →</a>
+        <a href={PARTNER_URLS['samsung-s95d']} target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Samsung S95D Matte QD-OLED →</a>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="cmp-faq-heading" class="space-y-5">
+      <h2 id="cmp-faq-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">Comparison Methodology FAQs</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {hubFaqs.map((f) => (
+          <div class="py-4 space-y-1.5">
+            <h3 class="text-base font-semibold" style="color:var(--ink)">{f.question}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted)">{f.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+
+  <script is:inline>
+    (function () {
+      var selA = document.getElementById('cmp-a');
+      var selB = document.getElementById('cmp-b');
+      var pA = document.getElementById('price-a');
+      var pB = document.getElementById('price-b');
+      var deltaEl = document.getElementById('cmp-area-delta');
+      var sqEl = document.getElementById('cmp-area-sqin');
+      var psiEl = document.getElementById('cmp-psi');
+      var psiNote = document.getElementById('cmp-psi-note');
+      var callEl = document.getElementById('cmp-call');
+      if (!selA || !selB) return;
+
+      function area(d) {
+        return (d * d * 144) / 337;
+      }
+
+      function render() {
+        var dA = Number(selA.value) || 65;
+        var dB = Number(selB.value) || 77;
+        var prA = Math.max(100, Number(pA.value) || 1800);
+        var prB = Math.max(100, Number(pB.value) || 2800);
+        var aA = area(dA);
+        var aB = area(dB);
+        var pct = ((aB - aA) / aA) * 100;
+        var diffSq = Math.round(aB - aA);
+        var psiA = prA / aA;
+        var psiB = prB / aB;
+        var thxMinFt = ((Math.max(dA, dB) * 1.197) / 12).toFixed(1);
+
+        if (deltaEl) deltaEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+        if (sqEl) sqEl.textContent = (diffSq >= 0 ? '+' : '') + diffSq.toLocaleString() + ' sq in active glass';
+        if (psiEl) psiEl.textContent = '$' + psiA.toFixed(2) + ' vs $' + psiB.toFixed(2);
+        if (psiNote) {
+          psiNote.textContent = psiB <= psiA
+            ? dB + '" costs LESS per square inch than ' + dA + '"'
+            : dB + '" carries a +' + (((psiB - psiA) / psiA) * 100).toFixed(0) + '% per-sq-in premium';
+        }
+        if (callEl) {
+          if (dA === dB) {
+            callEl.textContent = 'Select two distinct sizes to evaluate area scaling.';
+          } else if (dB > dA) {
+            callEl.textContent = 'Buy ' + dB + '" when sofa distance ≥ ' + thxMinFt + ' ft (+' + pct.toFixed(1) + '% glass).';
+          } else {
+            callEl.textContent = dA + '" offers +' + Math.abs(pct).toFixed(1) + '% more screen than ' + dB + '".';
+          }
+        }
+      }
+
+      [selA, selB, pA, pB].forEach(function (el) {
+        el.addEventListener('input', render);
+        el.addEventListener('change', render);
+      });
+      render();
+    })();
+  </script>
+</BaseLayout>

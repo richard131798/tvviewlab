@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LocalizedTvSimulator from '../../components/LocalizedTvSimulator.astro';
+import { PARTNER_URLS } from '../../data/tv-specs';
+import { buildCanonicalUrl, buildHreflang, MONITOR_SPECS } from '../../lib/i18n';
+
+const canonical = buildCanonicalUrl('/ja/monitor-distance/');
+const hreflangLinks = buildHreflang('/monitor-distance/', '/ja/monitor-distance/', '/de/monitor-distance/');
+const pageTitle = 'PCモニター最適視聴距離・デスク奥行計算（24〜49型）';
+const pageDescription =
+  '24・27・32インチ4Kや34・49インチウルトラワイドに必要なデスク奥行（cm）、PPI画素密度、視野角58°以下の人間工学基準をリアルタイム計算。';
+
+const faqs = [
+  {
+    q: '奥行60cmの標準デスクに42インチ4K有機ELモニターは置けますか？',
+    a: 'そのまま置くと厳しすぎます。スタンド奥行きを引くと目から画面まで約50〜55cmしか残らず、幅93cmの42型では視野角が80°を超えて強い眼精疲労と首振り負担が発生します。42型を使うなら奥行80cm以上のデスクか壁掛け設置が必須です。',
+  },
+  {
+    q: '34インチウルトラワイドモニターの理想的な視聴距離は何cmですか？',
+    a: '34インチ（21:9、画面幅79.7cm）の快適距離は目から70〜85cmです。水平視野角が50°〜58°の自然な一覧範囲に収まり、3440px解像度でも60 PPD以上の読みやすい文字鮮明度を確保できます。',
+  },
+  {
+    q: 'モニターアームを使うとデスク環境はどう改善されますか？',
+    a: '純正スタンドは天板の奥端から16〜22cm前に画面を押し出しますが、クランプ式VESAモニターアームに変えることで約10cmの視聴距離を回復できます。奥行60〜70cmのデスクで32〜34インチを快適に使う必須装備です。',
+  },
+  {
+    q: '27インチ4Kと32インチ4Kで迷っています。どう選ぶべきですか？',
+    a: 'デスク奥行が60〜65cmで文字の緻密さ（163 PPI）を重視するなら27インチ4K、奥行70cm以上確保でき、動画編集や複数ウィンドウ・HDRゲームも余裕を持って楽しみたいなら32インチ4K（138 PPI）がおすすめです。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'TVViewLab PCモニター・ウルトラワイド視聴距離計算ツール',
+    url: canonical,
+    inLanguage: 'ja',
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any',
+    description: pageDescription,
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'TVViewLab 日本語版', item: buildCanonicalUrl('/ja/') },
+      { '@type': 'ListItem', position: 2, name: 'PCモニター距離計算', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonical={canonical}
+  lang="ja"
+  hreflangLinks={hreflangLinks}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-5xl px-5 sm:px-8 py-10 sm:py-14 space-y-12">
+    <header class="space-y-4 border-b pb-8" style="border-color:var(--hairline);">
+      <nav aria-label="パンくずリスト" class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">
+        <a href="/ja/" class="hover:underline">シミュレーター</a> / <span style="color:var(--ink);">PCモニター距離計算</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-normal tracking-tight leading-[1.15]" style="color:var(--ink);">
+        PCモニター・ウルトラワイド最適視聴距離＆デスク奥行計算
+      </h1>
+      <p class="max-w-3xl text-sm sm:text-base leading-relaxed" style="color:var(--ink-2);">
+        長時間のデスクワークで目と首を守りながら高精細テキストを読む基準は、<strong style="color:var(--ink);">水平視野角 50°〜58° 以内</strong>かつ<strong style="color:var(--ink);">実効鮮明度 60 PPD 以上</strong>です。
+        デスク奥行（50〜100cm）とVESAモニターアームの有無から、24〜49インチ画面の適合性を即座に診断できます。
+      </p>
+    </header>
+
+    <!-- Interactive Monitor Distance Calculator -->
+    <LocalizedTvSimulator lang="ja" initialDiagonal={34} mode="monitor" />
+
+    <!-- Monitor Matrix Table -->
+    <section aria-labelledby="ja-mon-table" class="space-y-4">
+      <h2 id="ja-mon-table" class="text-2xl font-normal" style="color:var(--ink);">24〜49インチ モニター別 必要デスク奥行＆PPI比較表</h2>
+      <div class="overflow-x-auto border" style="background:var(--surface);border-color:var(--hairline);">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--hairline);font-family:var(--font-mono);color:var(--muted);">
+              <th class="py-3 px-4">モニター規格</th>
+              <th class="py-3 px-4">画面横幅</th>
+              <th class="py-3 px-4">解像度 / PPI</th>
+              <th class="py-3 px-4">最小目線距離</th>
+              <th class="py-3 px-4">推奨デスク奥行</th>
+              <th class="py-3 px-4">向かないケース</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--hairline);">
+            {MONITOR_SPECS.map((m) => (
+              <tr>
+                <td class="py-3 px-4 font-semibold whitespace-nowrap">{m.label.ja}</td>
+                <td class="py-3 px-4 whitespace-nowrap" style="font-family:var(--font-mono);">{m.widthCm} cm</td>
+                <td class="py-3 px-4 whitespace-nowrap" style="font-family:var(--font-mono);">{m.pxW}×{m.pxH} · {m.ppi} PPI</td>
+                <td class="py-3 px-4 whitespace-nowrap" style="font-family:var(--font-mono);">{m.minEyeCm} cm</td>
+                <td class="py-3 px-4 font-semibold whitespace-nowrap" style="font-family:var(--font-mono);color:var(--accent);">{m.minDeskCm} cm以上</td>
+                <td class="py-3 px-4 text-xs" style="color:var(--ink-2);">{m.skipIf.ja}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Skip / Caution Section -->
+    <section aria-labelledby="ja-mon-skip" class="p-6 sm:p-8 border-l-2 space-y-4" style="background:var(--surface);border-color:var(--accent);">
+      <h2 id="ja-mon-skip" class="text-xl sm:text-2xl font-normal" style="color:var(--ink);">大型モニター導入で避けるべき3つのデスク設計ミス</h2>
+      <ul class="space-y-2.5 text-sm leading-relaxed list-disc pl-5" style="color:var(--ink-2);">
+        <li><strong style="color:var(--ink);">奥行60cmデスクに42インチ有機ELを直置きしない：</strong>目線距離が52cm前後まで近づき、文字のサブピクセル滲み（48 PPD）と激しい首振りを招きます。奥行60cmなら27〜32インチ4Kが最適です。</li>
+        <li><strong style="color:var(--ink);">画面共有が多い職種で49インチ（32:9）を単体運用しない：</strong>5120×1440の全画面共有は相手のノートPCで文字が極小化するため、ウィンドウ分割運用が必須です。</li>
+        <li><strong style="color:var(--ink);">奥行60〜65cm机でV型純正スタンドのまま使わない：</strong>スタンド脚が約18〜22cmの奥行きを奪います。VESAモニターアームで画面を壁際へ寄せるだけで視界の余裕が大きく改善します。</li>
+      </ul>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a href={`${PARTNER_URLS['lg-g4-oled']}&pos=ja_mon_gear`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="px-4 py-2 text-xs font-semibold" style="background:var(--ink);color:var(--bg);font-family:var(--font-mono);">4K有機ELディスプレイを確認 →</a>
+        <a href={`${PARTNER_URLS['sanus-mount']}&pos=ja_mon_mount`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="px-4 py-2 text-xs font-semibold border" style="border-color:var(--hairline-strong);color:var(--ink);font-family:var(--font-mono);">VESA取付金具を確認 →</a>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="ja-mon-faq" class="space-y-4">
+      <h2 id="ja-mon-faq" class="text-2xl font-normal" style="color:var(--ink);">PCモニター視聴距離のよくある質問</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline);">
+        {faqs.map((f) => (
+          <div class="py-4 space-y-1.5">
+            <h3 class="text-sm sm:text-base font-semibold" style="color:var(--ink);">{f.q}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--ink-2);">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

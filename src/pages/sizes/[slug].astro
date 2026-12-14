@@ -1,0 +1,450 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { TV_SIZES, PARTNER_URLS, type TvSizeSpec } from '../../data/tv-specs';
+import { buildHreflang } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return TV_SIZES.map((spec) => ({
+    params: { slug: spec.slug },
+    props: { spec },
+  }));
+}
+
+interface Props {
+  spec: TvSizeSpec;
+}
+
+const { spec } = Astro.props;
+const canonical = `${SITE.url}/sizes/${spec.slug}/`;
+const hreflangLinks = buildHreflang(`/sizes/${spec.slug}/`, `/ja/sizes/${spec.slug}/`, `/de/sizes/${spec.slug}/`);
+const pageTitle = `${spec.diagonal}-Inch TV Viewing Distance & Exact Dimensions (2026)`;
+const pageDescription = `${spec.diagonal}-inch 4K TV exact size (${spec.widthCm} × ${spec.heightCm} cm), THX 40° (${spec.thxDistFt} ft), SMPTE 30° (${spec.smpteDistFt} ft), 4K acuity limit (${spec.max4kAcuityFt} ft), VESA, and skip rules.`;
+
+const bottomBezelCm = Number((spec.optimalCenterHeightCm - spec.heightCm / 2).toFixed(1));
+const bottomBezelIn = Number((bottomBezelCm / 2.54).toFixed(1));
+const topBezelCm = Number((spec.optimalCenterHeightCm + spec.heightCm / 2).toFixed(1));
+const topBezelIn = Number((topBezelCm / 2.54).toFixed(1));
+
+const idx = TV_SIZES.findIndex((s) => s.slug === spec.slug);
+const prevSize = idx > 0 ? TV_SIZES[idx - 1] : null;
+const nextSize = idx < TV_SIZES.length - 1 ? TV_SIZES[idx + 1] : null;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: pageTitle,
+    description: pageDescription,
+    datePublished: '2026-04-01',
+    dateModified: '2026-04-10',
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    mainEntityOfPage: canonical,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'TV Sizes', item: `${SITE.url}/sizes/` },
+      { '@type': 'ListItem', position: 3, name: spec.label, item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: spec.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+
+// Proportional SVG coordinates for panel + console silhouette
+const panelSvgW = 300;
+const panelSvgH = Number(((spec.heightCm / spec.widthCm) * panelSvgW).toFixed(1));
+const consoleSvgW = Number(((spec.consoleMinWidthCm / spec.widthCm) * panelSvgW).toFixed(1));
+const panelX = Number(((480 - panelSvgW) / 2).toFixed(1));
+const consoleX = Number(((480 - consoleSvgW) / 2).toFixed(1));
+const panelY = 44;
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} canonical={canonical} hreflangLinks={hreflangLinks} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-5xl px-5 sm:px-8 py-12 sm:py-16 space-y-14">
+    <!-- Front-Loaded Proof Masthead -->
+    <header class="space-y-5 pb-10 border-b" style="border-color:var(--hairline,var(--border))">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--muted)">
+        <a href="/" class="hover:underline">Studio</a>
+        <span>/</span>
+        <a href="/sizes/" class="hover:underline">TV Sizes</a>
+        <span>/</span>
+        <span style="color:var(--ink)">{spec.diagonal}-Inch</span>
+      </nav>
+
+      <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.1]" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        {spec.diagonal}-Inch TV Viewing Distance & Architectural Dimensions
+      </h1>
+
+      <p class="max-w-3xl text-base sm:text-lg leading-relaxed" style="color:var(--ink)">
+        {spec.uniqueIntro}
+      </p>
+
+      <!-- Architectural Key Telemetry Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 border-t border-b divide-y sm:divide-y-0 sm:divide-x" style="border-color:var(--hairline,var(--border));font-family:var(--font-mono)">
+        <div class="py-4 sm:px-4 first:sm:pl-0">
+          <div class="text-[10px] uppercase tracking-widest" style="color:var(--muted)">Exact Glass Envelope</div>
+          <div class="text-lg font-semibold mt-1">{spec.widthCm} × {spec.heightCm} cm</div>
+          <div class="text-xs" style="color:var(--muted)">{spec.widthIn} × {spec.heightIn} in</div>
+        </div>
+        <div class="py-4 sm:px-4">
+          <div class="text-[10px] uppercase tracking-widest" style="color:var(--muted)">THX 40° Cinema</div>
+          <div class="text-lg font-semibold mt-1" style="color:var(--accent)">{spec.thxDistFt} ft ({spec.thxDistM} m)</div>
+          <div class="text-xs" style="color:var(--muted)">96 PPD 4K acuity</div>
+        </div>
+        <div class="py-4 sm:px-4">
+          <div class="text-[10px] uppercase tracking-widest" style="color:var(--muted)">SMPTE 30° Floor</div>
+          <div class="text-lg font-semibold mt-1">{spec.smpteDistFt} ft ({spec.smpteDistM} m)</div>
+          <div class="text-xs" style="color:var(--muted)">4K cutoff: {spec.max4kAcuityFt} ft</div>
+        </div>
+        <div class="py-4 sm:px-4 last:sm:pr-0">
+          <div class="text-[10px] uppercase tracking-widest" style="color:var(--muted)">VESA & Min Console</div>
+          <div class="text-lg font-semibold mt-1">{spec.vesaMm} mm</div>
+          <div class="text-xs" style="color:var(--muted)">Console ≥ {spec.consoleMinWidthCm} cm ({spec.consoleMinWidthIn}")</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Interactive Room Distance Checker + 1:1 Proportion Diagram -->
+    <section aria-labelledby="checker-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <div class="lg:col-span-6 p-6 border space-y-5" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+        <div class="space-y-1">
+          <p class="text-[11px] uppercase tracking-[0.18em]" style="font-family:var(--font-mono);color:var(--muted)">Interactive Optical Check</p>
+          <h2 id="checker-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+            Test Your Room Distance for a {spec.diagonal}" TV
+          </h2>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-baseline justify-between">
+            <label for="size-dist-slider" class="text-xs uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--muted)">Sofa Eyes to Glass</label>
+            <span id="size-dist-val" class="text-xl font-semibold tabular-nums" style="font-family:var(--font-mono);color:var(--ink)">
+              {(spec.studioDefaultDistM / 0.3048).toFixed(1)} ft ({spec.studioDefaultDistM.toFixed(2)} m)
+            </span>
+          </div>
+          <input
+            id="size-dist-slider"
+            type="range"
+            min="1.2"
+            max="5.0"
+            step="0.05"
+            value={spec.studioDefaultDistM}
+            class="w-full accent-[var(--accent)] cursor-pointer"
+          />
+          <div class="flex justify-between text-[11px] tabular-nums" style="font-family:var(--font-mono);color:var(--muted)">
+            <span>3.9 ft (1.2 m)</span>
+            <span>THX {spec.thxDistFt} ft</span>
+            <span>SMPTE {spec.smpteDistFt} ft</span>
+            <span>16.4 ft (5.0 m)</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-2 border-t text-center" style="border-color:var(--hairline,var(--border));font-family:var(--font-mono)">
+          <div class="p-3" style="background:var(--bg)">
+            <div class="text-[10px] uppercase" style="color:var(--muted)">Live HFOV</div>
+            <div id="live-hfov" class="text-xl font-semibold mt-1">--°</div>
+          </div>
+          <div class="p-3" style="background:var(--bg)">
+            <div class="text-[10px] uppercase" style="color:var(--muted)">4K Density</div>
+            <div id="live-ppd" class="text-xl font-semibold mt-1">-- PPD</div>
+          </div>
+          <div class="p-3" style="background:var(--bg)">
+            <div class="text-[10px] uppercase" style="color:var(--muted)">Verdict</div>
+            <div id="live-grade" class="text-xs font-bold mt-2 uppercase" style="color:var(--accent)">--</div>
+          </div>
+        </div>
+
+        <p id="live-note" class="text-sm leading-relaxed" style="color:var(--muted)">
+          Adjust the slider to match your exact seating distance.
+        </p>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a
+            href={`/api/go?p=${encodeURIComponent(spec.bestModels[0]?.partnerSlug || 'lg-g4-oled')}&src=size_${spec.diagonal}_calc`}
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="inline-flex items-center px-4 py-2.5 text-xs font-semibold uppercase tracking-wider"
+            style="background:var(--accent);color:#fff;font-family:var(--font-mono)"
+          >
+            Check Top {spec.diagonal}&quot; Pricing →
+          </a>
+          <a
+            id="open-studio-btn"
+            href={`/?size=${spec.diagonal}&dist=${spec.studioDefaultDistM}`}
+            class="inline-flex items-center px-4 py-2.5 text-xs font-semibold uppercase tracking-wider"
+            style="background:var(--ink);color:var(--bg);font-family:var(--font-mono)"
+          >
+            Open in 1:1 Studio →
+          </a>
+          <a
+            href={`/compare/${spec.relatedCompareSlug}/`}
+            class="inline-flex items-center px-4 py-2.5 text-xs font-semibold uppercase tracking-wider border"
+            style="border-color:var(--hairline,var(--border));color:var(--ink);font-family:var(--font-mono)"
+          >
+            Compare Adjacent Size
+          </a>
+        </div>
+      </div>
+
+      <!-- 1:1 Proportional Elevation & Console SVG -->
+      <div class="lg:col-span-6 p-6 border flex flex-col justify-between space-y-4" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+        <div class="flex items-center justify-between text-[11px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--muted)">
+          <span>1:1 Elevation & Console Fit</span>
+          <span>Eye Datum: 106 cm (42")</span>
+        </div>
+        <svg viewBox="0 0 480 290" class="w-full h-auto block" role="img" aria-label={`1:1 proportion diagram of ${spec.diagonal}-inch TV showing ${spec.widthCm} cm width, ${spec.heightCm} cm height, VESA ${spec.vesaMm} mm, and minimum ${spec.consoleMinWidthCm} cm console`}>
+          <rect x="0" y="0" width="480" height="290" fill="var(--bg)" />
+          <!-- Width dimension line -->
+          <line x1={panelX} y1="26" x2={panelX + panelSvgW} y2="26" stroke="var(--ink)" stroke-width="1" />
+          <line x1={panelX} y1="20" x2={panelX} y2="32" stroke="var(--ink)" stroke-width="1" />
+          <line x1={panelX + panelSvgW} y1="20" x2={panelX + panelSvgW} y2="32" stroke="var(--ink)" stroke-width="1" />
+          <text x="240" y="18" text-anchor="middle" fill="var(--ink)" font-size="11" font-family="var(--font-mono)" font-weight="600">
+            {spec.widthCm} cm ({spec.widthIn} in)
+          </text>
+          <!-- TV Panel -->
+          <rect x={panelX} y={panelY} width={panelSvgW} height={panelSvgH} fill="var(--ink)" />
+          <rect x={panelX + 4} y={panelY + 4} width={panelSvgW - 8} height={panelSvgH - 8} fill="#1E1E1D" stroke="var(--muted)" stroke-width="0.6" />
+          <!-- Diagonal dashed line -->
+          <line x1={panelX + 6} y1={panelY + panelSvgH - 6} x2={panelX + panelSvgW - 6} y2={panelY + 6} stroke="var(--accent)" stroke-width="1" stroke-dasharray="4 3" />
+          <!-- Center crosshair -->
+          <line x1={panelX} y1={panelY + panelSvgH / 2} x2={panelX + panelSvgW} y2={panelY + panelSvgH / 2} stroke="#FFFFFF" stroke-opacity="0.25" stroke-dasharray="3 3" />
+          <circle cx="240" cy={panelY + panelSvgH / 2} r="3.5" fill="var(--accent)" />
+          <text x="240" y={panelY + panelSvgH / 2 - 10} text-anchor="middle" fill="#F7F5F0" font-size="15" font-family="var(--font-serif,Georgia,serif)" font-weight="600">
+            {spec.diagonal}" · {spec.areaSqIn.toLocaleString()} sq in
+          </text>
+          <text x="240" y={panelY + panelSvgH / 2 + 16} text-anchor="middle" fill="#D6D0C4" font-size="10" font-family="var(--font-mono)">
+            VESA {spec.vesaMm} mm · Center 106 cm
+          </text>
+          <!-- Height callout -->
+          <line x1={panelX + panelSvgW + 14} y1={panelY} x2={panelX + panelSvgW + 14} y2={panelY + panelSvgH} stroke="var(--ink)" stroke-width="1" />
+          <text x={panelX + panelSvgW + 22} y={panelY + panelSvgH / 2 + 4} fill="var(--ink)" font-size="10" font-family="var(--font-mono)">
+            {spec.heightCm} cm
+          </text>
+          <!-- Recommended Credenza below -->
+          <rect x={consoleX} y={panelY + panelSvgH + 18} width={consoleSvgW} height="34" fill="var(--surface-alt)" stroke="var(--ink)" stroke-width="1" />
+          <text x="240" y={panelY + panelSvgH + 39} text-anchor="middle" fill="var(--ink)" font-size="10" font-family="var(--font-mono)">
+            Min Console: {spec.consoleMinWidthCm} cm ({spec.consoleMinWidthIn} in) wide · 40–50 cm tall
+          </text>
+          <text x="240" y="280" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">
+            Bottom bezel at {bottomBezelCm} cm ({bottomBezelIn}") · Top edge at {topBezelCm} cm ({topBezelIn}")
+          </text>
+        </svg>
+        <p class="text-xs leading-relaxed" style="color:var(--muted)">
+          Exact mounting geometry: centering a {spec.diagonal}-inch screen ({spec.heightCm} cm tall) at 106 cm seated eye level places the bottom edge at <strong style="color:var(--ink)">{bottomBezelCm} cm ({bottomBezelIn} in)</strong> from the floor. Verify fireplace tilt in the <a href="/wall-mount-height/" class="underline" style="color:var(--accent)">Wall-Mount Height Calculator</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Mandatory Who Should Skip Callout -->
+    <section aria-labelledby="skip-size-heading" class="p-6 sm:p-8 border space-y-4" style="background:var(--surface);border-color:var(--accent)">
+      <p class="text-[11px] uppercase tracking-[0.18em] font-semibold" style="font-family:var(--font-mono);color:var(--accent)">Who Should Skip / Do NOT Buy {spec.diagonal}-Inch</p>
+      <h2 id="skip-size-heading" class="text-xl sm:text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Decisive Room Verdict & Concrete Disqualifiers
+      </h2>
+      <p class="text-sm sm:text-base leading-relaxed font-medium" style="color:var(--ink)">
+        {spec.roomVerdict}
+      </p>
+      <ul class="space-y-2.5 text-sm leading-relaxed list-disc pl-5" style="color:var(--ink)">
+        {spec.whoShouldSkip.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Complete Optical & Structural Specification Table -->
+    <section aria-labelledby="spec-table-heading" class="space-y-5 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <h2 id="spec-table-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        {spec.diagonal}-Inch Exact Optical & Structural Data Table
+      </h2>
+      <div class="overflow-x-auto border" style="border-color:var(--hairline,var(--border));background:var(--surface)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs uppercase" style="border-color:var(--hairline,var(--border));background:var(--surface-alt);font-family:var(--font-mono);color:var(--muted)">
+              <th class="py-3 px-4">Specification</th>
+              <th class="py-3 px-4">Metric</th>
+              <th class="py-3 px-4">Imperial</th>
+              <th class="py-3 px-4">Engineering Note</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--hairline,var(--border))">
+            <tr>
+              <td class="py-3 px-4 font-medium">Active Panel Width × Height</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{spec.widthCm} × {spec.heightCm} cm</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{spec.widthIn} × {spec.heightIn} in</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted)">16:9 exact ratio (add 1–2 cm for outer bezel frame)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium">Total Active Surface Area</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{spec.areaSqM} m²</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{spec.areaSqIn.toLocaleString()} sq in</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted)">Area scales as diagonal² (not linearly)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium">THX 40° Cinema Distance</td>
+              <td class="py-3 px-4 font-semibold" style="font-family:var(--font-mono);color:var(--accent)">{spec.thxDistM} m</td>
+              <td class="py-3 px-4 font-semibold" style="font-family:var(--font-mono);color:var(--accent)">{spec.thxDistFt} ft</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted)">Ideal 4K HDR movie & immersion seat line</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium">SMPTE 30° Reference Distance</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{spec.smpteDistM} m</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{spec.smpteDistFt} ft</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted)">Minimum recommended cinematic field of view</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium">4K Acuity Ceiling (32° / 1080p Cutoff)</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{spec.max4kAcuityM} m</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{spec.max4kAcuityFt} ft</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted)">Past this line 20/20 eyes cannot resolve 4K pixels over 1080p</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium">Full 60 PPD 4K Resolving Peak</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{spec.full4k60PpdM} m</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{spec.full4k60PpdFt} ft</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted)">Strict 1-arcminute threshold (64° HFOV; too close for sofas)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium">Eye-Level Bottom / Top Bezel</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{bottomBezelCm} / {topBezelCm} cm</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{bottomBezelIn} / {topBezelIn} in</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted)">Centered at 106 cm (42") neutral cervical eye height</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium">Typical Chassis Weight & VESA</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{spec.typicalWeightKg} kg · {spec.vesaMm} mm</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono)">{spec.typicalWeightLb} lb</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted)">Mount into minimum 2 wood studs (3 studs for 98")</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Curated Reference Hardware Picks -->
+    <section aria-labelledby="hardware-heading" class="space-y-5 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <div class="space-y-1">
+        <p class="text-[11px] uppercase tracking-[0.18em]" style="font-family:var(--font-mono);color:var(--muted)">2026 Verified Hardware Pairings</p>
+        <h2 id="hardware-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+          Reference {spec.diagonal}-Inch Panels, Mounts & Soundbars
+        </h2>
+      </div>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {spec.bestModels.map((m) => (
+          <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <div class="md:col-span-4 space-y-1">
+              <div class="text-base font-semibold" style="color:var(--ink)">{m.name}</div>
+              <div class="text-xs" style="font-family:var(--font-mono);color:var(--accent)">{m.role}</div>
+              <div class="text-xs" style="font-family:var(--font-mono);color:var(--muted)">Typical band: {m.priceBand}</div>
+            </div>
+            <div class="md:col-span-5 space-y-1.5 text-sm leading-relaxed">
+              <p style="color:var(--ink)"><strong>Buy if:</strong> {m.whyBuy}</p>
+              <p style="color:var(--muted)"><strong>Skip if:</strong> {m.skipIf}</p>
+            </div>
+            <div class="md:col-span-3 flex md:justify-end">
+              <a
+                href={PARTNER_URLS[m.partnerSlug]}
+                target="_blank"
+                rel="sponsored nofollow noopener"
+                class="inline-flex items-center px-4 py-2 text-xs font-semibold uppercase tracking-wider border"
+                style="background:var(--ink);color:var(--bg);border-color:var(--ink);font-family:var(--font-mono)"
+              >
+                Check 2026 Price →
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="text-[11px]" style="color:var(--muted)">Disclosure: Hardware buttons use affiliate links that fund TVViewLab testing at zero extra cost to you.</p>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="size-faq-heading" class="space-y-5 pb-10 border-b" style="border-color:var(--hairline,var(--border))">
+      <h2 id="size-faq-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        {spec.diagonal}-Inch TV Optical FAQs
+      </h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {spec.faqs.map((f) => (
+          <div class="py-4 space-y-1.5">
+            <h3 class="text-base font-semibold" style="color:var(--ink)">{f.question}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted)">{f.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Adjacent Size & Deep Navigation -->
+    <nav aria-label="Related optical tools" class="flex flex-wrap items-center justify-between gap-4 text-xs" style="font-family:var(--font-mono)">
+      <div class="flex flex-wrap gap-4">
+        {prevSize && <a href={`/sizes/${prevSize.slug}/`} class="underline" style="color:var(--ink)">← {prevSize.diagonal}-Inch Specs</a>}
+        {nextSize && <a href={`/sizes/${nextSize.slug}/`} class="underline" style="color:var(--ink)">{nextSize.diagonal}-Inch Specs →</a>}
+      </div>
+      <div class="flex flex-wrap gap-4">
+        <a href="/sizes/" class="underline" style="color:var(--muted)">All Sizes</a>
+        <a href="/compare/" class="underline" style="color:var(--muted)">Compare Sizes</a>
+        <a href="/wall-mount-height/" class="underline" style="color:var(--muted)">Mount Height Calculator</a>
+        <a href="/guides/thx-40-vs-smpte-30-viewing-angle/" class="underline" style="color:var(--muted)">THX vs SMPTE Guide</a>
+      </div>
+    </nav>
+  </article>
+
+  <script is:inline define:vars={{ diag: spec.diagonal, widthCm: spec.widthCm, thxM: spec.thxDistM, smpteM: spec.smpteDistM, max4kM: spec.max4kAcuityM }}>
+    (function () {
+      var slider = document.getElementById('size-dist-slider');
+      var valEl = document.getElementById('size-dist-val');
+      var hfovEl = document.getElementById('live-hfov');
+      var ppdEl = document.getElementById('live-ppd');
+      var gradeEl = document.getElementById('live-grade');
+      var noteEl = document.getElementById('live-note');
+      var studioBtn = document.getElementById('open-studio-btn');
+      if (!slider) return;
+
+      function update() {
+        var dM = parseFloat(slider.value);
+        var dFt = dM / 0.3048;
+        var hfov = (2 * Math.atan(widthCm / (2 * dM * 100)) * 180) / Math.PI;
+        var ppd = Math.round(3840 / hfov);
+
+        if (valEl) valEl.textContent = dFt.toFixed(1) + ' ft (' + dM.toFixed(2) + ' m)';
+        if (hfovEl) hfovEl.textContent = hfov.toFixed(1) + '°';
+        if (ppdEl) ppdEl.textContent = ppd + ' PPD';
+
+        var grade = '';
+        var note = '';
+        if (hfov > 44) {
+          grade = 'Too Close';
+          note = 'Above 44° HFOV, peripheral head scanning and broadcast compression noise become fatiguing. Step back past ' + thxM.toFixed(2) + ' m or drop one size.';
+        } else if (hfov >= 36) {
+          grade = 'THX Cinema';
+          note = 'Exact theatrical immersion inside the 36°–44° THX cinema envelope with sharp 4K resolving power (' + ppd + ' PPD).';
+        } else if (hfov >= 32) {
+          grade = '4K Sweet Spot';
+          note = 'Balanced mixed-use living-room framing. You remain inside the ' + max4kM.toFixed(2) + ' m 4K acuity ceiling with zero neck sweep.';
+        } else if (hfov >= 29.5) {
+          grade = 'SMPTE Floor';
+          note = 'Acceptable for casual TV and news, but 20/20 eyes lose 4K spatial sharpness past ' + max4kM.toFixed(2) + ' m. Consider stepping up one diagonal size.';
+        } else {
+          grade = 'Too Small';
+          note = 'Below 29.5° SMPTE minimum. At ' + dFt.toFixed(1) + ' ft, a ' + diag + '" screen wastes 4K resolution and feels undersized on widescreen movies.';
+        }
+
+        if (gradeEl) gradeEl.textContent = grade;
+        if (noteEl) noteEl.textContent = note;
+        if (studioBtn) studioBtn.setAttribute('href', '/?size=' + diag + '&dist=' + dM.toFixed(2));
+      }
+
+      slider.addEventListener('input', update);
+      update();
+    })();
+  </script>
+</BaseLayout>

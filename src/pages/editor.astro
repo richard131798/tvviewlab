@@ -1,0 +1,470 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title={`Embeddable 1:1 Optical Studio Widget | ${SITE.name}`}
+  description="Embed TVViewLab's free interactive 1:1 TV & monitor viewing distance calculator (THX 40° / SMPTE 30° cone) on any home theater blog, forum, or review page."
+  hideNextSteps={true}
+>
+  <!-- Compact Embeddable 1:1 Studio -->
+  <section data-immersive-stage class="studio-shell" aria-label="Compact 1:1 Optical Studio">
+    <div class="masthead" style="padding-top:16px;padding-bottom:14px;">
+      <div>
+        <div class="masthead-eyebrow-row">
+          <div class="seg-text" role="group" aria-label="Display mode">
+            <button class="seg-btn" id="embModeTv" aria-pressed="true" type="button">Living Room TV</button>
+            <span class="seg-slash">/</span>
+            <button class="seg-btn" id="embModeMon" aria-pressed="false" type="button">Desk Monitor</button>
+          </div>
+          <span class="ql-brand-sep" aria-hidden="true"></span>
+          <div class="seg-text" role="group" aria-label="Unit">
+            <button class="seg-btn" id="embUnitM" aria-pressed="true" type="button">M</button>
+            <span class="seg-slash">/</span>
+            <button class="seg-btn" id="embUnitFt" aria-pressed="false" type="button">FT</button>
+          </div>
+        </div>
+        <h1 class="masthead-title" style="font-size:clamp(24px,2.4vw,32px);">
+          1:1 Optical Distance <em>Widget</em>
+        </h1>
+      </div>
+
+      <div class="telemetry-strip">
+        <div class="metric">
+          <span class="metric-label">Horizontal FOV</span>
+          <span class="metric-val" id="embFov">36.3°</span>
+          <span class="metric-sub optimal" id="embVerdictWrap">
+            <span class="status-dot optimal" id="embVerdictDot"></span>
+            <span id="embVerdict">4K Sweet Spot</span>
+          </span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Physical Frame</span>
+          <span class="metric-val mono-val" id="embDims">172 × 98 cm</span>
+          <span class="metric-sub" id="embPpd">106 PPD · 4K</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Mount Center</span>
+          <span class="metric-val mono-val" id="embMount">113 cm</span>
+          <span class="metric-sub" id="embGap">+18 cm clearance</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">THX 40° / SMPTE 30°</span>
+          <span class="metric-val mono-val" id="embTargets">2.34 / 3.18 m</span>
+          <span class="metric-sub">Reference range</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Dual SVG Stage -->
+    <div class="stage-wrap">
+      <div class="stage-grid" style="height:clamp(250px,34vh,310px);min-height:245px;">
+        <div class="stage-pane pane-elevation">
+          <span class="pane-tag">1:1 SCALE ELEVATION</span>
+          <svg id="embElevSvg" class="stage-svg" viewBox="0 0 880 460" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Compact 1:1 display elevation">
+            <line x1="40" y1="418" x2="840" y2="418" stroke="var(--hairline-strong)" stroke-width="1.2" />
+            <line x1="60" y1="227" x2="820" y2="227" stroke="var(--hairline-strong)" stroke-width="0.75" stroke-dasharray="3 5" />
+            <rect id="embConsole" x="242" y="336" width="396" height="52" rx="1.5" fill="var(--console-fill)" stroke="var(--console-stroke)" stroke-width="1" />
+            <line x1="274" y1="388" x2="268" y2="418" stroke="var(--console-leg)" stroke-width="2" />
+            <line x1="606" y1="388" x2="612" y2="418" stroke="var(--console-leg)" stroke-width="2" />
+            <rect id="embChassis" x="285" y="130" width="310" height="176" rx="1.5" fill="var(--screen-chassis)" stroke="var(--screen-bezel)" stroke-width="1" />
+            <text id="embSizeText" x="440" y="226" text-anchor="middle" fill="#F5F5F3" font-family="Instrument Serif, Georgia, serif" font-size="34">77″</text>
+            <text id="embDimText" x="440" y="114" text-anchor="middle" fill="var(--ink)" font-family="JetBrains Mono, monospace" font-size="11">172 × 98 CM</text>
+          </svg>
+        </div>
+
+        <div class="stage-pane pane-plan">
+          <span class="pane-tag">OPTICAL CONE PLAN</span>
+          <svg id="embPlanSvg" class="stage-svg" viewBox="0 0 540 460" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Compact top-down optical viewing cone">
+            <rect x="44" y="34" width="452" height="12" fill="var(--console-fill)" stroke="var(--hairline-strong)" stroke-width="1" />
+            <polygon id="embCone" points="270,278 193,48 347,48" fill="var(--cone-fill-opt)" />
+            <line id="embRayL" x1="270" y1="278" x2="193" y2="48" stroke="var(--accent)" stroke-width="1.2" />
+            <line id="embRayR" x1="270" y1="278" x2="347" y2="48" stroke="var(--accent)" stroke-width="1.2" />
+            <rect id="embBlade" x="193" y="46" width="154" height="5" fill="var(--ink)" />
+            <text id="embAngleText" x="270" y="220" text-anchor="middle" fill="var(--ink)" font-family="Instrument Serif, Georgia, serif" font-size="28">36.3°</text>
+            <g id="embSeat" transform="translate(0, 278)">
+              <rect x="195" y="-6" width="150" height="44" rx="4" fill="var(--sofa-fill)" stroke="var(--sofa-stroke)" stroke-width="1" />
+              <circle cx="270" cy="0" r="4.5" fill="var(--accent)" />
+              <text id="embDistLabel" x="270" y="56" text-anchor="middle" fill="var(--ink-2)" font-family="JetBrains Mono, monospace" font-size="11">2.60 M</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Spec Controls -->
+    <div class="spec-bar" style="padding-top:16px;padding-bottom:16px;grid-template-columns:auto 1fr;">
+      <div class="ctrl-group">
+        <div class="ctrl-head">
+          <span class="ctrl-label">Screen Size</span>
+          <span class="ctrl-readout" id="embSizeReadout">77″</span>
+        </div>
+        <div class="size-rail" id="embSizeRail" role="group" aria-label="Screen sizes"></div>
+      </div>
+
+      <div class="ctrl-group distance-wrap" style="border-right:none;padding-right:0;">
+        <div class="ctrl-head">
+          <span class="ctrl-label">Viewing Distance</span>
+          <div style="display:flex;align-items:baseline;gap:14px;">
+            <button class="snap-btn" id="embSnapBtn" type="button">Snap 36° Optimal</button>
+            <span class="ctrl-readout" id="embDistReadout">2.60 m</span>
+          </div>
+        </div>
+        <div class="slider-track-shell">
+          <input type="range" id="embDistSlider" class="leica-range" min="1.50" max="4.50" step="0.05" value="2.60" aria-label="Viewing distance" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Powered-By Attribution Strip (Always visible inside iframes) -->
+    <div class="action-strip" style="justify-content:space-between;">
+      <a href="https://tvviewlab.com/" target="_blank" rel="noopener" class="action-link-btn primary-accent" style="font-size:9.5px;">
+        Powered by TVViewLab · Open Full 1:1 Studio ↗
+      </a>
+      <a href="/wall-mount-height/" target="_blank" rel="noopener" class="action-link-btn" style="font-size:9.5px;">
+        Wall Mount Height Calculator →
+      </a>
+    </div>
+  </section>
+
+  <!-- Free Embed Code Generator (Hidden automatically when ?embed=1) -->
+  <div class="studio-shell embed-hide">
+    <section class="editorial-band" style="border-bottom:none;" aria-label="Embed Code Generator">
+      <p class="section-kicker">Free Publisher &amp; Forum Widget · Zero Tracking Script</p>
+      <h2 class="section-title">Embed TVViewLab on Your Blog or Forum</h2>
+      <p style="margin-top:10px;font-size:13.5px;line-height:1.7;color:var(--ink-2);max-width:740px;">
+        Drop a live, responsive 1:1 TV viewing distance visualizer directly into home theater reviews, buying guides, or Reddit/AVSForum wikis.
+        Customize the default screen size, distance, unit, and gallery theme below — the snippet updates automatically.
+      </p>
+
+      <div style="margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;padding:20px;border:1px solid var(--hairline);background:var(--bg-stage-subtle);">
+        <label style="display:flex;flex-direction:column;gap:6px;">
+          <span class="ctrl-label">Default Theme</span>
+          <select id="genTheme" style="padding:8px 10px;border:1px solid var(--hairline-strong);background:var(--bg);color:var(--ink);font-family:var(--font-mono);font-size:11px;">
+            <option value="light">Light Stone (#F5F5F3)</option>
+            <option value="noir">Matte Noir (#111111)</option>
+          </select>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;">
+          <span class="ctrl-label">Iframe Height (px)</span>
+          <select id="genHeight" style="padding:8px 10px;border:1px solid var(--hairline-strong);background:var(--bg);color:var(--ink);font-family:var(--font-mono);font-size:11px;">
+            <option value="560">560 px (Compact)</option>
+            <option value="640" selected>640 px (Recommended)</option>
+            <option value="720">720 px (Spacious)</option>
+          </select>
+        </label>
+        <div style="display:flex;align-items:flex-end;">
+          <button id="copyEmbedCodeBtn" type="button" class="ui-btn-primary" style="width:100%;padding:9px 14px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;cursor:pointer;">
+            Copy Embed HTML
+          </button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <textarea
+          id="embedCodeOutput"
+          readonly
+          rows="4"
+          aria-label="Embed iframe HTML snippet"
+          style="width:100%;padding:16px;border:1px solid var(--hairline-strong);background:var(--surface);color:var(--ink);font-family:var(--font-mono);font-size:11.5px;line-height:1.6;resize:vertical;"
+        ></textarea>
+      </div>
+
+      <!-- URL Parameter Reference & Publisher Notes -->
+      <div class="geo-table-wrap" style="margin-top:28px;">
+        <table class="geo-matrix-table">
+          <thead>
+            <tr>
+              <th>Query Parameter</th>
+              <th>Accepted Values</th>
+              <th>Default</th>
+              <th>Behavior Inside Iframe</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono"><strong>embed</strong></td>
+              <td class="mono">1</td>
+              <td class="mono">required</td>
+              <td>Hides top navigation &amp; footer, strips X-Frame-Options, sets noindex</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>size</strong></td>
+              <td class="mono">55 · 65 · 77 · 85 · 98</td>
+              <td class="mono">77</td>
+              <td>Pre-loads your article&apos;s featured TV diagonal at 1:1 architectural scale</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>dist</strong></td>
+              <td class="mono">1.50 – 4.50 (meters)</td>
+              <td class="mono">2.60</td>
+              <td>Sets starting eye-to-screen distance and live THX 40° / SMPTE 30° readout</td>
+            </tr>
+            <tr>
+              <td class="mono"><strong>theme / unit</strong></td>
+              <td class="mono">light | noir · metric | imperial</td>
+              <td class="mono">light · metric</td>
+              <td>Matches light editorial blogs or dark home-theater reviews cleanly</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="margin-top:18px;font-size:13px;line-height:1.75;color:var(--ink-2);max-width:760px;">
+        <strong style="color:var(--ink);">Zero external script bloat:</strong> the TVViewLab embed renders pure inline SVG trigonometry inside a sandboxed iframe with no third-party ad networks or login walls. Keep the subtle attribution link intact for free commercial and editorial usage; for custom showroom branding or retail spec-sheet feeds, contact <a href="/contact/" style="text-decoration:underline;text-underline-offset:3px;color:var(--ink);">studio@tvviewlab.com</a>.
+      </p>
+    </section>
+  </div>
+
+  <script is:inline>
+    (function () {
+      'use strict';
+
+      var INCH_TO_M = 0.0254;
+      var CFG = {
+        tv: {
+          minDist: 1.50,
+          maxDist: 4.50,
+          step: 0.05,
+          defSize: 77,
+          defDist: 2.60,
+          sizes: [
+            { id: 55, label: '55″', arW: 16, arH: 9, hPx: 3840 },
+            { id: 65, label: '65″', arW: 16, arH: 9, hPx: 3840 },
+            { id: 77, label: '77″', arW: 16, arH: 9, hPx: 3840 },
+            { id: 85, label: '85″', arW: 16, arH: 9, hPx: 3840 },
+            { id: 98, label: '98″', arW: 16, arH: 9, hPx: 3840 }
+          ]
+        },
+        monitor: {
+          minDist: 0.45,
+          maxDist: 1.40,
+          step: 0.02,
+          defSize: 34,
+          defDist: 0.75,
+          sizes: [
+            { id: 27, label: '27″', arW: 16, arH: 9, hPx: 3840 },
+            { id: 32, label: '32″', arW: 16, arH: 9, hPx: 3840 },
+            { id: 34, label: '34″ UW', arW: 21, arH: 9, hPx: 3440 },
+            { id: 42, label: '42″', arW: 16, arH: 9, hPx: 3840 },
+            { id: 49, label: '49″ SUW', arW: 32, arH: 9, hPx: 5120 }
+          ]
+        }
+      };
+
+      var sp = new URLSearchParams(location.search);
+      var mode = sp.get('mode') === 'monitor' ? 'monitor' : 'tv';
+      var unit = sp.get('unit') === 'ft' || sp.get('unit') === 'imperial' ? 'imperial' : 'metric';
+      var qSize = Number(sp.get('size'));
+      var size = CFG[mode].sizes.some(function (s) { return s.id === qSize; }) ? qSize : CFG[mode].defSize;
+      var qDist = Number(sp.get('dist'));
+      var dist = !isNaN(qDist) && qDist >= CFG[mode].minDist && qDist <= CFG[mode].maxDist ? qDist : CFG[mode].defDist;
+
+      var el = {
+        modeTv: document.getElementById('embModeTv'),
+        modeMon: document.getElementById('embModeMon'),
+        unitM: document.getElementById('embUnitM'),
+        unitFt: document.getElementById('embUnitFt'),
+        fov: document.getElementById('embFov'),
+        verdictWrap: document.getElementById('embVerdictWrap'),
+        verdictDot: document.getElementById('embVerdictDot'),
+        verdict: document.getElementById('embVerdict'),
+        dims: document.getElementById('embDims'),
+        ppd: document.getElementById('embPpd'),
+        mount: document.getElementById('embMount'),
+        gap: document.getElementById('embGap'),
+        targets: document.getElementById('embTargets'),
+        chassis: document.getElementById('embChassis'),
+        sizeText: document.getElementById('embSizeText'),
+        dimText: document.getElementById('embDimText'),
+        cone: document.getElementById('embCone'),
+        rayL: document.getElementById('embRayL'),
+        rayR: document.getElementById('embRayR'),
+        blade: document.getElementById('embBlade'),
+        angleText: document.getElementById('embAngleText'),
+        seat: document.getElementById('embSeat'),
+        distLabel: document.getElementById('embDistLabel'),
+        sizeRail: document.getElementById('embSizeRail'),
+        sizeReadout: document.getElementById('embSizeReadout'),
+        distReadout: document.getElementById('embDistReadout'),
+        distSlider: document.getElementById('embDistSlider'),
+        snapBtn: document.getElementById('embSnapBtn'),
+        genTheme: document.getElementById('genTheme'),
+        genHeight: document.getElementById('genHeight'),
+        embedCode: document.getElementById('embedCodeOutput'),
+        copyEmbedBtn: document.getElementById('copyEmbedCodeBtn')
+      };
+
+      function getSpec() {
+        var list = CFG[mode].sizes;
+        for (var i = 0; i < list.length; i++) if (list[i].id === size) return list[i];
+        return list[2];
+      }
+
+      function fmtLen(cm) {
+        return unit === 'imperial' ? (cm / 2.54).toFixed(1) + '″' : Math.round(cm) + ' cm';
+      }
+
+      function fmtDist(m) {
+        if (unit === 'imperial') {
+          var totalIn = m / INCH_TO_M;
+          if (mode === 'monitor') return Math.round(totalIn) + ' in';
+          var ft = Math.floor(totalIn / 12);
+          var inc = Math.round(totalIn % 12);
+          return inc === 12 ? (ft + 1) + '′ 0″' : ft + '′ ' + inc + '″';
+        }
+        return mode === 'monitor' ? Math.round(m * 100) + ' cm' : m.toFixed(2) + ' m';
+      }
+
+      function buildSizes() {
+        var c = CFG[mode];
+        el.sizeRail.innerHTML = c.sizes.map(function (s) {
+          return '<button class="size-btn" data-sz="' + s.id + '" aria-pressed="' + (s.id === size ? 'true' : 'false') + '" type="button"><span class="sz-num">' + s.label + '</span></button>';
+        }).join('');
+        el.distSlider.min = String(c.minDist);
+        el.distSlider.max = String(c.maxDist);
+        el.distSlider.step = String(c.step);
+        el.distSlider.value = dist.toFixed(2);
+      }
+
+      function syncEmbedSnippet() {
+        if (!el.embedCode) return;
+        var th = (el.genTheme && el.genTheme.value) || 'light';
+        var h = (el.genHeight && el.genHeight.value) || '640';
+        var src = 'https://tvviewlab.com/editor/?embed=1&mode=' + mode + '&size=' + size + '&dist=' + dist.toFixed(2) + '&unit=' + (unit === 'imperial' ? 'ft' : 'm') + '&theme=' + th;
+        el.embedCode.value =
+          '<iframe src="' + src + '" title="TVViewLab 1:1 TV Viewing Distance Calculator" width="100%" height="' + h + '" style="border:1px solid rgba(17,17,17,0.12);border-radius:2px;max-width:100%;" loading="lazy"></iframe>\n' +
+          '<p style="font-size:12px;margin-top:6px;">Interactive 1:1 scale powered by <a href="https://tvviewlab.com/" target="_blank" rel="noopener">TVViewLab</a>.</p>';
+      }
+
+      function render() {
+        var spec = getSpec();
+        var hyp = Math.sqrt(spec.arW * spec.arW + spec.arH * spec.arH);
+        var activeW = size * INCH_TO_M * (spec.arW / hyp);
+        var activeH = size * INCH_TO_M * (spec.arH / hyp);
+        var wCm = activeW * 100 + 1.2;
+        var hCm = activeH * 100 + 1.8;
+        var hfov = 2 * Math.atan(activeW / (2 * dist)) * (180 / Math.PI);
+        var ppd = spec.hPx / hfov;
+        var isOpt = hfov >= 30 && hfov <= 44;
+
+        var eyeCm = mode === 'tv' ? 106 : 118;
+        var baseH = mode === 'tv' ? 46 : 74;
+        var minGap = mode === 'tv' ? 18 : 12;
+        var mountCm = Math.round(Math.max(eyeCm, baseH + minGap + hCm / 2));
+        var gapCm = Math.round(mountCm - hCm / 2 - baseH);
+
+        var d40 = activeW / (2 * Math.tan((40 * Math.PI) / 360));
+        var d30 = activeW / (2 * Math.tan((30 * Math.PI) / 360));
+
+        el.modeTv.setAttribute('aria-pressed', mode === 'tv' ? 'true' : 'false');
+        el.modeMon.setAttribute('aria-pressed', mode === 'monitor' ? 'true' : 'false');
+        el.unitM.setAttribute('aria-pressed', unit === 'metric' ? 'true' : 'false');
+        el.unitFt.setAttribute('aria-pressed', unit === 'imperial' ? 'true' : 'false');
+
+        el.fov.textContent = hfov.toFixed(1) + '°';
+        el.verdict.textContent = isOpt ? 'Optimal Range' : (hfov > 44 ? 'Close · Immersive' : 'Distant · Upsize');
+        el.verdictWrap.classList.toggle('optimal', isOpt);
+        el.verdictDot.classList.toggle('optimal', isOpt);
+
+        el.dims.textContent = fmtLen(wCm) + ' × ' + fmtLen(hCm);
+        el.ppd.textContent = Math.round(ppd) + ' PPD · ' + (ppd >= 60 ? 'Retina' : 'Subpixel');
+        el.mount.textContent = fmtLen(mountCm);
+        el.gap.textContent = '+' + fmtLen(gapCm) + ' clearance';
+        el.targets.textContent = fmtDist(d40) + ' / ' + fmtDist(d30);
+        el.sizeReadout.textContent = spec.label;
+        el.distReadout.textContent = fmtDist(dist);
+        el.distSlider.value = dist.toFixed(2);
+
+        el.sizeRail.querySelectorAll('.size-btn').forEach(function (b) {
+          b.setAttribute('aria-pressed', Number(b.getAttribute('data-sz')) === size ? 'true' : 'false');
+        });
+
+        // Elevation SVG
+        var pxPerCm = mode === 'monitor' ? 3.4 : 1.65;
+        var wPx = Math.min(540, wCm * pxPerCm);
+        var hPx = Math.min(220, hCm * pxPerCm);
+        var cy = Math.min(316 - hPx / 2, 218);
+        var x = 440 - wPx / 2;
+        var y = cy - hPx / 2;
+        el.chassis.setAttribute('x', x.toFixed(1));
+        el.chassis.setAttribute('y', y.toFixed(1));
+        el.chassis.setAttribute('width', wPx.toFixed(1));
+        el.chassis.setAttribute('height', hPx.toFixed(1));
+        el.sizeText.setAttribute('y', (cy + 10).toFixed(1));
+        el.sizeText.textContent = spec.label;
+        el.dimText.setAttribute('y', Math.max(24, y - 14).toFixed(1));
+        el.dimText.textContent = (fmtLen(wCm) + ' × ' + fmtLen(hCm)).toUpperCase();
+
+        // Plan SVG
+        var planScale = mode === 'monitor' ? 240 : 76;
+        var bladeHalf = Math.min(185, (activeW * planScale) / 2);
+        var eyeY = Math.min(390, 48 + dist * planScale);
+        el.blade.setAttribute('x', (270 - bladeHalf).toFixed(1));
+        el.blade.setAttribute('width', (bladeHalf * 2).toFixed(1));
+        el.cone.setAttribute('points', '270,' + eyeY.toFixed(1) + ' ' + (270 - bladeHalf).toFixed(1) + ',48 ' + (270 + bladeHalf).toFixed(1) + ',48');
+        el.cone.setAttribute('fill', isOpt ? 'var(--cone-fill-opt)' : 'var(--cone-fill)');
+        el.rayL.setAttribute('y1', eyeY.toFixed(1));
+        el.rayL.setAttribute('x2', (270 - bladeHalf).toFixed(1));
+        el.rayR.setAttribute('y1', eyeY.toFixed(1));
+        el.rayR.setAttribute('x2', (270 + bladeHalf).toFixed(1));
+        el.angleText.setAttribute('y', Math.max(96, eyeY - 46).toFixed(1));
+        el.angleText.textContent = hfov.toFixed(1) + '°';
+        el.seat.setAttribute('transform', 'translate(0, ' + eyeY.toFixed(1) + ')');
+        el.distLabel.textContent = fmtDist(dist).toUpperCase();
+
+        syncEmbedSnippet();
+      }
+
+      el.modeTv.addEventListener('click', function () {
+        if (mode === 'tv') return;
+        mode = 'tv'; size = CFG.tv.defSize; dist = CFG.tv.defDist;
+        buildSizes(); render();
+      });
+      el.modeMon.addEventListener('click', function () {
+        if (mode === 'monitor') return;
+        mode = 'monitor'; size = CFG.monitor.defSize; dist = CFG.monitor.defDist;
+        buildSizes(); render();
+      });
+      el.unitM.addEventListener('click', function () { unit = 'metric'; render(); });
+      el.unitFt.addEventListener('click', function () { unit = 'imperial'; render(); });
+
+      el.sizeRail.addEventListener('click', function (e) {
+        var b = e.target.closest('.size-btn');
+        if (!b) return;
+        size = Number(b.getAttribute('data-sz'));
+        render();
+      });
+      el.distSlider.addEventListener('input', function () {
+        dist = Number(el.distSlider.value);
+        render();
+      });
+      el.snapBtn.addEventListener('click', function () {
+        var spec = getSpec();
+        var hyp = Math.sqrt(spec.arW * spec.arW + spec.arH * spec.arH);
+        var activeW = size * INCH_TO_M * (spec.arW / hyp);
+        var targetDeg = mode === 'monitor' ? 40 : 36;
+        var ideal = activeW / (2 * Math.tan((targetDeg * Math.PI) / 360));
+        var c = CFG[mode];
+        dist = Math.max(c.minDist, Math.min(c.maxDist, Math.round(ideal * (1 / c.step)) * c.step));
+        render();
+      });
+
+      if (el.genTheme) el.genTheme.addEventListener('change', syncEmbedSnippet);
+      if (el.genHeight) el.genHeight.addEventListener('change', syncEmbedSnippet);
+      if (el.copyEmbedBtn) {
+        el.copyEmbedBtn.addEventListener('click', function () {
+          if (el.embedCode && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(el.embedCode.value).catch(function () {});
+          }
+          el.copyEmbedBtn.textContent = 'Copied Embed Code ✓';
+          setTimeout(function () { el.copyEmbedBtn.textContent = 'Copy Embed HTML'; }, 1800);
+        });
+      }
+
+      buildSizes();
+      render();
+    })();
+  </script>
+</BaseLayout>

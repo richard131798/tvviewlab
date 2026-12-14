@@ -1,0 +1,580 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { TV_SIZES, PARTNER_URLS } from '../data/tv-specs';
+import { buildHreflang } from '../lib/i18n';
+
+const pageTitle = 'TV Wall-Mount Height Calculator: Eye-Level & VESA Math';
+const pageDescription =
+  'Calculate exact TV wall-mount center height, bottom bezel clearance, VESA bracket bolt height, and above-fireplace neck-tilt warning (>15° ergonomic redline) for 55" to 98" TVs.';
+const canonical = `${SITE.url}/wall-mount-height/`;
+const hreflangLinks = buildHreflang('/wall-mount-height/', '/ja/wall-mount-height/', '/de/wall-mount-height/');
+
+const mountFaqs = [
+  {
+    question: 'What is the universal eye-level height to mount a TV?',
+    answer:
+      'Align the exact vertical center of the television with your seated eye height, which averages 106 cm (42 in) from the floor on standard living-room sofas. Never measure purely from the bottom edge because a 55-inch screen and an 85-inch screen differ by 37.3 cm in total height.',
+  },
+  {
+    question: 'How high is too high when mounting a TV above a fireplace?',
+    answer:
+      'Any mounting height that forces an upward viewing angle greater than 15° from seated eyes to screen center crosses the ergonomic cervical strain redline. At 2.7 m (8.9 ft) seating distance, 15° caps maximum screen center at 178 cm (70 in); keeping tilt under 10° (153 cm center) is strongly recommended.',
+  },
+  {
+    question: 'Why is the VESA wall-plate bolt height not the same as screen center?',
+    answer:
+      'Modern OLED and ultra-thin Mini-LED chassis house their power supply and speaker bar in the lower third, shifting the VESA screw pattern 6 to 16 cm below the geometric screen center. Always measure your specific panel’s bottom-to-VESA distance before drilling.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'TVViewLab Wall-Mount & Eye-Level Height Calculator',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    url: canonical,
+    description: pageDescription,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Wall-Mount Height Calculator', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: mountFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} canonical={canonical} hreflangLinks={hreflangLinks} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-5xl px-5 sm:px-8 py-12 sm:py-16 space-y-14">
+    <!-- Front-Loaded Ergonomic Proof Masthead -->
+    <header class="space-y-5 pb-10 border-b" style="border-color:var(--hairline,var(--border))">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--muted)">
+        <a href="/" class="hover:underline">Studio</a>
+        <span>/</span>
+        <span style="color:var(--ink)">Wall-Mount Height Calculator</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.1]" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        TV Wall-Mount & Eye-Level Height Calculator
+      </h1>
+      <p class="max-w-3xl text-base sm:text-lg leading-relaxed" style="color:var(--ink)">
+        Ergonomic cervical sightline geometry follows <code class="px-1.5 py-0.5 text-sm" style="background:var(--surface-alt);font-family:var(--font-mono)">Tilt = arctan((H_center − H_eye) / D)</code>. Standard adult seated eye height sits at <strong style="color:var(--accent)">106 cm (42 in)</strong> from the floor; sustained upward gaze above <strong style="color:var(--accent)">15°</strong> induces cervical extension strain, and VESA mounting bolts sit 8 to 16 cm below screen center on modern bottom-weighted OLED and Mini-LED panels.
+      </p>
+      <div class="flex flex-wrap items-center gap-4 pt-1 text-xs" style="font-family:var(--font-mono);color:var(--muted)">
+        <span>NEUTRAL GAZE: 0° to +10°</span>
+        <span>·</span>
+        <span>NECK-STRAIN REDLINE: &gt;15°</span>
+        <span>·</span>
+        <a href="/?size=77&dist=2.7" class="underline font-semibold" style="color:var(--accent)">Open 1:1 Studio Simulator →</a>
+        <span>·</span>
+        <a href="/compare/65-vs-77-inch-tv/" class="underline" style="color:var(--ink)">Compare 65" vs 77"</a>
+        <span>·</span>
+        <a href="/sizes/" class="underline" style="color:var(--ink)">All TV Sizes</a>
+      </div>
+    </header>
+
+    <!-- Interactive Wall-Mount Workbench -->
+    <section aria-labelledby="calc-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <!-- Controls Panel -->
+      <div class="lg:col-span-5 p-6 border space-y-6" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="calc-heading" class="text-xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+            Room & Panel Inputs
+          </h2>
+          <div class="inline-flex border text-xs" style="border-color:var(--hairline,var(--border));font-family:var(--font-mono)">
+            <button type="button" id="wm-unit-cm" class="px-2.5 py-1 font-semibold cursor-pointer" style="background:var(--ink);color:var(--bg)">cm / m</button>
+            <button type="button" id="wm-unit-in" class="px-2.5 py-1 cursor-pointer" style="background:transparent;color:var(--muted)">in / ft</button>
+          </div>
+        </div>
+
+        <!-- Diagonal Selector -->
+        <div class="space-y-2">
+          <span class="text-[11px] uppercase tracking-widest block" style="font-family:var(--font-mono);color:var(--muted)">TV Diagonal Size</span>
+          <div class="grid grid-cols-5 gap-1.5" style="font-family:var(--font-mono)">
+            {TV_SIZES.map((s) => (
+              <button
+                type="button"
+                data-wm-diag={s.diagonal}
+                class="py-2 text-xs font-semibold border cursor-pointer transition-colors"
+                style={s.diagonal === 77
+                  ? 'background:var(--ink);color:var(--bg);border-color:var(--ink)'
+                  : 'background:var(--bg);color:var(--ink);border-color:var(--hairline,var(--border))'}
+              >
+                {s.diagonal}"
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Seated Eye Height -->
+        <div class="space-y-1.5">
+          <div class="flex items-baseline justify-between text-xs" style="font-family:var(--font-mono)">
+            <label for="wm-eye" class="uppercase tracking-wider" style="color:var(--muted)">Seated Eye Height</label>
+            <span id="wm-eye-out" class="font-semibold tabular-nums" style="color:var(--ink)">106 cm (41.7 in)</span>
+          </div>
+          <input id="wm-eye" type="range" min="90" max="125" step="1" value="106" class="w-full accent-[var(--accent)] cursor-pointer" />
+          <div class="flex justify-between text-[10px]" style="font-family:var(--font-mono);color:var(--muted)">
+            <span>Low lounge (90 cm)</span>
+            <span>Standard (106 cm)</span>
+            <span>High bar (125 cm)</span>
+          </div>
+        </div>
+
+        <!-- Sofa Distance -->
+        <div class="space-y-1.5">
+          <div class="flex items-baseline justify-between text-xs" style="font-family:var(--font-mono)">
+            <label for="wm-dist" class="uppercase tracking-wider" style="color:var(--muted)">Sofa Viewing Distance</label>
+            <span id="wm-dist-out" class="font-semibold tabular-nums" style="color:var(--ink)">2.70 m (8.9 ft)</span>
+          </div>
+          <input id="wm-dist" type="range" min="1.5" max="4.5" step="0.05" value="2.7" class="w-full accent-[var(--accent)] cursor-pointer" />
+        </div>
+
+        <!-- Above Fireplace Toggle -->
+        <div class="pt-4 border-t space-y-4" style="border-color:var(--hairline,var(--border))">
+          <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="text-xs font-semibold uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--ink)">
+              Mounting Above Fireplace / Mantel?
+            </span>
+            <input id="wm-fireplace" type="checkbox" class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+          </label>
+
+          <div id="wm-mantel-wrap" class="space-y-2 hidden">
+            <div class="flex items-baseline justify-between text-xs" style="font-family:var(--font-mono)">
+              <label for="wm-mantel" class="uppercase tracking-wider" style="color:var(--muted)">Mantel Top Height (+12 cm gap)</label>
+              <span id="wm-mantel-out" class="font-semibold tabular-nums" style="color:var(--ink)">130 cm (51.2 in)</span>
+            </div>
+            <input id="wm-mantel" type="range" min="100" max="160" step="2" value="130" class="w-full accent-[var(--accent)] cursor-pointer" />
+            <p class="text-[11px] leading-relaxed" style="color:var(--muted)">
+              Includes 12 cm (4.7 in) heat & Sonos Arc Ultra soundbar clearance between mantel shelf and bottom TV bezel.
+            </p>
+          </div>
+        </div>
+
+        <!-- Neck Tilt Warning Box -->
+        <div id="wm-status-box" class="p-4 border-l-2 space-y-1" style="background:var(--bg);border-color:var(--accent)">
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest font-semibold" style="font-family:var(--font-mono)">
+            <span id="wm-status-label" style="color:var(--accent)">ERGONOMIC PASS · 0.0° TILT</span>
+            <span id="wm-tilt-deg" class="tabular-nums">0.0°</span>
+          </div>
+          <p id="wm-status-note" class="text-xs leading-relaxed" style="color:var(--muted)">
+            Exact zero-strain eye-level alignment. Screen center matches seated gaze at 106 cm.
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Animated Side-Elevation SVG & Measurements -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="p-6 border space-y-4" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+          <div class="flex items-center justify-between gap-3 text-[11px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--muted)">
+            <span>Live Side-Elevation Architectural Section</span>
+            <span id="wm-svg-meta" class="whitespace-nowrap shrink-0">77" TV · VESA 400×400 mm</span>
+          </div>
+
+          <svg id="wm-svg" viewBox="0 0 560 320" class="w-full h-auto block" role="img" aria-label="Live side-elevation TV wall-mount height diagram showing seated eye level, sightline tilt angle, floor-to-center height, and VESA bracket bolts">
+            <rect x="0" y="0" width="560" height="320" fill="var(--bg)" />
+            <!-- Floor line (y = 285) -->
+            <line x1="24" y1="285" x2="536" y2="285" stroke="var(--ink)" stroke-width="1.5" />
+            <text x="30" y="302" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">FLOOR DATUM (0 cm)</text>
+            <!-- Wall vertical line (x = 460) -->
+            <line x1="460" y1="24" x2="460" y2="285" stroke="var(--ink)" stroke-width="2" />
+            <text x="466" y="38" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">WALL</text>
+
+            <!-- Sofa Silhouette (left side) -->
+            <rect x="52" y="238" width="96" height="47" fill="var(--surface-alt)" stroke="var(--ink)" stroke-width="1" />
+            <rect x="44" y="198" width="24" height="87" fill="var(--surface-alt)" stroke="var(--ink)" stroke-width="1" />
+            <!-- Seated Viewer Stylized Head & Eye Point -->
+            <circle id="svg-head" cx="92" cy="179" r="14" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2" />
+            <circle id="svg-eye" cx="104" cy="179" r="3" fill="var(--accent)" />
+            <text id="svg-eye-label" x="34" y="162" fill="var(--ink)" font-size="10" font-family="var(--font-mono)">Eye 106 cm</text>
+
+            <!-- Horizontal Eye-Level Datum Dashed Line -->
+            <line id="svg-eye-line" x1="104" y1="179" x2="460" y2="179" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4" />
+
+            <!-- Optional Fireplace Mantel Block -->
+            <g id="svg-fireplace-group" style="display:none">
+              <rect id="svg-mantel-box" x="424" y="155" width="36" height="130" fill="var(--surface-alt)" stroke="var(--ink)" stroke-width="1" />
+              <line id="svg-mantel-shelf" x1="416" y1="155" x2="460" y2="155" stroke="var(--ink)" stroke-width="2.5" />
+              <text id="svg-mantel-txt" x="410" y="220" text-anchor="end" fill="var(--muted)" font-size="9.5" font-family="var(--font-mono)">Mantel</text>
+            </g>
+
+            <!-- TV Cross-Section on Wall -->
+            <rect id="svg-tv-body" x="448" y="131" width="9" height="96" fill="var(--ink)" />
+            <!-- VESA Bracket Marker -->
+            <circle id="svg-vesa-dot" cx="460" cy="191" r="4" fill="var(--accent)" />
+            <!-- Screen Center Marker -->
+            <circle id="svg-center-dot" cx="448" cy="179" r="3.5" fill="var(--accent)" />
+
+            <!-- Sightline from Eye to TV Center -->
+            <line id="svg-sightline" x1="104" y1="179" x2="448" y2="179" stroke="var(--accent)" stroke-width="1.8" />
+            <text id="svg-angle-label" x="255" y="170" text-anchor="middle" fill="var(--accent)" font-size="11" font-family="var(--font-mono)" font-weight="700">0.0° gaze angle</text>
+
+            <!-- Dimension Callouts on Right of Wall -->
+            <text id="svg-top-txt" x="470" y="134" fill="var(--muted)" font-size="9.5" font-family="var(--font-mono)">Top 154 cm</text>
+            <text id="svg-ctr-txt" x="470" y="182" fill="var(--ink)" font-size="10" font-family="var(--font-mono)" font-weight="700">Ctr 106 cm</text>
+            <text id="svg-vesa-txt" x="470" y="196" fill="var(--accent)" font-size="9.5" font-family="var(--font-mono)">VESA 94 cm</text>
+            <text id="svg-bot-txt" x="470" y="230" fill="var(--muted)" font-size="9.5" font-family="var(--font-mono)">Bot 58 cm</text>
+
+            <!-- Distance Callout along Floor -->
+            <line x1="104" y1="272" x2="448" y2="272" stroke="var(--muted)" stroke-width="1" />
+            <text id="svg-dist-txt" x="276" y="267" text-anchor="middle" fill="var(--ink)" font-size="10" font-family="var(--font-mono)">Distance: 2.70 m (8.9 ft)</text>
+          </svg>
+        </div>
+
+        <!-- Exact Drill-Mark Telemetry Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 border divide-y sm:divide-y-0 sm:divide-x" style="background:var(--surface);border-color:var(--hairline,var(--border));font-family:var(--font-mono)">
+          <div class="p-4">
+            <div class="text-[10px] uppercase tracking-wider" style="color:var(--muted)">Screen Center</div>
+            <div id="out-center" class="text-lg font-semibold mt-1" style="color:var(--ink)">106.0 cm</div>
+            <div id="out-center-sub" class="text-[11px]" style="color:var(--muted)">41.7 in</div>
+          </div>
+          <div class="p-4">
+            <div class="text-[10px] uppercase tracking-wider" style="color:var(--muted)">Bottom Bezel</div>
+            <div id="out-bottom" class="text-lg font-semibold mt-1" style="color:var(--ink)">58.1 cm</div>
+            <div id="out-bottom-sub" class="text-[11px]" style="color:var(--muted)">22.9 in</div>
+          </div>
+          <div class="p-4">
+            <div class="text-[10px] uppercase tracking-wider" style="color:var(--muted)">VESA Plate Bolts</div>
+            <div id="out-vesa" class="text-lg font-semibold mt-1" style="color:var(--accent)">94.0 cm</div>
+            <div id="out-vesa-sub" class="text-[11px]" style="color:var(--muted)">37.0 in</div>
+          </div>
+          <div class="p-4">
+            <div class="text-[10px] uppercase tracking-wider" style="color:var(--muted)">Top Bezel Edge</div>
+            <div id="out-top" class="text-lg font-semibold mt-1" style="color:var(--ink)">153.9 cm</div>
+            <div id="out-top-sub" class="text-[11px]" style="color:var(--muted)">60.6 in</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 text-xs" style="font-family:var(--font-mono)">
+          <a id="wm-studio-link" href="/?size=77&dist=2.7" class="px-4 py-2.5 font-semibold uppercase tracking-wider" style="background:var(--ink);color:var(--bg)">
+            Verify Scale in 1:1 Studio →
+          </a>
+          <a href={PARTNER_URLS['sanus-mount']} target="_blank" rel="sponsored nofollow noopener" class="px-4 py-2.5 font-semibold uppercase tracking-wider border" style="border-color:var(--accent);color:var(--accent)">
+            Shop Sanus UL-Rated Mount →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete Eye-Level Mounting Reference Table (55"–98") -->
+    <section aria-labelledby="mount-ref-heading" class="space-y-5 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <h2 id="mount-ref-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Exact Eye-Level Wall-Mount Table (106 cm / 42" Seated Eye Datum)
+      </h2>
+      <div class="overflow-x-auto border" style="border-color:var(--hairline,var(--border));background:var(--surface)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs uppercase" style="border-color:var(--hairline,var(--border));background:var(--surface-alt);font-family:var(--font-mono);color:var(--muted)">
+              <th class="py-3 px-4">TV Size</th>
+              <th class="py-3 px-4">Panel Height</th>
+              <th class="py-3 px-4">Bottom Bezel</th>
+              <th class="py-3 px-4">VESA Bolt Center</th>
+              <th class="py-3 px-4">Top Bezel</th>
+              <th class="py-3 px-4">VESA & Stud Load</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--hairline,var(--border));font-family:var(--font-mono)">
+            {TV_SIZES.map((s) => {
+              const bot = Number((106 - s.heightCm / 2).toFixed(1));
+              const top = Number((106 + s.heightCm / 2).toFixed(1));
+              const vesa = Number((106 - s.vesaVerticalOffsetCm).toFixed(1));
+              return (
+                <tr>
+                  <td class="py-3 px-4 font-semibold"><a href={`/sizes/${s.slug}/`} class="underline" style="color:var(--accent)">{s.diagonal}" TV</a></td>
+                  <td class="py-3 px-4">{s.heightCm} cm ({s.heightIn}")</td>
+                  <td class="py-3 px-4">{bot} cm ({(bot / 2.54).toFixed(1)}")</td>
+                  <td class="py-3 px-4 font-semibold" style="color:var(--accent)">{vesa} cm ({(vesa / 2.54).toFixed(1)}")</td>
+                  <td class="py-3 px-4">{top} cm ({(top / 2.54).toFixed(1)}")</td>
+                  <td class="py-3 px-4 text-xs" style="color:var(--muted)">{s.vesaMm} mm · {s.typicalWeightKg} kg ({s.typicalWeightLb} lb)</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Mandatory Who Should Skip Callout -->
+    <section aria-labelledby="skip-mount-heading" class="p-6 sm:p-8 border space-y-4" style="background:var(--surface);border-color:var(--accent)">
+      <p class="text-[11px] uppercase tracking-[0.18em] font-semibold" style="font-family:var(--font-mono);color:var(--accent)">Who Should Skip High Fireplace Mounting or Drywall Anchors</p>
+      <h2 id="skip-mount-heading" class="text-xl sm:text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Three Wall-Mount Failures to Avoid Before Drilling
+      </h2>
+      <ul class="space-y-2.5 text-sm leading-relaxed list-disc pl-5" style="color:var(--ink)">
+        <li><strong>Do NOT mount a fixed bracket above a fireplace mantel taller than 130 cm (51 in) if your sofa sits under 3.0 m (10 ft):</strong> Upward neck tilt exceeds 18° to 24°. Either relocate the TV to an adjacent eye-level wall or install a pull-down articulating fireplace bracket.</li>
+        <li><strong>Do NOT hang any 65"+ television on drywall toggle bolts alone:</strong> A 34 kg (75 lb) 77-inch TV exerts dynamic shear and pull-out forces that rip unbacked gypsum board off the wall. Lag-bolt directly into at least two solid wood studs (three studs for 98").</li>
+        <li><strong>Do NOT block Sonos Arc Ultra upward Atmos drivers:</strong> Leave a minimum 10 to 12 cm (4 to 5 in) open vertical air gap between the top of a soundbar and the bottom bezel of the wall-mounted TV.</li>
+      </ul>
+    </section>
+
+    <!-- Mounting & Audio Pairing Cards -->
+    <section aria-labelledby="mount-gear-heading" class="space-y-5 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <h2 id="mount-gear-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Verified 2026 Mounting & Soundbar Clearance Hardware
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-6 border space-y-3" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+          <div class="text-xs uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--accent)">Heavy-Duty Structural Mount</div>
+          <h3 class="text-xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">Sanus UL-Listed Tilt & Full-Motion Mounts</h3>
+          <p class="text-sm leading-relaxed" style="color:var(--muted)">
+            Supports 42" to 98" panels up to 150 lb with post-install leveling screws and 7° to 12° downward tilt to cancel glare and reduce fireplace neck angle.
+          </p>
+          <p class="text-xs" style="color:var(--ink)"><strong>Skip if:</strong> You own an LG G4 MLA OLED and your studs align with its included zero-gap flush wall bracket.</p>
+          <div class="pt-2">
+            <a href={PARTNER_URLS['sanus-mount']} target="_blank" rel="sponsored nofollow noopener" class="inline-flex items-center px-4 py-2 text-xs font-semibold uppercase tracking-wider" style="background:var(--ink);color:var(--bg);font-family:var(--font-mono)">
+              Check Sanus Mount Specs →
+            </a>
+          </div>
+        </div>
+        <div class="p-6 border space-y-3" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+          <div class="text-xs uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--accent)">Proportional Acoustic Bar</div>
+          <h3 class="text-xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">Sonos Arc Ultra Soundbar (7.5 cm Tall)</h3>
+          <p class="text-sm leading-relaxed" style="color:var(--muted)">
+            Only 7.5 cm (2.95 in) high and 117.8 cm (46.4 in) wide, allowing eye-level 65" and 77" wall installs on a 40 cm credenza with 10+ cm clear Atmos headroom.
+          </p>
+          <p class="text-xs" style="color:var(--ink)"><strong>Skip if:</strong> Your credenza exceeds 60 cm tall and leaves zero clearance below a 58 cm bottom TV bezel.</p>
+          <div class="pt-2">
+            <a href={PARTNER_URLS['sonos-arc-ultra']} target="_blank" rel="sponsored nofollow noopener" class="inline-flex items-center px-4 py-2 text-xs font-semibold uppercase tracking-wider" style="background:var(--ink);color:var(--bg);font-family:var(--font-mono)">
+              Check Sonos Arc Ultra →
+            </a>
+          </div>
+        </div>
+      </div>
+      <p class="text-[11px]" style="color:var(--muted)">Affiliate disclosure: hardware links earn a commission at zero extra cost to you.</p>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="wm-faq-heading" class="space-y-5">
+      <h2 id="wm-faq-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Wall-Mount Height FAQs
+      </h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {mountFaqs.map((f) => (
+          <div class="py-4 space-y-1.5">
+            <h3 class="text-base font-semibold" style="color:var(--ink)">{f.question}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted)">{f.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+
+  <script is:inline define:vars={{ tvSpecs: TV_SIZES.map((s) => ({ diagonal: s.diagonal, heightCm: s.heightCm, vesaMm: s.vesaMm, vesaOffset: s.vesaVerticalOffsetCm })) }}>
+    (function () {
+      var eyeSlider = document.getElementById('wm-eye');
+      var distSlider = document.getElementById('wm-dist');
+      var fpToggle = document.getElementById('wm-fireplace');
+      var mantelWrap = document.getElementById('wm-mantel-wrap');
+      var mantelSlider = document.getElementById('wm-mantel');
+      var btnCm = document.getElementById('wm-unit-cm');
+      var btnIn = document.getElementById('wm-unit-in');
+      var diagBtns = document.querySelectorAll('[data-wm-diag]');
+
+      var state = { diag: 77, unit: 'cm' };
+      var floorY = 285;
+      var pxPerCm = 0.96; // 260 cm wall height fits cleanly inside 250px vertical span
+
+      function getSpec(d) {
+        return tvSpecs.find(function (s) { return s.diagonal === d; }) || tvSpecs[2];
+      }
+
+      function fmtLen(cm) {
+        var inch = cm / 2.54;
+        return state.unit === 'cm'
+          ? { main: cm.toFixed(1) + ' cm', sub: inch.toFixed(1) + ' in' }
+          : { main: inch.toFixed(1) + ' in', sub: cm.toFixed(1) + ' cm' };
+      }
+
+      function render() {
+        var spec = getSpec(state.diag);
+        var eyeCm = Number(eyeSlider.value);
+        var distM = Number(distSlider.value);
+        var distCm = distM * 100;
+        var isFp = Boolean(fpToggle && fpToggle.checked);
+        var mantelCm = Number(mantelSlider ? mantelSlider.value : 130);
+
+        if (mantelWrap) mantelWrap.classList.toggle('hidden', !isFp);
+
+        var centerCm = eyeCm;
+        var bottomCm = centerCm - spec.heightCm / 2;
+        if (isFp) {
+          var minBottom = mantelCm + 12; // 12 cm heat / soundbar clearance
+          if (bottomCm < minBottom) {
+            bottomCm = minBottom;
+            centerCm = bottomCm + spec.heightCm / 2;
+          }
+        }
+        var topCm = centerCm + spec.heightCm / 2;
+        var vesaCm = centerCm - spec.vesaOffset;
+        var tiltDeg = (Math.atan((centerCm - eyeCm) / distCm) * 180) / Math.PI;
+
+        // Readouts
+        var eyeOut = document.getElementById('wm-eye-out');
+        var distOut = document.getElementById('wm-dist-out');
+        var mantelOut = document.getElementById('wm-mantel-out');
+        if (eyeOut) eyeOut.textContent = state.unit === 'cm' ? eyeCm + ' cm (' + (eyeCm / 2.54).toFixed(1) + ' in)' : (eyeCm / 2.54).toFixed(1) + ' in (' + eyeCm + ' cm)';
+        if (distOut) distOut.textContent = state.unit === 'cm' ? distM.toFixed(2) + ' m (' + (distM / 0.3048).toFixed(1) + ' ft)' : (distM / 0.3048).toFixed(1) + ' ft (' + distM.toFixed(2) + ' m)';
+        if (mantelOut) mantelOut.textContent = state.unit === 'cm' ? mantelCm + ' cm (' + (mantelCm / 2.54).toFixed(1) + ' in)' : (mantelCm / 2.54).toFixed(1) + ' in (' + mantelCm + ' cm)';
+
+        var fCtr = fmtLen(centerCm);
+        var fBot = fmtLen(bottomCm);
+        var fTop = fmtLen(topCm);
+        var fVesa = fmtLen(vesaCm);
+        document.getElementById('out-center').textContent = fCtr.main;
+        document.getElementById('out-center-sub').textContent = fCtr.sub;
+        document.getElementById('out-bottom').textContent = fBot.main;
+        document.getElementById('out-bottom-sub').textContent = fBot.sub;
+        document.getElementById('out-vesa').textContent = fVesa.main;
+        document.getElementById('out-vesa-sub').textContent = fVesa.sub;
+        document.getElementById('out-top').textContent = fTop.main;
+        document.getElementById('out-top-sub').textContent = fTop.sub;
+        document.getElementById('wm-svg-meta').textContent = spec.diagonal + '" TV · VESA ' + spec.vesaMm + ' mm';
+        document.getElementById('wm-studio-link').setAttribute('href', '/?size=' + spec.diagonal + '&dist=' + distM.toFixed(2));
+
+        // Neck tilt ergonomics
+        var statusBox = document.getElementById('wm-status-box');
+        var statusLabel = document.getElementById('wm-status-label');
+        var tiltEl = document.getElementById('wm-tilt-deg');
+        var statusNote = document.getElementById('wm-status-note');
+        var isDanger = tiltDeg > 15;
+        var isWarn = tiltDeg > 10 && tiltDeg <= 15;
+        var strokeCol = isDanger ? '#B91C1C' : isWarn ? '#B45309' : 'var(--accent)';
+
+        if (tiltEl) tiltEl.textContent = (tiltDeg >= 0 ? '+' : '') + tiltDeg.toFixed(1) + '°';
+        if (statusBox) statusBox.style.borderColor = strokeCol;
+        if (statusLabel) {
+          statusLabel.style.color = strokeCol;
+          statusLabel.textContent = isDanger
+            ? 'NECK-STRAIN WARNING · EXCEEDS 15°'
+            : isWarn
+            ? 'ELEVATED CAUTION · 10°–15° TILT'
+            : 'ERGONOMIC PASS · NEUTRAL GAZE';
+        }
+        if (statusNote) {
+          if (isDanger) {
+            statusNote.textContent =
+              'Upward gaze hits +' + tiltDeg.toFixed(1) + '° (above the 15° cervical strain redline). Move this TV off the fireplace or install a pull-down drop mount + downward tilt.';
+          } else if (isWarn) {
+            statusNote.textContent =
+              'Upward angle is +' + tiltDeg.toFixed(1) + '°. Usable with a reclining sofa and a 7°–10° downward Sanus tilt mount, though lower eye-level mounting stays more comfortable.';
+          } else {
+            statusNote.textContent =
+              'Zero cervical strain (+' + tiltDeg.toFixed(1) + '°). Screen center aligns directly with your ' + eyeCm + ' cm seated eye line.';
+          }
+        }
+
+        // Update Live Side-Elevation SVG coordinates
+        var eyeY = Math.max(40, Math.min(240, floorY - eyeCm * pxPerCm));
+        var tvH = spec.heightCm * pxPerCm;
+        var tvBotY = Math.max(60, floorY - bottomCm * pxPerCm);
+        var tvTopY = Math.max(18, tvBotY - tvH);
+        var tvCtrY = tvTopY + tvH / 2;
+        var vesaY = Math.min(tvBotY - 4, floorY - vesaCm * pxPerCm);
+        var mantelTopY = floorY - mantelCm * pxPerCm;
+
+        document.getElementById('svg-head').setAttribute('cy', eyeY.toFixed(1));
+        document.getElementById('svg-eye').setAttribute('cy', eyeY.toFixed(1));
+        document.getElementById('svg-eye-label').setAttribute('y', (eyeY - 17).toFixed(1));
+        document.getElementById('svg-eye-label').textContent = 'Eye ' + Math.round(eyeCm) + ' cm';
+
+        document.getElementById('svg-eye-line').setAttribute('y1', eyeY.toFixed(1));
+        document.getElementById('svg-eye-line').setAttribute('y2', eyeY.toFixed(1));
+
+        var tvBody = document.getElementById('svg-tv-body');
+        tvBody.setAttribute('y', tvTopY.toFixed(1));
+        tvBody.setAttribute('height', tvH.toFixed(1));
+
+        document.getElementById('svg-center-dot').setAttribute('cy', tvCtrY.toFixed(1));
+        document.getElementById('svg-vesa-dot').setAttribute('cy', vesaY.toFixed(1));
+
+        var sight = document.getElementById('svg-sightline');
+        sight.setAttribute('y1', eyeY.toFixed(1));
+        sight.setAttribute('y2', tvCtrY.toFixed(1));
+        sight.setAttribute('stroke', strokeCol);
+
+        var angLbl = document.getElementById('svg-angle-label');
+        angLbl.setAttribute('y', (((eyeY + tvCtrY) / 2) - 8).toFixed(1));
+        angLbl.setAttribute('fill', strokeCol);
+        angLbl.textContent = (tiltDeg >= 0 ? '+' : '') + tiltDeg.toFixed(1) + '° sightline' + (isDanger ? ' (HIGH!)' : '');
+
+        document.getElementById('svg-top-txt').setAttribute('y', Math.max(26, tvTopY + 6).toFixed(1));
+        document.getElementById('svg-top-txt').textContent = 'Top ' + Math.round(topCm) + ' cm';
+        document.getElementById('svg-ctr-txt').setAttribute('y', tvCtrY.toFixed(1));
+        document.getElementById('svg-ctr-txt').textContent = 'Ctr ' + Math.round(centerCm) + ' cm';
+        document.getElementById('svg-vesa-txt').setAttribute('y', (vesaY + 12).toFixed(1));
+        document.getElementById('svg-vesa-txt').textContent = 'VESA ' + Math.round(vesaCm) + ' cm';
+        document.getElementById('svg-bot-txt').setAttribute('y', Math.min(280, tvBotY + 8).toFixed(1));
+        document.getElementById('svg-bot-txt').textContent = 'Bot ' + Math.round(bottomCm) + ' cm';
+        document.getElementById('svg-dist-txt').textContent = 'Distance: ' + distM.toFixed(2) + ' m (' + (distM / 0.3048).toFixed(1) + ' ft)';
+
+        var fpGrp = document.getElementById('svg-fireplace-group');
+        if (fpGrp) {
+          fpGrp.style.display = isFp ? 'block' : 'none';
+          if (isFp) {
+            var mBox = document.getElementById('svg-mantel-box');
+            var mShelf = document.getElementById('svg-mantel-shelf');
+            var mTxt = document.getElementById('svg-mantel-txt');
+            mBox.setAttribute('y', mantelTopY.toFixed(1));
+            mBox.setAttribute('height', Math.max(20, floorY - mantelTopY).toFixed(1));
+            mShelf.setAttribute('y1', mantelTopY.toFixed(1));
+            mShelf.setAttribute('y2', mantelTopY.toFixed(1));
+            mTxt.setAttribute('y', (mantelTopY + 16).toFixed(1));
+            mTxt.textContent = 'Mantel ' + mantelCm + ' cm';
+          }
+        }
+      }
+
+      diagBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.diag = Number(btn.getAttribute('data-wm-diag'));
+          diagBtns.forEach(function (b) {
+            var active = Number(b.getAttribute('data-wm-diag')) === state.diag;
+            b.style.background = active ? 'var(--ink)' : 'var(--bg)';
+            b.style.color = active ? 'var(--bg)' : 'var(--ink)';
+            b.style.borderColor = active ? 'var(--ink)' : 'var(--hairline,var(--border))';
+          });
+          render();
+        });
+      });
+
+      if (btnCm && btnIn) {
+        btnCm.addEventListener('click', function () {
+          state.unit = 'cm';
+          btnCm.style.background = 'var(--ink)';
+          btnCm.style.color = 'var(--bg)';
+          btnIn.style.background = 'transparent';
+          btnIn.style.color = 'var(--muted)';
+          render();
+        });
+        btnIn.addEventListener('click', function () {
+          state.unit = 'in';
+          btnIn.style.background = 'var(--ink)';
+          btnIn.style.color = 'var(--bg)';
+          btnCm.style.background = 'transparent';
+          btnCm.style.color = 'var(--muted)';
+          render();
+        });
+      }
+
+      [eyeSlider, distSlider, fpToggle, mantelSlider].forEach(function (el) {
+        if (!el) return;
+        el.addEventListener('input', render);
+        el.addEventListener('change', render);
+      });
+      render();
+    })();
+  </script>
+</BaseLayout>

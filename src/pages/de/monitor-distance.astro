@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LocalizedTvSimulator from '../../components/LocalizedTvSimulator.astro';
+import { PARTNER_URLS } from '../../data/tv-specs';
+import { buildCanonicalUrl, buildHreflang, MONITOR_SPECS } from '../../lib/i18n';
+
+const canonical = buildCanonicalUrl('/de/monitor-distance/');
+const hreflangLinks = buildHreflang('/monitor-distance/', '/ja/monitor-distance/', '/de/monitor-distance/');
+const pageTitle = 'Monitor-Sitzabstand-Rechner: Tischtiefe & PPI (24–49 Zoll)';
+const pageDescription =
+  'Berechnen Sie optimalen Monitor-Sitzabstand, Tischtiefe (50–100 cm), PPI & PPD-Schärfe für 24, 27, 32, 34 Zoll Ultrawide, 42 Zoll OLED & 49 Zoll.';
+
+const faqs = [
+  {
+    q: 'Reicht ein 60 cm tiefer Schreibtisch für einen 42-Zoll-OLED-Monitor?',
+    a: 'Nein. Abzüglich Standfuß bleiben nur rund 50 bis 55 cm Augen-zu-Glas-Abstand, wodurch ein 93 cm breites 42-Zoll-Panel über 80° Sichtfeld aufspannt und sofortige Augen- und Nackenermüdung verursacht. Für 42 Zoll benötigen Sie mindestens 80 cm Tischtiefe oder eine Wandmontage hinter dem Tisch.',
+  },
+  {
+    q: 'Was ist der ideale Sitzabstand für einen 34-Zoll-Ultrawide-Monitor?',
+    a: 'Halten Sie 70 bis 85 cm Abstand zu einem 34-Zoll-21:9-Ultrawide (79,7 cm Bildbreite). Damit bleibt das Sichtfeld im ergonomischen 50°-bis-58°-Korridor und 3440 Pixel Breite liefern über 60 PPD Textschärfe.',
+  },
+  {
+    q: 'Warum ist PPD auf dem Schreibtisch aussagekräftiger als reine PPI?',
+    a: 'PPI ignoriert Ihren Sitzabstand. Pixel pro Grad (PPD = horizontale Pixel / Sichtfeld) misst die reale Winkelauflösung auf Ihrer Netzhaut. Ein 32-Zoll-4K-Monitor bei 75 cm liefert 77 PPD — sichtbar schärfer als der Retina-Richtwert von 60 PPD.',
+  },
+  {
+    q: 'Wie viel Abstand gewinnt ein VESA-Monitorarm auf flachen Tischen?',
+    a: 'Originale Standfüße rücken das Display 16 bis 22 cm von der Hinterkante nach vorn. Ein stabiler Klemm-Monitorarm holt rund 10 cm Tischtiefe zurück — entscheidend auf 60 bis 65 cm tiefen Schreibtischen.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'TVViewLab Monitor- & Ultrawide-Sitzabstand-Rechner',
+    url: canonical,
+    inLanguage: 'de',
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any',
+    description: pageDescription,
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'TVViewLab Deutsch', item: buildCanonicalUrl('/de/') },
+      { '@type': 'ListItem', position: 2, name: 'Monitor-Sitzabstand', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonical={canonical}
+  lang="de"
+  hreflangLinks={hreflangLinks}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-5xl px-5 sm:px-8 py-10 sm:py-14 space-y-12">
+    <header class="space-y-4 border-b pb-8" style="border-color:var(--hairline);">
+      <nav aria-label="Brotkrümelnavigation" class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">
+        <a href="/de/" class="hover:underline">Simulator</a> / <span style="color:var(--ink);">Monitor-Sitzabstand</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-normal tracking-tight leading-[1.12]" style="color:var(--ink);">
+        Monitor-Sitzabstand &amp; Schreibtisch-Tiefe berechnen
+      </h1>
+      <p class="max-w-3xl text-sm sm:text-base leading-relaxed" style="color:var(--ink-2);">
+        Für ermüdungsfreies Arbeiten, Programmieren und Gaming am Schreibtisch begrenzen ergonomische Standards das horizontale Sichtfeld auf <strong style="color:var(--ink);">50° bis 58°</strong> bei mindestens <strong style="color:var(--ink);">60 PPD</strong> Textschärfe. Prüfen Sie Ihre reale Tischtiefe (50 bis 100 cm) samt Monitorarm-Gewinn für 24 bis 49 Zoll.
+      </p>
+    </header>
+
+    <!-- Interactive Monitor Distance Calculator -->
+    <LocalizedTvSimulator lang="de" initialDiagonal={34} mode="monitor" />
+
+    <!-- Monitor Matrix Table -->
+    <section aria-labelledby="de-mon-table" class="space-y-4">
+      <h2 id="de-mon-table" class="text-2xl font-normal" style="color:var(--ink);">24 bis 49 Zoll: Mindest-Tischtiefe, PPI &amp; Kaufgrenzen</h2>
+      <div class="overflow-x-auto border" style="background:var(--surface);border-color:var(--hairline);">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--hairline);font-family:var(--font-mono);color:var(--muted);">
+              <th class="py-3 px-4">Monitor-Format</th>
+              <th class="py-3 px-4">Bildbreite</th>
+              <th class="py-3 px-4">Auflösung &amp; PPI</th>
+              <th class="py-3 px-4">Min. Abstand</th>
+              <th class="py-3 px-4">Min. Tischtiefe</th>
+              <th class="py-3 px-4">Wann verzichten?</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--hairline);">
+            {MONITOR_SPECS.map((m) => (
+              <tr>
+                <td class="py-3 px-4 font-semibold whitespace-nowrap">{m.label.de}</td>
+                <td class="py-3 px-4 whitespace-nowrap" style="font-family:var(--font-mono);">{m.widthCm} cm</td>
+                <td class="py-3 px-4 whitespace-nowrap" style="font-family:var(--font-mono);">{m.pxW}×{m.pxH} · {m.ppi} PPI</td>
+                <td class="py-3 px-4 whitespace-nowrap" style="font-family:var(--font-mono);">{m.minEyeCm} cm</td>
+                <td class="py-3 px-4 font-semibold whitespace-nowrap" style="font-family:var(--font-mono);color:var(--accent);">{m.minDeskCm} cm</td>
+                <td class="py-3 px-4 text-xs" style="color:var(--ink-2);">{m.skipIf.de}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Hard Disqualifiers -->
+    <section aria-labelledby="de-mon-skip" class="p-6 sm:p-8 border-l-2 space-y-4" style="background:var(--surface);border-color:var(--accent);">
+      <h2 id="de-mon-skip" class="text-xl sm:text-2xl font-normal" style="color:var(--ink);">Wann Sie auf 42-Zoll-OLED oder 49-Zoll-Super-Ultrawide verzichten sollten</h2>
+      <ul class="space-y-2.5 text-sm leading-relaxed list-disc pl-5" style="color:var(--ink-2);">
+        <li><strong style="color:var(--ink);">Kein 42-Zoll-OLED auf 60-cm-Tischen:</strong> Ohne Wandmontage hinter der Tischplatte sinkt der Augenabstand auf ~52 cm (83° Sichtfeld), was Subpixel-Ränder sichtbar macht und den Nacken stark belastet. Wählen Sie stattdessen 32 Zoll 4K.</li>
+        <li><strong style="color:var(--ink);">Kein 49-Zoll-32:9-Monitor für häufiges Vollbild-Screensharing:</strong> Auf 14-Zoll-Laptops Ihrer Kollegen wird ein 5120×1440-Bildschirm unlesbar klein, sofern Sie keine virtuellen Teilbereiche nutzen.</li>
+        <li><strong style="color:var(--ink);">Keine ausladenden Original-Standfüße auf 63-cm-Arbeitsplatten:</strong> Ein VESA-Monitorarm spart sofort 10 cm Tischtiefe und bringt 32- bis 34-Zoll-Monitore sauber in die ergonomische 70-cm-Zone.</li>
+      </ul>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a href={`${PARTNER_URLS['lg-g4-oled']}&pos=de_mon_gear`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="px-4 py-2 text-xs font-semibold" style="background:var(--ink);color:var(--bg);font-family:var(--font-mono);">4K-OLED-Displays prüfen →</a>
+        <a href={`${PARTNER_URLS['sanus-mount']}&pos=de_mon_mount`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="px-4 py-2 text-xs font-semibold border" style="border-color:var(--hairline-strong);color:var(--ink);font-family:var(--font-mono);">VESA-Halterungen ansehen →</a>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="de-mon-faq" class="space-y-4">
+      <h2 id="de-mon-faq" class="text-2xl font-normal" style="color:var(--ink);">Häufige Fragen zu Monitor-Abstand &amp; Ergonomie</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline);">
+        {faqs.map((f) => (
+          <div class="py-4 space-y-1.5">
+            <h3 class="text-sm sm:text-base font-semibold" style="color:var(--ink);">{f.q}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--ink-2);">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

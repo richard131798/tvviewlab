@@ -1,0 +1,470 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { TV_SIZES, COMPARISONS, PARTNER_URLS } from '../../data/tv-specs';
+import { buildHreflang } from '../../lib/i18n';
+
+const pageTitle = 'TV Size Distance Matrix (55"–98"): 2026 Optical Specs';
+const pageDescription =
+  'Exact millimeter dimensions, THX 40° cinema distances, SMPTE 30° floors, 4K visual acuity limits, and VESA mounting specs for 55, 65, 77, 85, and 98-inch TVs.';
+const canonical = `${SITE.url}/sizes/`;
+const hreflangLinks = buildHreflang('/sizes/', '/ja/sizes/', '/de/sizes/');
+
+const directoryFaqs = [
+  {
+    question: 'What formula determines the ideal TV size for my room distance?',
+    answer:
+      'Use HFOV = 2 × arctan(W / 2D), where W is 16:9 panel width (0.8716 × diagonal) and D is eye-to-glass distance. Aim for 35° to 40° HFOV for 4K cinema (D ≈ 1.20 to 1.40 × diagonal) and never drop below 30° SMPTE (1.63 × diagonal).',
+  },
+  {
+    question: 'What is the most versatile TV size for an 8 to 10 foot living room?',
+    answer:
+      'A 77-inch 4K TV (170.5 × 95.9 cm) is the 2026 optical sweet spot for 8 to 10 foot seating: it delivers 38.5° HFOV at 8 ft, 34.6° at 9 ft, and stays inside the 9.8 ft 4K visual acuity ceiling.',
+  },
+  {
+    question: 'How much wider should my media console be than my TV?',
+    answer:
+      'Add at least 20 cm (8 in) to the TV panel width: 142 cm minimum for 55", 165 cm for 65", 190 cm for 77", 210 cm for 85", and 238 cm for 98". Keep console height between 40 and 55 cm so screen center stays near 106 cm seated eye level.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '2026 TV Size & Viewing Distance Optical Specifications',
+    description: pageDescription,
+    url: canonical,
+    numberOfItems: TV_SIZES.length,
+    itemListElement: TV_SIZES.map((s, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: s.label,
+      url: `${SITE.url}/sizes/${s.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'TV Sizes', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: directoryFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+
+const maxW = 217.0;
+const maxH = 122.0;
+const svgScale = 2.2;
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} canonical={canonical} hreflangLinks={hreflangLinks} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-5xl px-5 sm:px-8 py-12 sm:py-16 space-y-14">
+    <!-- Architectural Masthead & Front-Loaded Proof -->
+    <header class="space-y-5 pb-10 border-b" style="border-color:var(--hairline,var(--border))">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs tracking-wider uppercase" style="font-family:var(--font-mono);color:var(--muted)">
+        <a href="/" class="hover:underline">Studio</a>
+        <span>/</span>
+        <span style="color:var(--ink)">TV Size Matrix</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.1]" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        TV Size Viewing Distance Matrix (55" to 98")
+      </h1>
+      <p class="max-w-3xl text-base sm:text-lg leading-relaxed" style="color:var(--ink)">
+        Every panel specification below is derived directly from exact 16:9 trigonometry: <code class="px-1.5 py-0.5 text-sm" style="background:var(--surface-alt);font-family:var(--font-mono)">HFOV = 2 × arctan(W / 2D)</code>, audited against 2026 THX cinema (40°), SMPTE reference (30°), and 60 PPD 4K visual acuity benchmarks (32° 1080p cutoff). Panel width equals 0.8716 × diagonal in inches, giving exact millimeter envelopes from 1,218 mm (55") to 2,170 mm (98").
+      </p>
+      <div class="flex flex-wrap items-center gap-4 pt-2 text-xs" style="font-family:var(--font-mono);color:var(--muted)">
+        <span>AUDIT: 2026 OPTICAL STANDARD</span>
+        <span>·</span>
+        <span>CENTER DATUM: 106 cm (42 in)</span>
+        <span>·</span>
+        <a href="/?size=77&dist=2.7" class="underline font-semibold" style="color:var(--accent)">Open 1:1 Studio Simulator →</a>
+        <span>·</span>
+        <a href="/compare/" class="underline" style="color:var(--ink)">Size Comparisons</a>
+        <span>·</span>
+        <a href="/wall-mount-height/" class="underline" style="color:var(--ink)">Wall-Mount Height Calculator</a>
+      </div>
+    </header>
+
+    <!-- Live Interactive Room Distance Matcher -->
+    <section aria-labelledby="matcher-heading" class="space-y-6 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1">
+          <p class="text-[11px] uppercase tracking-[0.18em]" style="font-family:var(--font-mono);color:var(--muted)">Live Room Distance Matcher</p>
+          <h2 id="matcher-heading" class="text-2xl sm:text-3xl font-semibold tracking-tight" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+            Match Your Exact Sofa-to-Glass Distance
+          </h2>
+        </div>
+        <div class="inline-flex border text-xs" style="border-color:var(--hairline,var(--border));font-family:var(--font-mono)">
+          <button type="button" id="unit-ft" class="px-3 py-1.5 font-semibold cursor-pointer" style="background:var(--ink);color:var(--bg)">ft / in</button>
+          <button type="button" id="unit-m" class="px-3 py-1.5 cursor-pointer" style="background:transparent;color:var(--muted)">m / cm</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 space-y-5 p-6 border" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+          <div class="flex items-baseline justify-between">
+            <label for="room-dist-slider" class="text-xs uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--muted)">Eye-to-Screen Distance</label>
+            <span id="room-dist-readout" class="text-2xl font-semibold tabular-nums" style="font-family:var(--font-mono);color:var(--ink)">8.9 ft (2.70 m)</span>
+          </div>
+          <input
+            id="room-dist-slider"
+            type="range"
+            min="1.4"
+            max="4.4"
+            step="0.05"
+            value="2.7"
+            class="w-full accent-[var(--accent)] cursor-pointer"
+          />
+          <div class="flex justify-between text-[11px] tabular-nums" style="font-family:var(--font-mono);color:var(--muted)">
+            <span>4.6 ft (1.4 m)</span>
+            <span>8.9 ft (2.7 m)</span>
+            <span>14.4 ft (4.4 m)</span>
+          </div>
+          <div class="pt-4 border-t space-y-2" style="border-color:var(--hairline,var(--border))">
+            <div class="text-[11px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--muted)">Decisive Optical Pick</div>
+            <div id="room-best-pick" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--accent)">77-Inch 4K TV</div>
+            <p id="room-best-reason" class="text-sm leading-relaxed" style="color:var(--muted)">
+              Delivers 35.1° HFOV and 109 PPD at 8.9 ft, clearing both SMPTE 30° and the 4K visual acuity ceiling cleanly.
+            </p>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <a id="room-studio-link" href="/?size=77&dist=2.7" class="inline-flex items-center px-4 py-2 text-xs font-semibold uppercase tracking-wider" style="background:var(--ink);color:var(--bg);font-family:var(--font-mono)">
+                Open in 1:1 Studio →
+              </a>
+              <a id="room-size-link" href="/sizes/77-inch/" class="inline-flex items-center px-4 py-2 text-xs font-semibold uppercase tracking-wider border" style="border-color:var(--hairline,var(--border));color:var(--ink);font-family:var(--font-mono)">
+                Read 77" Spec Sheet
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1:1 Proportional Nested Envelope Diagram -->
+        <div class="lg:col-span-7 p-6 border space-y-4" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--muted)">
+            <span>1:1 Scaled Panel Footprint Comparison</span>
+            <span>Exact 16:9 Glass Envelope</span>
+          </div>
+          <svg viewBox="0 0 520 300" class="w-full h-auto block" role="img" aria-label="1:1 proportional size comparison of 55, 65, 77, 85, and 98 inch 16:9 television frames">
+            <rect x="0" y="0" width="520" height="300" fill="var(--bg)" />
+            {[...TV_SIZES].reverse().map((s, idx) => {
+              const w = Number((s.widthCm * svgScale).toFixed(1));
+              const h = Number((s.heightCm * svgScale).toFixed(1));
+              const x = 20;
+              const y = Number((282 - h).toFixed(1));
+              const isHighlight = s.diagonal === 77;
+              return (
+                <g data-svg-diag={s.diagonal}>
+                  <rect
+                    x={x}
+                    y={y}
+                    width={w}
+                    height={h}
+                    fill={isHighlight ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : 'transparent'}
+                    stroke={isHighlight ? 'var(--accent)' : 'var(--ink)'}
+                    stroke-width={isHighlight ? '1.8' : '1'}
+                    stroke-opacity={isHighlight ? '1' : String(0.32 + idx * 0.12)}
+                  />
+                  <text
+                    x={x + w - 6}
+                    y={y + 15}
+                    text-anchor="end"
+                    fill={isHighlight ? 'var(--accent)' : 'var(--ink)'}
+                    font-size="11"
+                    font-family="var(--font-mono)"
+                    font-weight={isHighlight ? '700' : '500'}
+                  >
+                    {s.diagonal}" ({s.widthCm}×{s.heightCm} cm)
+                  </text>
+                </g>
+              );
+            })}
+            <line x1="20" y1="282" x2="498" y2="282" stroke="var(--ink)" stroke-width="1.2" />
+            <text x="20" y="295" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">0 cm baseline</text>
+            <text x="498" y="295" text-anchor="end" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">217.0 cm (98" width)</text>
+          </svg>
+          <div id="room-live-bars" class="grid grid-cols-5 gap-2 pt-2 text-center text-xs" style="font-family:var(--font-mono)">
+            {TV_SIZES.map((s) => (
+              <a
+                href={`/sizes/${s.slug}/`}
+                data-bar-diag={s.diagonal}
+                class="block p-2 border transition-colors"
+                style={`border-color:var(--hairline,var(--border));color:var(--ink)`}
+              >
+                <div class="font-bold">{s.diagonal}"</div>
+                <div class="text-[11px] tabular-nums" data-bar-hfov={s.diagonal} style="color:var(--muted)">--°</div>
+                <div class="text-[10px]" data-bar-grade={s.diagonal} style="color:var(--muted)">--</div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complete Architectural Spec Table -->
+    <section aria-labelledby="matrix-table-heading" class="space-y-5 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <div class="space-y-1">
+        <p class="text-[11px] uppercase tracking-[0.18em]" style="font-family:var(--font-mono);color:var(--muted)">Complete 2026 Specification Ledger</p>
+        <h2 id="matrix-table-heading" class="text-2xl sm:text-3xl font-semibold tracking-tight" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+          Exact Dimensions, Optical Distances & Mounting Constraints
+        </h2>
+      </div>
+      <div class="overflow-x-auto border" style="border-color:var(--hairline,var(--border));background:var(--surface)">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="border-color:var(--hairline,var(--border));background:var(--surface-alt);font-family:var(--font-mono);color:var(--muted)">
+              <th class="py-3 px-4 font-semibold">Size</th>
+              <th class="py-3 px-4 font-semibold">Width × Height</th>
+              <th class="py-3 px-4 font-semibold">Area</th>
+              <th class="py-3 px-4 font-semibold">THX 40°</th>
+              <th class="py-3 px-4 font-semibold">SMPTE 30°</th>
+              <th class="py-3 px-4 font-semibold">4K Cutoff (32°)</th>
+              <th class="py-3 px-4 font-semibold">VESA / Weight</th>
+              <th class="py-3 px-4 font-semibold">Min Console</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--hairline,var(--border));font-family:var(--font-mono)">
+            {TV_SIZES.map((s) => (
+              <tr class="hover:bg-[var(--bg)] transition-colors">
+                <td class="py-3.5 px-4 font-semibold whitespace-nowrap">
+                  <a href={`/sizes/${s.slug}/`} class="underline" style="color:var(--accent)">{s.diagonal}" TV →</a>
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.widthCm} × {s.heightCm} cm<br /><span style="color:var(--muted)">{s.widthIn} × {s.heightIn} in</span></td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.areaSqIn.toLocaleString()} sq in<br /><span style="color:var(--muted)">{s.areaSqM} m²</span></td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.thxDistM} m<br /><span style="color:var(--muted)">{s.thxDistFt} ft</span></td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.smpteDistM} m<br /><span style="color:var(--muted)">{s.smpteDistFt} ft</span></td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.max4kAcuityM} m<br /><span style="color:var(--muted)">{s.max4kAcuityFt} ft</span></td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.vesaMm} mm<br /><span style="color:var(--muted)">{s.typicalWeightKg} kg ({s.typicalWeightLb} lb)</span></td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.consoleMinWidthCm} cm<br /><span style="color:var(--muted)">{s.consoleMinWidthIn} in</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Individual Size Index -->
+    <section aria-labelledby="profiles-heading" class="space-y-6 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <div class="space-y-1">
+        <p class="text-[11px] uppercase tracking-[0.18em]" style="font-family:var(--font-mono);color:var(--muted)">Architectural Profiles</p>
+        <h2 id="profiles-heading" class="text-2xl sm:text-3xl font-semibold tracking-tight" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+          Deep Optical Specs by Diagonal
+        </h2>
+      </div>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {TV_SIZES.map((s) => (
+          <div class="py-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+            <div class="md:col-span-3 space-y-1">
+              <div class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">{s.label}</div>
+              <div class="text-xs tabular-nums" style="font-family:var(--font-mono);color:var(--muted)">
+                {s.widthCm} × {s.heightCm} cm · {s.areaSqIn.toLocaleString()} sq in
+              </div>
+              <div class="text-xs tabular-nums" style="font-family:var(--font-mono);color:var(--accent)">
+                THX {s.thxDistFt} ft · SMPTE {s.smpteDistFt} ft
+              </div>
+            </div>
+            <div class="md:col-span-6 space-y-2">
+              <p class="text-sm leading-relaxed" style="color:var(--ink)">{s.roomVerdict}</p>
+              <p class="text-xs leading-relaxed" style="color:var(--muted)">
+                <strong style="color:var(--ink)">Skip trigger:</strong> {s.whoShouldSkip[0]}
+              </p>
+            </div>
+            <div class="md:col-span-3 flex flex-col gap-2 text-xs" style="font-family:var(--font-mono)">
+              <a href={`/sizes/${s.slug}/`} class="px-3.5 py-2 text-center font-semibold border hover:opacity-85" style="background:var(--ink);color:var(--bg);border-color:var(--ink)">
+                Full {s.diagonal}" Analysis →
+              </a>
+              <a href={`/?size=${s.diagonal}&dist=${s.studioDefaultDistM}`} class="px-3.5 py-2 text-center border hover:opacity-85" style="border-color:var(--hairline,var(--border));color:var(--ink)">
+                1:1 Studio ({s.studioDefaultDistM} m)
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Mandatory Who Should Skip Callout -->
+    <section aria-labelledby="skip-heading" class="p-6 sm:p-8 border space-y-4" style="background:var(--surface);border-color:var(--accent)">
+      <p class="text-[11px] uppercase tracking-[0.18em] font-semibold" style="font-family:var(--font-mono);color:var(--accent)">Who Should Skip Sizing by Guesswork</p>
+      <h2 id="skip-heading" class="text-xl sm:text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Three Concrete Mistakes That Ruin TV Scale Before Delivery
+      </h2>
+      <ul class="space-y-3 text-sm leading-relaxed list-disc pl-5" style="color:var(--ink)">
+        <li><strong>Do NOT buy a 55" or 65" TV for a 10-foot (3.05 m) sofa:</strong> At 10 feet, a 65-inch panel shrinks to 26.6° HFOV (below the 30° SMPTE floor and past the 8.2 ft 4K acuity limit). Buy 77" or 85" at 10 feet.</li>
+        <li><strong>Do NOT order an 85" or 98" display before measuring elevator and stairwell turns:</strong> An 85" shipping box spans 205 × 125 cm (62 kg) and a 98" box spans 238 × 142 cm (90+ kg). Both routinely fail narrow apartment turns.</li>
+        <li><strong>Do NOT pair a 77"+ TV with a standard 75 cm tall dresser:</strong> Placing a 95.9 cm tall screen on a tall cabinet lifts screen center to 125+ cm, pushing upward neck tilt past 15° at 2.5 m. Verify vertical geometry in our <a href="/wall-mount-height/" class="underline font-semibold" style="color:var(--accent)">Wall-Mount Height Calculator</a>.</li>
+      </ul>
+    </section>
+
+    <!-- Cross-Links & Hardware Shortcuts -->
+    <section aria-labelledby="links-heading" class="grid grid-cols-1 md:grid-cols-2 gap-8 pb-10 border-b" style="border-color:var(--hairline,var(--border))">
+      <div class="space-y-3">
+        <h2 id="links-heading" class="text-xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">Head-to-Head Optical Comparisons</h2>
+        <ul class="divide-y border-t border-b text-sm" style="border-color:var(--hairline,var(--border))">
+          {COMPARISONS.map((c) => (
+            <li class="py-3 flex items-center justify-between gap-3">
+              <a href={`/compare/${c.slug}/`} class="font-medium hover:underline" style="color:var(--ink)">{c.shortTitle}</a>
+              <span class="text-xs" style="font-family:var(--font-mono);color:var(--muted)">{c.areaGainPct ? `+${c.areaGainPct}% area` : 'Lux test'} →</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="space-y-3">
+        <h2 class="text-xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">Verified Reference Hardware (2026)</h2>
+        <ul class="divide-y border-t border-b text-sm" style="border-color:var(--hairline,var(--border))">
+          <li class="py-3 flex items-center justify-between gap-3">
+            <span>LG G4 MLA OLED (55"/65"/77")</span>
+            <a href={PARTNER_URLS['lg-g4-oled']} target="_blank" rel="sponsored nofollow noopener" class="text-xs font-semibold underline" style="font-family:var(--font-mono);color:var(--accent)">Check Price →</a>
+          </li>
+          <li class="py-3 flex items-center justify-between gap-3">
+            <span>Sony BRAVIA 9 Mini-LED (65"/75"/85")</span>
+            <a href={PARTNER_URLS['sony-bravia-xr']} target="_blank" rel="sponsored nofollow noopener" class="text-xs font-semibold underline" style="font-family:var(--font-mono);color:var(--accent)">Check Price →</a>
+          </li>
+          <li class="py-3 flex items-center justify-between gap-3">
+            <span>Samsung S95D Matte QD-OLED (55"/65"/77")</span>
+            <a href={PARTNER_URLS['samsung-s95d']} target="_blank" rel="sponsored nofollow noopener" class="text-xs font-semibold underline" style="font-family:var(--font-mono);color:var(--accent)">Check Price →</a>
+          </li>
+          <li class="py-3 flex items-center justify-between gap-3">
+            <span>Sanus Heavy-Duty VESA Wall Mounts</span>
+            <a href={PARTNER_URLS['sanus-mount']} target="_blank" rel="sponsored nofollow noopener" class="text-xs font-semibold underline" style="font-family:var(--font-mono);color:var(--accent)">Check Mounts →</a>
+          </li>
+        </ul>
+        <p class="text-[11px]" style="color:var(--muted)">Affiliate disclosure: outbound hardware links earn a commission at zero extra cost to you.</p>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="faq-heading" class="space-y-5">
+      <h2 id="faq-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">Frequently Asked Sizing Questions</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {directoryFaqs.map((f) => (
+          <div class="py-5 space-y-2">
+            <h3 class="text-base font-semibold" style="color:var(--ink)">{f.question}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted)">{f.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+
+  <script is:inline define:vars={{ sizesData: TV_SIZES.map((s) => ({ slug: s.slug, diagonal: s.diagonal, widthCm: s.widthCm, label: s.label })) }}>
+    (function () {
+      var slider = document.getElementById('room-dist-slider');
+      var readout = document.getElementById('room-dist-readout');
+      var bestPick = document.getElementById('room-best-pick');
+      var bestReason = document.getElementById('room-best-reason');
+      var studioLink = document.getElementById('room-studio-link');
+      var sizeLink = document.getElementById('room-size-link');
+      var btnFt = document.getElementById('unit-ft');
+      var btnM = document.getElementById('unit-m');
+      if (!slider) return;
+      var unit = 'ft';
+
+      function calcHfov(wCm, dM) {
+        return (2 * Math.atan(wCm / (2 * dM * 100)) * 180) / Math.PI;
+      }
+
+      function gradeHfov(deg) {
+        if (deg > 44) return 'Too close';
+        if (deg >= 36) return 'THX Cinema';
+        if (deg >= 31.5) return '4K Sweet Spot';
+        if (deg >= 29) return 'SMPTE Min';
+        return 'Too small';
+      }
+
+      function render() {
+        var dM = parseFloat(slider.value);
+        var dFt = dM / 0.3048;
+        if (readout) {
+          readout.textContent = unit === 'ft'
+            ? dFt.toFixed(1) + ' ft (' + dM.toFixed(2) + ' m)'
+            : dM.toFixed(2) + ' m (' + dFt.toFixed(1) + ' ft)';
+        }
+
+        var best = sizesData[0];
+        var bestScore = 999;
+        sizesData.forEach(function (s) {
+          var hfov = calcHfov(s.widthCm, dM);
+          var diff = Math.abs(hfov - 36.5);
+          if (hfov > 43.5) diff += 25;
+          if (diff < bestScore) {
+            bestScore = diff;
+            best = s;
+          }
+          var hfovEl = document.querySelector('[data-bar-hfov="' + s.diagonal + '"]');
+          var gradeEl = document.querySelector('[data-bar-grade="' + s.diagonal + '"]');
+          var boxEl = document.querySelector('[data-bar-diag="' + s.diagonal + '"]');
+          if (hfovEl) hfovEl.textContent = hfov.toFixed(1) + '°';
+          if (gradeEl) gradeEl.textContent = gradeHfov(hfov);
+          if (boxEl) {
+            boxEl.style.borderColor = 'var(--hairline,var(--border))';
+            boxEl.style.background = 'transparent';
+          }
+        });
+
+        var winBox = document.querySelector('[data-bar-diag="' + best.diagonal + '"]');
+        if (winBox) {
+          winBox.style.borderColor = 'var(--accent)';
+          winBox.style.background = 'color-mix(in srgb, var(--accent) 8%, transparent)';
+        }
+
+        document.querySelectorAll('[data-svg-diag]').forEach(function (g) {
+          var isWin = Number(g.getAttribute('data-svg-diag')) === best.diagonal;
+          var rect = g.querySelector('rect');
+          var text = g.querySelector('text');
+          if (rect) {
+            rect.setAttribute('stroke', isWin ? 'var(--accent)' : 'var(--ink)');
+            rect.setAttribute('stroke-width', isWin ? '2' : '1');
+            rect.setAttribute('fill', isWin ? 'color-mix(in srgb, var(--accent) 12%, transparent)' : 'transparent');
+          }
+          if (text) {
+            text.setAttribute('fill', isWin ? 'var(--accent)' : 'var(--ink)');
+          }
+        });
+
+        var winHfov = calcHfov(best.widthCm, dM);
+        var winPpd = Math.round(3840 / winHfov);
+        if (bestPick) bestPick.textContent = best.label;
+        if (bestReason) {
+          bestReason.textContent =
+            'At ' + dFt.toFixed(1) + ' ft (' + dM.toFixed(2) + ' m), ' + best.diagonal + '" delivers ' +
+            winHfov.toFixed(1) + '° HFOV (' + winPpd + ' PPD). ' +
+            (winHfov >= 32 ? 'Clears both SMPTE 30° and the 4K visual acuity threshold.' : 'Meets SMPTE framing; move seating closer for full 40° THX immersion.');
+        }
+        if (studioLink) studioLink.setAttribute('href', '/?size=' + best.diagonal + '&dist=' + dM.toFixed(2));
+        if (sizeLink) {
+          sizeLink.setAttribute('href', '/sizes/' + best.slug + '/');
+          sizeLink.textContent = 'Read ' + best.diagonal + '" Spec Sheet';
+        }
+      }
+
+      if (btnFt && btnM) {
+        btnFt.addEventListener('click', function () {
+          unit = 'ft';
+          btnFt.style.background = 'var(--ink)';
+          btnFt.style.color = 'var(--bg)';
+          btnM.style.background = 'transparent';
+          btnM.style.color = 'var(--muted)';
+          render();
+        });
+        btnM.addEventListener('click', function () {
+          unit = 'm';
+          btnM.style.background = 'var(--ink)';
+          btnM.style.color = 'var(--bg)';
+          btnFt.style.background = 'transparent';
+          btnFt.style.color = 'var(--muted)';
+          render();
+        });
+      }
+      slider.addEventListener('input', render);
+      render();
+    })();
+  </script>
+</BaseLayout>

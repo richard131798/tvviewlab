@@ -1,0 +1,613 @@
+---
+import crypto from 'node:crypto';
+import '../styles/global.css';
+import { SITE } from '../config/site';
+import NextStepStrip, { type NextStepItem } from '../components/NextStepStrip.astro';
+import { LAYOUT_COPY, type SiteLang } from '../lib/i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  lang?: string;
+  hreflangLinks?: { lang: string; href: string }[];
+  noindex?: boolean;
+  ogImage?: string;
+  pageType?: string;
+  chrome?: 'default' | 'immersive' | 'dock' | 'rail' | 'editorial';
+  nextSteps?: NextStepItem[];
+  hideNextSteps?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = `${SITE.name} — ${SITE.tagline}`,
+  description = SITE.description,
+  canonical,
+  lang,
+  hreflangLinks = [],
+  noindex = false,
+  ogImage = `${SITE.url}/og-cover.png`,
+  pageType,
+  chrome = ((SITE as any).chrome || 'editorial') as 'default' | 'immersive' | 'dock' | 'rail' | 'editorial',
+  nextSteps,
+  hideNextSteps = false,
+  jsonLd,
+} = Astro.props;
+
+const fullTitle = title.includes(SITE.name) || title.length > 48 ? title : `${title} | ${SITE.name}`;
+const rawDesc = String(description || SITE.description || '').replace(/\s+/g, ' ').trim();
+const safeDescription =
+  rawDesc.length > 158
+    ? rawDesc.slice(0, 157).replace(/\s+\S*$/, '').replace(/[,;:\s-]+$/, '') + '…'
+    : rawDesc;
+const cleanPathname = Astro.url.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '') || '/';
+const canonicalUrl = canonical || new URL(cleanPathname, SITE.url).toString();
+const siteLangRaw = (lang || (SITE as any).lang || 'en').toLowerCase();
+const siteLang: SiteLang = siteLangRaw === 'ja' || siteLangRaw === 'de' ? siteLangRaw : 'en';
+const layoutCopy = LAYOUT_COPY[siteLang];
+const googleFontsUrl = String((SITE as any).googleFontsUrl || '').trim();
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const anDomain = String(SITE.domain || '').trim().toLowerCase();
+const anSlug = String((SITE as any).slug || anDomain.split('.')[0] || '').trim();
+const anToken = `pk_${crypto.createHash('sha256').update(`an:${anDomain || anSlug}`).digest('hex').slice(0, 20)}`;
+
+const primaryNav = layoutCopy.primaryNav;
+const homeHref = siteLang === 'ja' ? '/ja/' : siteLang === 'de' ? '/de/' : '/';
+
+const toLocalHref = (href: string | undefined, fallback: string) => {
+  if (!href) return fallback;
+  try {
+    return new URL(href).pathname || fallback;
+  } catch {
+    return href.startsWith('/') ? href : fallback;
+  }
+};
+
+const langSwitchLinks: { code: SiteLang; label: string; href: string }[] = [
+  { code: 'en', label: 'EN', href: toLocalHref(hreflangLinks.find((h) => h.lang === 'en')?.href, '/') },
+  { code: 'ja', label: '日本語', href: toLocalHref(hreflangLinks.find((h) => h.lang === 'ja')?.href, '/ja/') },
+  { code: 'de', label: 'DE', href: toLocalHref(hreflangLinks.find((h) => h.lang === 'de')?.href, '/de/') },
+];
+
+const isCurrent = (href: string) => {
+  if (href === '/' || href === '/ja/' || href === '/de/') return cleanPathname === href;
+  return cleanPathname === href || cleanPathname.startsWith(href);
+};
+---
+
+<!doctype html>
+<html lang={siteLang} data-page-type={pageType} data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style is:inline>
+      html.is-embed header,
+      html.is-embed footer,
+      html.is-embed .embed-hide { display: none !important; }
+      html.is-embed main { padding-top: 0; padding-bottom: 0; }
+    </style>
+    <script is:inline>
+      (function () {
+        try {
+          var sp = new URLSearchParams(location.search);
+          if (sp.get('embed') === '1') {
+            document.documentElement.classList.add('is-embed');
+            if (!document.querySelector('meta[name="robots"]')) {
+              var rm = document.createElement('meta');
+              rm.name = 'robots';
+              rm.content = 'noindex, follow';
+              document.head.appendChild(rm);
+            }
+          }
+          var qt = sp.get('theme');
+          var saved = qt === 'noir' || qt === 'light' ? qt : (localStorage.getItem('tvviewlab_theme') || 'light');
+          if (saved === 'noir' || saved === 'light') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={safeDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    {hreflangLinks.map((hl) => (
+      <link rel="alternate" hreflang={hl.lang} href={hl.href} />
+    ))}
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    {googleFontsUrl && (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="stylesheet" href={googleFontsUrl} />
+      </>
+    )}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={safeDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={safeDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+    ))}
+    <script is:inline>
+      (function () {
+        try {
+          var REF_MAP = {
+            a: 'blog:writeas', b: 'backlink:dir', c: 'blog:github_gist', d: 'blog:devto', e: 'social:pixelfed', f: 'social:facebook', g: 'social:gumroad', h: 'blog:hashnode', i: 'video:instagram', j: 'social:lemmy', k: 'video:tiktok', l: 'social:linkedin', m: 'blog:medium', n: 'blog:buttondown', o: 'social:discord', p: 'social:pinterest', q: 'social:misskey', r: 'blog:telegraph', s: 'social:mastodon', t: 'social:tumblr', u: 'social:bluesky', v: 'video:pinterest', w: 'blog:wordpress', x: 'social:x', y: 'video:youtube', z: 'blog:ghost', tg: 'social:telegram', ss: 'blog:substack',
+            'chatgpt.com': 'seo:chatgpt', chatgpt: 'seo:chatgpt', 'perplexity.ai': 'seo:perplexity', perplexity: 'seo:perplexity',
+            'claude.ai': 'seo:claude', claude: 'seo:claude', 'gemini.google.com': 'seo:gemini', gemini: 'seo:gemini',
+            'copilot.microsoft.com': 'seo:copilot', copilot: 'seo:copilot',
+            devto: 'blog:devto', hn: 'blog:hashnode', hashnode: 'blog:hashnode', wp: 'blog:wordpress', wordpress: 'blog:wordpress', md: 'blog:medium', medium: 'blog:medium', substack: 'blog:substack', telegraph: 'blog:telegraph', gist: 'blog:github_gist', writeas: 'blog:writeas', ghost: 'blog:ghost', buttondown: 'blog:buttondown', quora: 'blog:quora', blog: 'blog:other',
+            pin: 'social:pinterest', fb: 'social:facebook', facebook: 'social:facebook', pinterest: 'social:pinterest', tb: 'social:tumblr', tumblr: 'social:tumblr', mstd: 'social:mastodon', mastodon: 'social:mastodon', bsky: 'social:bluesky', bluesky: 'social:bluesky', telegram: 'social:telegram', gm: 'social:gumroad', gumroad: 'social:gumroad', li: 'social:linkedin', linkedin: 'social:linkedin', discord: 'social:discord', lemmy: 'social:lemmy', pixelfed: 'social:pixelfed', misskey: 'social:misskey', xcom: 'social:x', twitter: 'social:x', reddit: 'social:reddit', hackernews: 'social:hackernews', social: 'social:other',
+            yt: 'video:youtube', youtube: 'video:youtube', tt: 'video:tiktok', tiktok: 'video:tiktok', ig: 'video:instagram', instagram: 'video:instagram', pinv: 'video:pinterest', video: 'video:other',
+            backlink: 'backlink:dir', producthunt: 'backlink:producthunt', ph: 'backlink:producthunt', saashub: 'backlink:saashub', alternativeto: 'backlink:alternativeto', uneed: 'backlink:uneed', gravatar: 'backlink:gravatar'
+          };
+          var isNewSession = false;
+          var sid = '';
+          try {
+            sid = sessionStorage.getItem('_sid') || '';
+            if (!sid || sid.length < 6) {
+              isNewSession = true;
+              sid = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 10);
+              sessionStorage.setItem('_sid', sid);
+            }
+          } catch (e) {
+            isNewSession = true;
+            sid = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 10);
+          }
+          window.__sid = sid;
+          var lp = location.pathname;
+          try {
+            var storedLp = sessionStorage.getItem('_lp') || '';
+            if (!storedLp) { sessionStorage.setItem('_lp', lp.slice(0, 100)); }
+            else { lp = storedLp; }
+          } catch (e) {}
+          window.__lp = lp;
+          var u = new URL(location.href);
+          var rawRefParam = (u.searchParams.get('r') || u.searchParams.get('ref') || u.searchParams.get('utm_source') || '').toLowerCase().trim();
+          var extRef = '';
+          if (document.referrer) {
+            try {
+              var ru = new URL(document.referrer);
+              var rHost = ru.hostname.toLowerCase().replace(/^www\./, '');
+              var ownH = location.hostname.toLowerCase().replace(/^www\./, '');
+              if (rHost && rHost !== ownH && rHost !== 'localhost' && rHost !== '127.0.0.1') {
+                extRef = document.referrer.slice(0, 140);
+              }
+            } catch (e) {}
+          }
+          var classifyExt = function (refUrl, landingPath) {
+            try {
+              var rh = new URL(refUrl).hostname.toLowerCase().replace(/^www\./, '');
+              if (/(google\.|bing\.com|duckduckgo\.com|yahoo\.com|yandex\.|baidu\.com|chatgpt\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|search\.brave\.com|ecosia\.org|kagi\.com)/.test(rh)) return 'seo:' + rh + '|lp:' + landingPath;
+              if (/(dev\.to|hashnode\.com|medium\.com|wordpress\.com|substack\.com|telegra\.ph|gist\.github\.com|write\.as|quora\.com)/.test(rh)) return 'blog:' + rh + '|lp:' + landingPath;
+              if (/(youtube\.com|youtu\.be|tiktok\.com|instagram\.com)/.test(rh)) return 'video:' + rh + '|lp:' + landingPath;
+              if (/(pinterest\.|pin\.it|tumblr\.com|mastodon|bsky\.app|gumroad\.com|t\.me|telegram|twitter\.com|x\.com|t\.co|reddit\.com|redd\.it|facebook\.com|fb\.me|linkedin\.com|lnkd\.in|news\.ycombinator\.com)/.test(rh)) return 'social:' + rh + '|lp:' + landingPath;
+              return 'backlink:' + rh + '|lp:' + landingPath;
+            } catch (e) { return ''; }
+          };
+          var attr = '';
+          if (rawRefParam) {
+            var m = rawRefParam.match(/^([a-z]{1,2})(\d+)$/) || rawRefParam.match(/^([a-z0-9_.-]+?)(?:-([a-z0-9]+))?$/);
+            var baseKey = REF_MAP[rawRefParam] ? rawRefParam : (m ? m[1] : rawRefParam);
+            var postTag = !REF_MAP[rawRefParam] && m && m[2] ? ('#' + m[2]) : '';
+            var mapped = REF_MAP[baseKey] || ('social:' + baseKey.slice(0, 20));
+            attr = mapped + postTag + '|lp:' + lp;
+            try { localStorage.setItem('_ref', attr.slice(0, 195)); localStorage.setItem('_ref_exp', String(Date.now() + 14 * 86400000)); } catch (e) {}
+            try { sessionStorage.setItem('_ref', attr.slice(0, 195)); } catch (e) {}
+            u.searchParams.delete('r'); u.searchParams.delete('ref'); u.searchParams.delete('utm_source'); u.searchParams.delete('utm_medium'); u.searchParams.delete('utm_campaign');
+            history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + (u.hash || ''));
+          } else {
+            try { var exp = Number(localStorage.getItem('_ref_exp') || 0); if (exp && Date.now() < exp) attr = localStorage.getItem('_ref') || ''; } catch (e) {}
+            if (!attr) { try { attr = sessionStorage.getItem('_ref') || ''; } catch (e) {} }
+            if (extRef && (!attr || isNewSession)) {
+              var nextAttr = classifyExt(extRef, lp);
+              if (nextAttr) {
+                attr = nextAttr;
+                try { localStorage.setItem('_ref', attr.slice(0, 195)); localStorage.setItem('_ref_exp', String(Date.now() + 14 * 86400000)); } catch (e) {}
+                try { sessionStorage.setItem('_ref', attr.slice(0, 195)); } catch (e) {}
+              }
+            }
+          }
+          window.__ref = attr;
+          var qaFlag = u.searchParams.get('qa');
+          if (qaFlag === '1' || qaFlag === '0') {
+            try {
+              if (qaFlag === '1') localStorage.setItem('_adm', '1');
+              else localStorage.removeItem('_adm');
+            } catch (e) {}
+            u.searchParams.delete('qa');
+            history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + (u.hash || ''));
+          }
+          var isAdm = false;
+          try { isAdm = localStorage.getItem('_adm') === '1'; } catch (e) {}
+          window.__isAdm = isAdm;
+          var patchGoLink = function (ev) {
+            try {
+              var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="/api/go"]') : null;
+              if (!a) return;
+              var gu = new URL(a.getAttribute('href'), location.origin);
+              if (sid && !gu.searchParams.get('sid')) gu.searchParams.set('sid', sid);
+              if (attr && !gu.searchParams.get('attr')) gu.searchParams.set('attr', attr);
+              if (isAdm) gu.searchParams.set('adm', '1');
+              a.setAttribute('href', gu.pathname + gu.search);
+            } catch (e) {}
+          };
+          ['pointerdown', 'focusin', 'auxclick', 'click'].forEach(function (t) {
+            document.addEventListener(t, patchGoLink, true);
+          });
+          if (window.fetch) {
+            var origFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+              try {
+                var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+                if (urlStr.indexOf('/api/track') !== -1) {
+                  if (isAdm) {
+                    return Promise.resolve(new Response('{"ok":true,"skipped":"admin"}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                  }
+                  if (init && typeof init.body === 'string') {
+                    var obj = JSON.parse(init.body);
+                    var changed = false;
+                    var fallbackRef = attr || (lp ? ('direct|lp:' + lp) : '');
+                    if (!obj.referrer && fallbackRef) { obj.referrer = fallbackRef; changed = true; }
+                    if (!obj.sid && sid) { obj.sid = sid; changed = true; }
+                    if (changed) init = Object.assign({}, init, { body: JSON.stringify(obj) });
+                  }
+                } else if ((urlStr.indexOf('/api/unlock') !== -1 || urlStr.indexOf('/api/submit') !== -1) && init && typeof init.body === 'string') {
+                  var uObj = JSON.parse(init.body);
+                  var uChanged = false;
+                  if (!uObj.referrer && attr) { uObj.referrer = attr; uChanged = true; }
+                  if (!uObj.sid && sid) { uObj.sid = sid; uChanged = true; }
+                  if (uChanged) init = Object.assign({}, init, { body: JSON.stringify(uObj) });
+                }
+              } catch (e) {}
+              return origFetch(input, init);
+            };
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen antialiased flex flex-col">
+    {chrome === 'immersive' ? (
+      <slot name="hud" />
+    ) : (
+      <header class="ql-topbar">
+        <div class="ql-topbar-inner">
+          <a href={homeHref} class="ql-brand" aria-label={layoutCopy.homeAria}>
+            <span class="ql-brand-dot" aria-hidden="true"></span>
+            <span class="ql-brand-name">{SITE.name}</span>
+            <span class="ql-brand-sep" aria-hidden="true"></span>
+            <span class="ql-brand-sub">{layoutCopy.brandSub}</span>
+          </a>
+
+          <nav aria-label={layoutCopy.navAria} class="ql-nav-links">
+            {primaryNav.map(([label, href]) => (
+              <a href={href} class="ql-nav-link" aria-current={isCurrent(href) ? 'page' : undefined}>
+                {label}
+              </a>
+            ))}
+          </nav>
+
+          <div class="ql-topbar-right">
+            <nav aria-label={layoutCopy.langSwitchAria} class="ql-lang-switch">
+              {langSwitchLinks.map((item, i) => (
+                <>
+                  {i > 0 && <span class="ql-lang-sep" aria-hidden="true">·</span>}
+                  <a href={item.href} hreflang={item.code} aria-current={siteLang === item.code ? 'true' : undefined}>
+                    {item.label}
+                  </a>
+                </>
+              ))}
+            </nav>
+
+            <button
+              class="light-switch"
+              id="globalThemeToggle"
+              type="button"
+              aria-label={layoutCopy.themeAria}
+            >
+              <span class="light-orb" aria-hidden="true"></span>
+              <span id="globalThemeLabel">{layoutCopy.themeLight}</span>
+            </button>
+
+            <details class="ql-mobile-menu">
+              <summary class="ql-mobile-trigger" aria-label={layoutCopy.menuAria}>{layoutCopy.menuLabel}</summary>
+              <div class="ql-mobile-panel">
+                {primaryNav.map(([label, href]) => (
+                  <a href={href}>{label}</a>
+                ))}
+                {layoutCopy.mobileExtraLinks.map(([label, href]) => (
+                  <a href={href}>{label}</a>
+                ))}
+              </div>
+            </details>
+          </div>
+        </div>
+      </header>
+    )}
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <NextStepStrip items={nextSteps} lang={siteLang} hide={hideNextSteps || chrome === 'immersive' || pageType === '404'} />
+
+    <footer class="ql-footer">
+      <div class="ql-footer-inner">
+        <div class="ql-footer-top">
+          <div class="ql-brand">
+            <span class="ql-brand-dot" aria-hidden="true"></span>
+            <span class="ql-brand-name">{SITE.name}</span>
+            <span class="ql-brand-sep" aria-hidden="true"></span>
+            <span class="ql-brand-sub">{layoutCopy.footerSub}</span>
+          </div>
+          <nav aria-label={layoutCopy.footerNavAria} class="ql-footer-links">
+            {layoutCopy.footerLinks.map(([label, href]) => (
+              <a href={href}>{label}</a>
+            ))}
+          </nav>
+        </div>
+
+        <div class="ql-footer-disclosure">
+          <span>{layoutCopy.disclosure}</span>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <nav aria-label={layoutCopy.langSwitchAria} class="ql-lang-switch">
+              {langSwitchLinks.map((item, i) => (
+                <>
+                  {i > 0 && <span class="ql-lang-sep" aria-hidden="true">·</span>}
+                  <a href={item.href} hreflang={item.code} aria-current={siteLang === item.code ? 'true' : undefined}>
+                    {item.label}
+                  </a>
+                </>
+              ))}
+            </nav>
+            <span class="mono" style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;">
+              © {SITE.year} {SITE.name} · {layoutCopy.copyrightSuffix}
+            </span>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline define:vars={{ lightLabel: layoutCopy.themeLight, noirLabel: layoutCopy.themeNoir }}>
+      (function () {
+        var btn = document.getElementById('globalThemeToggle');
+        var lbl = document.getElementById('globalThemeLabel');
+        function syncThemeLabel(t) {
+          if (lbl) lbl.textContent = t === 'noir' ? noirLabel : lightLabel;
+        }
+        var curr = document.documentElement.getAttribute('data-theme') || 'light';
+        syncThemeLabel(curr);
+        if (btn) {
+          btn.addEventListener('click', function () {
+            var next = document.documentElement.getAttribute('data-theme') === 'noir' ? 'light' : 'noir';
+            document.documentElement.setAttribute('data-theme', next);
+            try { localStorage.setItem('tvviewlab_theme', next); } catch (e) {}
+            syncThemeLabel(next);
+            window.dispatchEvent(new CustomEvent('tvviewlab:themechange', { detail: { theme: next } }));
+          });
+        }
+        window.addEventListener('tvviewlab:themechange', function (ev) {
+          var t = ev && ev.detail && ev.detail.theme ? ev.detail.theme : document.documentElement.getAttribute('data-theme');
+          syncThemeLabel(t || 'light');
+        });
+      })();
+    </script>
+
+    <script is:inline>
+      (function () {
+        var isQa = location.search.indexOf('qa=1') !== -1;
+        try { if (localStorage.getItem('_adm') === '1') isQa = true; } catch (e) {}
+        if (!isQa && !location.pathname.startsWith('/admin') && document.documentElement.dataset.pageType !== '404') {
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ type: 'pageview', path: location.pathname, referrer: window.__ref || '' }),
+          }).catch(function () {});
+          var fireToolInteract = function (ev) {
+            try {
+              if (sessionStorage.getItem('_ev_tool')) return;
+              var el = ev && ev.target;
+              if (!el || !el.closest) return;
+              if (!el.closest('main')) return;
+              var tag = (el.tagName || '').toLowerCase();
+              if (tag !== 'input' && tag !== 'select' && tag !== 'textarea') return;
+              if ((el.type || '').toLowerCase() === 'search') return;
+              sessionStorage.setItem('_ev_tool', '1');
+              fetch('/api/track', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                keepalive: true,
+                body: JSON.stringify({ type: 'tool_interact', path: location.pathname, meta: el.name || el.id || tag }),
+              }).catch(function () {});
+            } catch (e) {}
+          };
+          document.addEventListener('change', fireToolInteract, true);
+          document.addEventListener('input', fireToolInteract, true);
+        }
+        window.addEventListener('error', function (e) {
+          try {
+            if (sessionStorage.getItem('_ev_err')) return;
+            sessionStorage.setItem('_ev_err', '1');
+          } catch (err) {}
+          fetch('/api/track', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ type: 'js_error', path: location.pathname, meta: String((e && e.message) || 'error').slice(0, 140) }),
+          }).catch(function () {});
+        });
+      })();
+    </script>
+    <script is:inline data-m="1" define:vars={{ anToken, anSlug, anDomain }}>
+      (function () {
+        try {
+          if (window.__anBooted) return;
+          if (location.pathname.indexOf('/admin') === 0 || navigator.webdriver) return;
+          if (location.search.indexOf('qa=1') !== -1) return;
+          try { if (localStorage.getItem('_adm') === '1') return; } catch (e) {}
+          window.__anBooted = 1;
+          var loaded = false, capQ = [], lastCkTs = 0, lastTcTs = 0;
+          function cap(ev, props, opts) {
+            var p = props || {};
+            p.site_slug = anSlug;
+            p.site_domain = anDomain;
+            if (!loaded && (ev === 'checkout_click' || ev === 'tool_complete' || ev === 'unlock_success' || ev === 'outbound_cta')) initM();
+            if (window.posthog && typeof window.posthog.capture === 'function') window.posthog.capture(ev, p, opts);
+            else if (capQ.length < 40) capQ.push([ev, p, opts]);
+          }
+          function emitCk(props) { var n = Date.now(); if (n - lastCkTs < 1500) return; lastCkTs = n; cap('checkout_click', props, { send_instantly: true }); }
+          function emitTc(props) { var n = Date.now(); if (n - lastTcTs < 1500) return; lastTcTs = n; cap('tool_complete', props, { send_instantly: true }); }
+          window.__cap = cap;
+          function initM() {
+            if (loaded) return; loaded = true;
+            !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing reset isFeatureEnabled getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey identify setPersonProperties".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+            window.posthog.init(anToken, {
+              api_host: '/api/m',
+              api_transport: 'fetch',
+              person_profiles: 'identified_only',
+              disable_compression: true,
+              autocapture: true,
+              capture_pageview: true,
+              capture_pageleave: true,
+              capture_dead_clicks: true,
+              capture_performance: { web_vitals: true },
+              disable_session_recording: true,
+              loaded: function (ph) {
+                ph.register({ site_slug: anSlug, site_domain: anDomain });
+                if (window.__sid) ph.register({ sid: window.__sid });
+                if (window.__lp) ph.register({ landing_path: window.__lp });
+                if (window.__ref) ph.register({ ref_attr: window.__ref });
+                for (var i = 0; i < capQ.length; i++) ph.capture(capQ[i][0], capQ[i][1], capQ[i][2]);
+                capQ = [];
+              },
+            });
+          }
+          ['scroll', 'pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, initM, { once: true, passive: true }); });
+          setTimeout(initM, 1500);
+          var fTouched = {}, fEdits = {}, lastField = '', firstFocusTs = 0, firstHesMs = -1, inputCount = 0, tabSw = 0, maxScr = 0, summarySent = false;
+          var secDwell = {}, secVis = {};
+          function fldName(el) { return (el.name || el.id || el.getAttribute('aria-label') || el.placeholder || el.type || 'field').toString().trim().slice(0, 48); }
+          document.addEventListener('copy', function () {
+            try {
+              var s = (window.getSelection ? String(window.getSelection()) : '').trim();
+              if (s.length >= 3) {
+                var priv = /\/(editor|builder|studio|maker|calculator|checker|app|form)\b/i.test(location.pathname) || Object.keys(fTouched).length > 0;
+                cap('text_copy', priv ? { len: s.length, path: location.pathname } : { len: s.length, sample: s.slice(0, 80), path: location.pathname });
+              }
+            } catch (e) {}
+          }, true);
+          function onTrackRaw(raw) {
+            try {
+              if (typeof raw !== 'string' || !raw) return;
+              var d = JSON.parse(raw);
+              var t = String(d && d.type || '').trim();
+              if (!t || t === 'pageview' || t === 'not_found' || t === 'js_error') return;
+              var m = t === 'feedback' ? '' : String(d.meta || '').replace(/\S+@\S+\.\S+/g, '[redacted]').slice(0, 80);
+              var pth = String(d.path || location.pathname).slice(0, 120);
+              var base = { path: pth, meta: m, fields_touched: Object.keys(fTouched).length, last_field: lastField };
+              var isOut = /^(checkout_click|payment_return|unlock_success|lead_quote_click)$/i.test(t);
+              cap(t, base, isOut ? { send_instantly: true } : undefined);
+              if (t === 'checkout_click') emitCk({ source: 'api_track', path: pth, meta: m, fields_touched: base.fields_touched, last_field: lastField });
+              else if (/^(tool_complete|preview_download|print_download|story_card_download|generate_pdf|pdf_download|pdf_export|chart_generated|check_fit|calculate|download_pdf|preview_pdf|draft_download|lead_quote_click)$/i.test(t)) emitTc({ source_event: t, path: pth, meta: m, fields_touched: base.fields_touched, last_field: lastField });
+              else if (t === 'unlock_success') cap('unlock_success', { path: pth, meta: m }, { send_instantly: true });
+            } catch (e) {}
+          }
+          if (window.fetch && !window.__anFetchTap) {
+            window.__anFetchTap = 1;
+            var _of = window.fetch;
+            window.fetch = function (a, b) {
+              try {
+                var u = typeof a === 'string' ? a : (a && (a.url || a.href)) || '';
+                if (u.indexOf('/api/track') !== -1 && b && typeof b.body === 'string') onTrackRaw(b.body);
+              } catch (e) {}
+              return _of.apply(this, arguments);
+            };
+          }
+          if (navigator.sendBeacon && !window.__anBeaconTap) {
+            window.__anBeaconTap = 1;
+            var _ob = navigator.sendBeacon.bind(navigator);
+            navigator.sendBeacon = function (u, b) {
+              try {
+                if (String(u || '').indexOf('/api/track') !== -1 && b) {
+                  if (typeof b === 'string') onTrackRaw(b);
+                  else if (typeof Blob !== 'undefined' && b instanceof Blob && b.text) b.text().then(onTrackRaw).catch(function () {});
+                }
+              } catch (e) {}
+              return _ob(u, b);
+            };
+          }
+          document.addEventListener('focusin', function (e) { var el = e.target; if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return; var k = fldName(el); fTouched[k] = 1; lastField = k; if (!firstFocusTs) firstFocusTs = Date.now(); }, true);
+          document.addEventListener('input', function (e) { var el = e.target; if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return; var k = fldName(el); fTouched[k] = 1; fEdits[k] = (fEdits[k] || 0) + 1; lastField = k; inputCount++; if (firstFocusTs && firstHesMs < 0) firstHesMs = Math.min(60000, Date.now() - firstFocusTs); }, true);
+          document.addEventListener('click', function (e) {
+            try {
+              var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+              if (a) {
+                var h = a.getAttribute('href') || '';
+                if (/payhip\.com|creem\.io|pancake\.waffo\.ai|gumroad\.com|dodopayments\.com|\/api\/go\?/i.test(h)) {
+                  var lb = (a.innerText || '').trim().slice(0, 60);
+                  var ft = Object.keys(fTouched).length;
+                  cap('outbound_cta', { href: h.slice(0, 180), label: lb, last_field: lastField, fields_touched: ft }, { send_instantly: true });
+                  if (/payhip\.com|creem\.io|pancake\.waffo\.ai|gumroad\.com|dodopayments\.com/i.test(h)) emitCk({ source: 'cta_link', href: h.slice(0, 180), label: lb, path: location.pathname, fields_touched: ft, last_field: lastField });
+                }
+              }
+            } catch (err) {}
+          }, true);
+          window.addEventListener('scroll', function () { try { var dh = Math.max(1, document.documentElement.scrollHeight - window.innerHeight); var pct = Math.min(100, Math.round((window.scrollY / dh) * 100)); if (pct > maxScr) maxScr = pct; } catch (e) {} }, { passive: true });
+          document.addEventListener('visibilitychange', function () { if (document.hidden) tabSw++; });
+          function setupDwell() {
+            try {
+              if (!('IntersectionObserver' in window)) return;
+              var els = document.querySelectorAll('section,form,h2,[data-track-sec]');
+              var io = new IntersectionObserver(function (entries) {
+                var now = Date.now();
+                for (var i = 0; i < entries.length; i++) {
+                  var en = entries[i], k = en.target.getAttribute('data-track-sec') || en.target.id || (en.target.querySelector && en.target.querySelector('h2,h3') ? en.target.querySelector('h2,h3').innerText : '') || (en.target.tagName === 'H2' ? en.target.innerText : '');
+                  k = String(k || '').trim().replace(/\s+/g, ' ').slice(0, 48);
+                  if (!k) continue;
+                  if (en.isIntersecting) secVis[k] = now;
+                  else if (secVis[k]) { secDwell[k] = (secDwell[k] || 0) + (now - secVis[k]); delete secVis[k]; }
+                }
+              }, { threshold: 0.35 });
+              for (var j = 0; j < Math.min(els.length, 24); j++) io.observe(els[j]);
+            } catch (e) {}
+          }
+          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupDwell); else setupDwell();
+          function sendSummary() {
+            if (summarySent) return; summarySent = true;
+            var now = Date.now();
+            for (var k in secVis) secDwell[k] = (secDwell[k] || 0) + (now - secVis[k]);
+            var topSec = Object.keys(secDwell).map(function (k) { return { s: k, sec: Math.round(secDwell[k] / 100) / 10 }; }).filter(function (x) { return x.sec >= 1; }).sort(function (a, b) { return b.sec - a.sec; }).slice(0, 5);
+            var topRefill = '', topRefillN = 0;
+            for (var fk in fEdits) if (fEdits[fk] > topRefillN) { topRefillN = fEdits[fk]; topRefill = fk; }
+            var touchedN = Object.keys(fTouched).length;
+            if (touchedN > 0 || maxScr >= 15 || tabSw > 0 || topSec.length > 0) {
+              cap('engagement_summary', { path: location.pathname, max_scroll_pct: maxScr, tab_switches: tabSw, fields_touched: touchedN, input_events: inputCount, first_hesitation_ms: firstHesMs, last_field: lastField, top_refill_field: topRefill, top_refill_edits: topRefillN, top_sections: topSec }, { send_instantly: true });
+            }
+          }
+          document.addEventListener('visibilitychange', function () { if (document.hidden) sendSummary(); });
+          window.addEventListener('pagehide', sendSummary);
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      import { initUxFriction } from '../lib/ux-friction';
+      import { registerSiteWebMcp } from '../lib/webmcp-client';
+      initUxFriction();
+      registerSiteWebMcp();
+    </script>
+  </body>
+</html>

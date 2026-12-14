@@ -1,0 +1,241 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import LocalizedTvSimulator from '../../../components/LocalizedTvSimulator.astro';
+import { SITE } from '../../../config/site';
+import { TV_SIZES, PARTNER_URLS, type TvSizeSpec } from '../../../data/tv-specs';
+import { buildCanonicalUrl, buildHreflang, LOCALIZED_SIZES } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return TV_SIZES.map((spec) => ({
+    params: { slug: spec.slug },
+    props: { spec },
+  }));
+}
+
+interface Props {
+  spec: TvSizeSpec;
+}
+
+const { spec } = Astro.props;
+const loc = LOCALIZED_SIZES.ja[spec.slug];
+const canonical = buildCanonicalUrl(`/ja/sizes/${spec.slug}/`);
+const hreflangLinks = buildHreflang(`/sizes/${spec.slug}/`, `/ja/sizes/${spec.slug}/`, `/de/sizes/${spec.slug}/`);
+
+const bottomBezelCm = Number((spec.optimalCenterHeightCm - spec.heightCm / 2).toFixed(1));
+const topBezelCm = Number((spec.optimalCenterHeightCm + spec.heightCm / 2).toFixed(1));
+const vesaBoltCm = Number((spec.optimalCenterHeightCm - spec.vesaVerticalOffsetCm).toFixed(1));
+
+const idx = TV_SIZES.findIndex((s) => s.slug === spec.slug);
+const prevSize = idx > 0 ? TV_SIZES[idx - 1] : null;
+const nextSize = idx < TV_SIZES.length - 1 ? TV_SIZES[idx + 1] : null;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: loc.pageTitle,
+    description: loc.metaDescription,
+    inLanguage: 'ja',
+    datePublished: '2026-04-01',
+    dateModified: '2026-04-15',
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    mainEntityOfPage: canonical,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'TVViewLab 日本語版', item: buildCanonicalUrl('/ja/') },
+      { '@type': 'ListItem', position: 2, name: 'テレビサイズ一覧', item: buildCanonicalUrl('/ja/sizes/') },
+      { '@type': 'ListItem', position: 3, name: loc.shortName, item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: loc.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={loc.pageTitle}
+  description={loc.metaDescription}
+  canonical={canonical}
+  lang="ja"
+  hreflangLinks={hreflangLinks}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-5xl px-5 sm:px-8 py-10 sm:py-14 space-y-12">
+    <header class="space-y-4 border-b pb-8" style="border-color:var(--hairline);">
+      <nav aria-label="パンくずリスト" class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">
+        <a href="/ja/" class="hover:underline">シミュレーター</a> /
+        <a href="/ja/sizes/" class="hover:underline">サイズ一覧</a> /
+        <span style="color:var(--ink);">{spec.diagonal}型</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-normal tracking-tight leading-[1.15]" style="color:var(--ink);">
+        {loc.h1}
+      </h1>
+      <p class="max-w-3xl text-sm sm:text-base leading-relaxed" style="color:var(--ink-2);">
+        {loc.uniqueIntro}
+      </p>
+
+      <!-- Key Optical Telemetry Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 border-t border-b divide-y sm:divide-y-0 sm:divide-x" style="border-color:var(--hairline);font-family:var(--font-mono);">
+        <div class="py-4 sm:px-4 first:sm:pl-0">
+          <div class="text-[10px]" style="color:var(--muted);">画面実寸（16:9）</div>
+          <div class="text-lg font-semibold mt-1" style="color:var(--ink);">{spec.widthCm} × {spec.heightCm} cm</div>
+          <div class="text-xs" style="color:var(--muted);">有効面積 {spec.areaSqM} ㎡</div>
+        </div>
+        <div class="py-4 sm:px-4">
+          <div class="text-[10px]" style="color:var(--muted);">THX映画館基準（40°）</div>
+          <div class="text-lg font-semibold mt-1" style="color:var(--accent);">{spec.thxDistM} m</div>
+          <div class="text-xs" style="color:var(--muted);">約{spec.thxDistFt} ft · 96 PPD</div>
+        </div>
+        <div class="py-4 sm:px-4">
+          <div class="text-[10px]" style="color:var(--muted);">SMPTE標準（30°）</div>
+          <div class="text-lg font-semibold mt-1" style="color:var(--ink);">{spec.smpteDistM} m</div>
+          <div class="text-xs" style="color:var(--muted);">4K限界 {spec.max4kAcuityM} m</div>
+        </div>
+        <div class="py-4 sm:px-4 last:sm:pr-0">
+          <div class="text-[10px]" style="color:var(--muted);">VESA規格・推奨台幅</div>
+          <div class="text-lg font-semibold mt-1" style="color:var(--ink);">{spec.vesaMm} mm</div>
+          <div class="text-xs" style="color:var(--muted);">テレビ台 ≥ {spec.consoleMinWidthCm} cm</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live Interactive Simulator pre-loaded to this diagonal -->
+    <LocalizedTvSimulator lang="ja" initialDiagonal={spec.diagonal} mode="tv" />
+
+    <!-- Decisive Verdict & Who Should Skip -->
+    <section aria-labelledby="ja-size-skip" class="p-6 sm:p-8 border-l-2 space-y-4" style="background:var(--surface);border-color:var(--accent);">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.16em]" style="font-family:var(--font-mono);color:var(--accent);">{loc.roomBandLabel}</p>
+      <h2 id="ja-size-skip" class="text-xl sm:text-2xl font-normal" style="color:var(--ink);">{loc.skipHeading}</h2>
+      <p class="text-sm sm:text-base leading-relaxed font-medium" style="color:var(--ink);">{loc.roomVerdict}</p>
+      <ul class="space-y-2.5 text-sm leading-relaxed list-disc pl-5" style="color:var(--ink-2);">
+        {loc.whoShouldSkip.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Complete Specification Table -->
+    <section aria-labelledby="ja-size-table" class="space-y-4">
+      <h2 id="ja-size-table" class="text-2xl font-normal" style="color:var(--ink);">{spec.diagonal}型テレビ 光学・設置寸法データ一覧</h2>
+      <div class="overflow-x-auto border" style="background:var(--surface);border-color:var(--hairline);">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--hairline);font-family:var(--font-mono);color:var(--muted);">
+              <th class="py-3 px-4">測定項目</th>
+              <th class="py-3 px-4">メートル法（標準）</th>
+              <th class="py-3 px-4">ヤード・ポンド法</th>
+              <th class="py-3 px-4">設置・光学ポイント</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--hairline);">
+            <tr>
+              <td class="py-3 px-4 font-medium">画面実寸（幅 × 高さ）</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono);">{spec.widthCm} × {spec.heightCm} cm</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono);">{spec.widthIn} × {spec.heightIn} in</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted);">外枠ベゼル込みで+1〜2cm見込むと確実です</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium">THX映画館基準（視野角40°）</td>
+              <td class="py-3 px-4 font-semibold" style="font-family:var(--font-mono);color:var(--accent);">{spec.thxDistM} m</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono);">{spec.thxDistFt} ft</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted);">4K HDR映画・ゲームで最高の没入感を得る距離</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium">SMPTE標準（視野角30°）</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono);">{spec.smpteDistM} m</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono);">{spec.smpteDistFt} ft</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted);">普段のテレビ視聴・スポーツ観戦の快適上限</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium">4K解像限界（視野角32°）</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono);">{spec.max4kAcuityM} m</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono);">{spec.max4kAcuityFt} ft</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted);">これより離れると20/20視力でも4KとHDの差が薄れます</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium">壁掛け目線中央 / 下端 / 上端</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono);">{spec.optimalCenterHeightCm} / {bottomBezelCm} / {topBezelCm} cm</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono);">{(spec.optimalCenterHeightCm / 2.54).toFixed(1)} / {(bottomBezelCm / 2.54).toFixed(1)} in</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted);">VESA金具ボルト中心の目安は床から約 {vesaBoltCm} cm</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-medium">本体重量目安・VESA規格</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono);">{spec.typicalWeightKg} kg · {spec.vesaMm} mm</td>
+              <td class="py-3 px-4" style="font-family:var(--font-mono);">{spec.typicalWeightLb} lb</td>
+              <td class="py-3 px-4 text-xs" style="color:var(--muted);">必ず下地補強合板または複数間柱へ固定してください</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Curated Reference Hardware Picks -->
+    <section aria-labelledby="ja-hw-heading" class="space-y-4">
+      <h2 id="ja-hw-heading" class="text-2xl font-normal" style="color:var(--ink);">{spec.diagonal}型テレビ・壁掛け金具リファレンス候補</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline);">
+        {loc.bestModels.map((m) => (
+          <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <div class="md:col-span-4 space-y-1">
+              <div class="text-base font-semibold" style="color:var(--ink);">{m.name}</div>
+              <div class="text-xs" style="font-family:var(--font-mono);color:var(--accent);">{m.role}</div>
+              <div class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">参考価格帯：{m.priceBand}</div>
+            </div>
+            <div class="md:col-span-5 space-y-1.5 text-sm leading-relaxed">
+              <p style="color:var(--ink);"><strong>おすすめの理由：</strong>{m.whyBuy}</p>
+              <p style="color:var(--ink-2);"><strong>見送るべき条件：</strong>{m.skipIf}</p>
+            </div>
+            <div class="md:col-span-3 flex md:justify-end">
+              <a
+                href={`${PARTNER_URLS[m.partnerSlug]}&pos=ja_size_${spec.diagonal}`}
+                target="_blank"
+                rel="sponsored nofollow noopener noreferrer"
+                class="inline-flex items-center px-4 py-2 text-xs font-semibold border hover:opacity-85"
+                style="background:var(--ink);color:var(--bg);border-color:var(--ink);font-family:var(--font-mono);"
+              >
+                価格・仕様を見る →
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="text-[11px]" style="color:var(--muted);">※外部リンクには提携アフィリエイトが含まれ、当ラボの計測検証費用に充てられます（追加費用なし）。</p>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="ja-size-faq" class="space-y-4 border-b pb-10" style="border-color:var(--hairline);">
+      <h2 id="ja-size-faq" class="text-2xl font-normal" style="color:var(--ink);">{spec.diagonal}型テレビのよくある質問</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline);">
+        {loc.faqs.map((f) => (
+          <div class="py-4 space-y-1.5">
+            <h3 class="text-sm sm:text-base font-semibold" style="color:var(--ink);">{f.question}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--ink-2);">{f.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Adjacent Size Links -->
+    <nav aria-label="前後サイズへの移動" class="flex flex-wrap items-center justify-between gap-4 text-xs" style="font-family:var(--font-mono);">
+      <div class="flex flex-wrap gap-4">
+        {prevSize && <a href={`/ja/sizes/${prevSize.slug}/`} class="underline" style="color:var(--ink);">← {prevSize.diagonal}型の視聴距離を見る</a>}
+        {nextSize && <a href={`/ja/sizes/${nextSize.slug}/`} class="underline" style="color:var(--ink);">{nextSize.diagonal}型の視聴距離を見る →</a>}
+      </div>
+      <div class="flex flex-wrap gap-4">
+        <a href="/ja/sizes/" class="underline" style="color:var(--muted);">サイズ一覧へ</a>
+        <a href="/ja/wall-mount-height/" class="underline" style="color:var(--muted);">壁掛け高さ計算</a>
+        <a href="/ja/" class="underline" style="color:var(--muted);">1:1シミュレーター</a>
+      </div>
+    </nav>
+  </article>
+</BaseLayout>

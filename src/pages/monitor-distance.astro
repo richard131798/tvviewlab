@@ -1,0 +1,353 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { buildHreflang } from '../lib/i18n';
+
+const pageTitle = 'Desk Monitor & Ultrawide Viewing Distance Calculator (2026)';
+const pageDescription =
+  'Calculate exact desk depth in cm and inches for 27″, 32″, 34″ ultrawide, 42″ 4K OLED & 49″ super-ultrawide monitors: HFOV, PPD sharpness & IKEA desks.';
+const canonical = `${SITE.url}/monitor-distance/`;
+const hreflangLinks = buildHreflang('/monitor-distance/', '/ja/monitor-distance/', '/de/monitor-distance/');
+
+const MONITORS = [
+  { id: '27', label: '27" 4K', aspect: '16:9', widthCm: 59.8, heightCm: 33.6, pxW: 3840, ppi: 163, minEyeCm: 55, idealEyeCm: 65, minDeskCm: 60, bestUse: 'Sharp HiDPI coding & compact 60 cm desks', skipIf: 'Skip 27" if you run 3 side-by-side panes without a second monitor.' },
+  { id: '32', label: '32" 4K OLED', aspect: '16:9', widthCm: 70.8, heightCm: 39.9, pxW: 3840, ppi: 138, minEyeCm: 65, idealEyeCm: 76, minDeskCm: 70, bestUse: 'Flagship 2026 coding + HDR mastering balance', skipIf: 'Skip 32" on a shallow 55 cm desk where vertical height strains neck gaze.' },
+  { id: '34', label: '34" Ultrawide', aspect: '21:9', widthCm: 79.7, heightCm: 33.4, pxW: 3440, ppi: 109, minEyeCm: 70, idealEyeCm: 82, minDeskCm: 70, bestUse: 'Dual-window productivity & IKEA Karlby 63–75 cm desks (arm mounted)', skipIf: 'Skip 34" 1440p OLED if macOS text fringing bothers you below 110 PPI.' },
+  { id: '42', label: '42" 4K OLED TV', aspect: '16:9', widthCm: 93.0, heightCm: 52.3, pxW: 3840, ppi: 105, minEyeCm: 85, idealEyeCm: 98, minDeskCm: 80, bestUse: 'Immersive 4K desktop cinema & 4-quadrant workstation on deep 80 cm+ desks', skipIf: 'Skip 42" OLED on any 60 cm (24 in) desk — eye distance drops to ~52 cm and pushes HFOV past 83°.' },
+  { id: '49', label: '49" Super-UW', aspect: '32:9', widthCm: 119.8, heightCm: 33.7, pxW: 5120, ppi: 109, minEyeCm: 82, idealEyeCm: 96, minDeskCm: 75, bestUse: 'Sim racing, trading terminals, and 3-column timelines (1000R–1800R curve)', skipIf: 'Skip 49" if your desk is narrower than 140 cm or you screen-share full windows on Zoom/Teams.' },
+];
+
+const faqs = [
+  {
+    question: 'Is a 60 cm (24 in) IKEA desk deep enough for a 42-inch OLED monitor?',
+    answer: 'No. Subtracting 12 cm for the stand/arm clearance leaves roughly 50 to 55 cm from your eyes to the glass, pushing a 93 cm wide 42-inch panel past 80° horizontal FOV and causing immediate eye and neck fatigue. A 42-inch 16:9 display demands at least an 80 cm (31.5 in) desk or a wall mount behind the desk.',
+  },
+  {
+    question: 'What is the ideal viewing distance for a 34-inch ultrawide monitor?',
+    answer: 'Position your eyes 70 to 85 cm (27.5 to 33.5 in) from a 34-inch 21:9 ultrawide (79.7 cm active width). That holds horizontal field of view inside the ergonomic 50° to 58° comfort band while keeping 3440-pixel horizontal density above 60 PPD.',
+  },
+  {
+    question: 'Why does PPD matter more than raw PPI on a computer desk?',
+    answer: 'PPI ignores how far you sit. Pixels per degree (PPD = horizontal pixels / HFOV) measures true angular sharpness at your retina. A 32-inch 4K panel at 75 cm delivers 77 PPD—sharper than Apple Retina 60 PPD—whereas a 42-inch 4K panel crammed onto a 60 cm desk drops to 48 PPD and exposes individual subpixels.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'TVViewLab Desk Monitor & Ultrawide Viewing Distance Calculator',
+    url: canonical,
+    applicationCategory: 'DesignApplication',
+    operatingSystem: 'Any (Browser-Based)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Studio', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Monitor Desk Distance', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} canonical={canonical} hreflangLinks={hreflangLinks} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-6xl px-5 sm:px-8 py-12 sm:py-16 space-y-12">
+    <header class="space-y-4 border-b pb-8" style="border-color:var(--hairline)">
+      <nav aria-label="Breadcrumb" class="text-[11px] uppercase tracking-[0.18em]" style="font-family:var(--font-mono);color:var(--muted)">
+        <a href="/" class="hover:underline">Studio</a> / <span style="color:var(--ink)">Monitor Desk Distance</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-normal tracking-tight leading-[1.08]" style="font-family:var(--font-serif);color:var(--ink)">
+        Desk Monitor &amp; Ultrawide Viewing Distance Calculator
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed max-w-3xl" style="color:var(--ink-2)">
+        <strong style="color:var(--ink);">Near-field ergonomic redline (audited 2026):</strong> comfortable desktop viewing caps horizontal FOV at <strong style="color:var(--ink);">50° to 58°</strong> and demands at least <strong style="color:var(--ink);">60 PPD</strong> for crisp subpixel text. Measure your actual desk depth minus stand offset (<code style="font-family:var(--font-mono)">D_eye = DeskDepth − StandOffset + 8 cm</code>) below before buying a 34&quot; ultrawide, 42&quot; 4K OLED, or 49&quot; super-ultrawide.
+      </p>
+      <p class="text-[11px] uppercase tracking-[0.14em]" style="font-family:var(--font-mono);color:var(--muted)">
+        ERGONOMIC CAP: ≤ 58° HFOV &nbsp;·&nbsp; RETINA TEXT FLOOR: ≥ 60 PPD &nbsp;·&nbsp; <a href="/?mode=monitor&size=34&dist=0.75" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px">Open Full 1:1 Desk Studio →</a>
+      </p>
+    </header>
+
+    <!-- Interactive Desk Depth & Monitor Calibrator -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" aria-label="Interactive Desk Monitor Distance Checker">
+      <div class="lg:col-span-5 p-6 border space-y-6" style="background:var(--surface);border-color:var(--hairline)">
+        <div class="space-y-2">
+          <span class="text-[11px] uppercase tracking-[0.16em]" style="font-family:var(--font-mono);color:var(--muted)">01 · Select Monitor Format</span>
+          <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 gap-2" id="md-size-group">
+            {MONITORS.map((m, idx) => (
+              <button
+                type="button"
+                data-md-id={m.id}
+                class="px-2.5 py-2 text-xs border text-center cursor-pointer transition-colors"
+                style={idx === 2
+                  ? 'background:var(--ink);color:var(--bg);border-color:var(--ink);font-family:var(--font-mono)'
+                  : 'background:transparent;color:var(--ink);border-color:var(--hairline-strong);font-family:var(--font-mono)'}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-baseline justify-between gap-2 text-xs" style="font-family:var(--font-mono)">
+            <label for="md-desk-slider" class="uppercase tracking-wider" style="color:var(--muted)">Desk Depth</label>
+            <span id="md-desk-out" class="font-semibold tabular-nums whitespace-nowrap" style="color:var(--ink)">70 cm (27.6 in)</span>
+          </div>
+          <input id="md-desk-slider" type="range" min="50" max="100" step="1" value="70" class="w-full accent-[var(--accent)] cursor-pointer" />
+          <div class="flex flex-wrap gap-2 pt-1 text-[10.5px]" style="font-family:var(--font-mono)">
+            <button type="button" data-desk-preset="60" class="underline underline-offset-4 cursor-pointer" style="color:var(--muted)">IKEA Lagkapten 60 cm</button>
+            <button type="button" data-desk-preset="63" class="underline underline-offset-4 cursor-pointer" style="color:var(--muted)">Karlby 63.5 cm</button>
+            <button type="button" data-desk-preset="76" class="underline underline-offset-4 cursor-pointer" style="color:var(--muted)">Standing Desk 76 cm</button>
+            <button type="button" data-desk-preset="85" class="underline underline-offset-4 cursor-pointer" style="color:var(--muted)">Deep Studio 85 cm</button>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t" style="border-color:var(--hairline)">
+          <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+            <span class="text-xs uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--ink)">Mounted on VESA Desk Arm? (+10 cm)</span>
+            <input id="md-arm" type="checkbox" checked class="h-4 w-4 accent-[var(--accent)] cursor-pointer" />
+          </label>
+          <p class="text-[11px] leading-relaxed" style="color:var(--muted)">
+            Factory stands push panels 16–22 cm forward off the back edge; a clamp VESA arm reclaims ~10 cm of eye distance on shallow 60–65 cm desks.
+          </p>
+        </div>
+
+        <div id="md-verdict-box" class="p-4 border-l-2 space-y-2" style="background:var(--bg);border-color:var(--accent)">
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest font-semibold" style="font-family:var(--font-mono)">
+            <span id="md-verdict-tag" style="color:var(--accent)">ERGONOMIC PASS</span>
+            <span id="md-hfov-badge" class="tabular-nums">55.3° HFOV</span>
+          </div>
+          <p id="md-verdict-copy" class="text-xs leading-relaxed" style="color:var(--ink-2)">
+            At 70 cm desk depth with a VESA arm (72 cm eye-to-glass), a 34" ultrawide sits cleanly inside the 50°–58° single-glance comfort band.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <a
+            href="/api/go?p=lg-g4-oled&src=monitor_calc"
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="inline-flex items-center px-4 py-2.5 text-xs uppercase tracking-wider font-semibold"
+            style="background:var(--accent);color:#fff;font-family:var(--font-mono)"
+          >
+            Check 4K OLED Displays →
+          </a>
+          <a
+            id="md-studio-link"
+            href="/?mode=monitor&size=34&dist=0.72"
+            class="inline-flex items-center px-4 py-2.5 text-xs uppercase tracking-wider border"
+            style="border-color:var(--hairline-strong);color:var(--ink);font-family:var(--font-mono)"
+          >
+            Open in 1:1 Desk Studio →
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: Live Top-Down Desk Scale SVG & Telemetry -->
+      <div class="lg:col-span-7 p-6 border space-y-5" style="background:var(--surface);border-color:var(--hairline)">
+        <div class="flex items-center justify-between gap-3 text-[11px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--muted)">
+          <span>Top-Down 1:1 Desk Footprint &amp; Viewing Cone</span>
+          <span id="md-svg-spec" class="whitespace-nowrap shrink-0">34&quot; UW · 79.7 cm WIDE</span>
+        </div>
+
+        <svg id="md-svg" viewBox="0 0 560 300" class="w-full h-auto block" role="img" aria-label="1:1 top-down desk depth and monitor viewing cone diagram">
+          <rect x="0" y="0" width="560" height="300" fill="var(--bg)" />
+          <!-- Desk top -->
+          <rect id="md-svg-desk" x="80" y="28" width="400" height="175" fill="var(--surface)" stroke="var(--hairline-strong)" stroke-width="1.2" />
+          <text id="md-svg-desk-label" x="92" y="48" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">DESK 160 × 70 CM</text>
+          <!-- Monitor bar -->
+          <rect id="md-svg-mon" x="180" y="44" width="200" height="9" fill="var(--ink)" />
+          <!-- Sight cone -->
+          <polygon id="md-svg-cone" points="280,224 180,53 380,53" fill="var(--accent)" opacity="0.14" />
+          <line id="md-svg-ray-l" x1="280" y1="224" x2="180" y2="53" stroke="var(--accent)" stroke-width="1.3" />
+          <line id="md-svg-ray-r" x1="280" y1="224" x2="380" y2="53" stroke="var(--accent)" stroke-width="1.3" />
+          <!-- Eye marker -->
+          <circle id="md-svg-eye" cx="280" cy="224" r="5" fill="var(--accent)" />
+          <text id="md-svg-fov-txt" x="280" y="138" text-anchor="middle" fill="var(--ink)" font-size="22" font-family="var(--font-serif)">55.3°</text>
+          <text id="md-svg-eye-txt" x="280" y="250" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--font-mono)">EYE-TO-GLASS: 72 CM (28.3 IN)</text>
+        </svg>
+
+        <div class="grid grid-cols-3 gap-4 pt-3 border-t text-center" style="border-color:var(--hairline)">
+          <div>
+            <p class="text-[10px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--muted)">Eye-to-Glass</p>
+            <p id="md-kpi-eye" class="text-xl font-semibold mt-1 tabular-nums" style="font-family:var(--font-mono);color:var(--ink)">72 cm</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--muted)">Text Sharpness</p>
+            <p id="md-kpi-ppd" class="text-xl font-semibold mt-1 tabular-nums" style="font-family:var(--font-mono);color:var(--ink)">62 PPD</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--muted)">Min Desk Floor</p>
+            <p id="md-kpi-floor" class="text-xl font-semibold mt-1 tabular-nums" style="font-family:var(--font-mono);color:var(--accent)">70 cm</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authoritative 2026 Monitor Matrix Table -->
+    <section class="space-y-4">
+      <h2 class="text-2xl sm:text-3xl font-normal" style="font-family:var(--font-serif);color:var(--ink)">
+        2026 Desk Monitor &amp; Ultrawide Depth Matrix
+      </h2>
+      <div class="geo-table-wrap" style="margin-top:0">
+        <table class="geo-matrix-table">
+          <thead>
+            <tr>
+              <th>Display</th>
+              <th>Active Width</th>
+              <th>Resolution &amp; PPI</th>
+              <th>Min Eye Distance</th>
+              <th>Min Desk Depth</th>
+              <th>Who Should Skip</th>
+            </tr>
+          </thead>
+          <tbody>
+            {MONITORS.map((m) => (
+              <tr>
+                <td><strong>{m.label}</strong> <span class="mono" style="font-size:10px;color:var(--muted)">{m.aspect}</span></td>
+                <td class="mono">{m.widthCm} cm</td>
+                <td class="mono">{m.pxW}px · {m.ppi} PPI</td>
+                <td class="mono">{m.minEyeCm} cm ({(m.minEyeCm / 2.54).toFixed(1)} in)</td>
+                <td class="mono">{m.minDeskCm} cm</td>
+                <td style="white-space:normal;min-width:240px">{m.skipIf}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Hard Disqualifiers (Who Should Skip) -->
+    <section class="p-6 border-l-2 space-y-3" style="background:var(--surface);border-color:var(--accent)">
+      <h2 class="text-xl font-normal" style="font-family:var(--font-serif);color:var(--ink)">Who Should Skip 42&quot; OLED &amp; 49&quot; Super-Ultrawide Desks</h2>
+      <ul class="list-disc pl-5 text-sm space-y-2" style="color:var(--ink-2)">
+        <li><strong style="color:var(--ink);">Skip 42&quot; 4K OLED on 60 cm (24 in) desks:</strong> without a wall mount behind the desk, eye distance collapses to ~52 cm (83° HFOV), forcing constant physical head turning and exposing 48 PPD subpixel fringing on text. Buy a 32&quot; 4K OLED instead.</li>
+        <li><strong style="color:var(--ink);">Skip 49&quot; 32:9 panels for daily Zoom / Teams screen-sharing:</strong> sharing a 5120×1440 canvas makes your text microscopic on every coworker&apos;s 14-inch laptop unless you manage virtual window regions constantly.</li>
+        <li><strong style="color:var(--ink);">Skip factory stands on 63 cm IKEA Karlby countertops:</strong> standard tripod/V-shaped stands eat 18–22 cm of desk depth; a $70 heavy-duty VESA desk arm is mandatory to hit ergonomic 70 cm+ viewing distance.</li>
+      </ul>
+    </section>
+
+    <!-- FAQ -->
+    <section class="space-y-4 border-t pt-8" style="border-color:var(--hairline)">
+      <h2 class="text-2xl font-normal" style="font-family:var(--font-serif);color:var(--ink)">Desk Ergonomics FAQ</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {faqs.map((f) => (
+          <div class="space-y-2">
+            <h3 class="text-sm font-semibold" style="color:var(--ink)">{f.question}</h3>
+            <p class="text-xs leading-relaxed" style="color:var(--ink-2)">{f.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+
+  <script is:inline define:vars={{ MONITORS }}>
+    (function () {
+      var selected = MONITORS[2];
+      var deskCm = 70;
+      var hasArm = true;
+
+      var btns = Array.from(document.querySelectorAll('[data-md-id]'));
+      var slider = document.getElementById('md-desk-slider');
+      var deskOut = document.getElementById('md-desk-out');
+      var armCb = document.getElementById('md-arm');
+      var vTag = document.getElementById('md-verdict-tag');
+      var vBadge = document.getElementById('md-hfov-badge');
+      var vCopy = document.getElementById('md-verdict-copy');
+      var studioLink = document.getElementById('md-studio-link');
+      var svgSpec = document.getElementById('md-svg-spec');
+      var svgDesk = document.getElementById('md-svg-desk');
+      var svgDeskLbl = document.getElementById('md-svg-desk-label');
+      var svgMon = document.getElementById('md-svg-mon');
+      var svgCone = document.getElementById('md-svg-cone');
+      var svgRayL = document.getElementById('md-svg-ray-l');
+      var svgRayR = document.getElementById('md-svg-ray-r');
+      var svgEye = document.getElementById('md-svg-eye');
+      var svgFovTxt = document.getElementById('md-svg-fov-txt');
+      var svgEyeTxt = document.getElementById('md-svg-eye-txt');
+      var kpiEye = document.getElementById('md-kpi-eye');
+      var kpiPpd = document.getElementById('md-kpi-ppd');
+      var kpiFloor = document.getElementById('md-kpi-floor');
+
+      function render() {
+        var standOffset = hasArm ? 8 : 18;
+        var eyeCm = Math.max(40, deskCm - standOffset + 10);
+        var hfov = 2 * Math.atan(selected.widthCm / (2 * eyeCm)) * (180 / Math.PI);
+        var ppd = selected.pxW / hfov;
+
+        deskOut.textContent = deskCm + ' cm (' + (deskCm / 2.54).toFixed(1) + ' in)';
+        kpiEye.textContent = eyeCm + ' cm';
+        kpiPpd.textContent = Math.round(ppd) + ' PPD';
+        kpiFloor.textContent = selected.minDeskCm + ' cm';
+        svgSpec.textContent = selected.label + ' · ' + selected.widthCm + ' cm WIDE';
+        vBadge.textContent = hfov.toFixed(1) + '° HFOV';
+
+        var pass = hfov <= 58.5 && eyeCm >= selected.minEyeCm - 2;
+        var warn = !pass && hfov <= 66;
+        vTag.textContent = pass ? 'ERGONOMIC PASS' : (warn ? 'TIGHT · ARM REQUIRED' : 'TOO CLOSE · NECK STRAIN');
+        vCopy.textContent = pass
+          ? 'At ' + deskCm + ' cm desk depth (' + eyeCm + ' cm eye-to-glass), a ' + selected.label + ' holds ' + hfov.toFixed(1) + '° HFOV and ' + Math.round(ppd) + ' PPD — comfortable for multi-hour coding and media.'
+          : 'At ' + eyeCm + ' cm eye distance, a ' + selected.label + ' pushes HFOV to ' + hfov.toFixed(1) + '° (' + Math.round(ppd) + ' PPD). Increase desk depth to at least ' + selected.minDeskCm + ' cm or drop down one screen size.';
+
+        studioLink.href = '/?mode=monitor&size=' + selected.id + '&dist=' + (eyeCm / 100).toFixed(2);
+
+        // Update 1:1 top-down SVG (2.3 px per cm)
+        var px = 2.3;
+        var deskH = Math.min(205, Math.max(115, deskCm * px));
+        var monW = Math.min(360, selected.widthCm * px);
+        var monY = 28 + standOffset * px * 0.65;
+        var eyeY = Math.min(258, 28 + deskH + 22);
+        var xL = 280 - monW / 2;
+        var xR = 280 + monW / 2;
+        svgDesk.setAttribute('height', deskH.toFixed(1));
+        svgDeskLbl.textContent = 'DESK 160 × ' + deskCm + ' CM (' + (hasArm ? 'VESA ARM' : 'FACTORY STAND') + ')';
+        svgMon.setAttribute('x', xL.toFixed(1));
+        svgMon.setAttribute('y', monY.toFixed(1));
+        svgMon.setAttribute('width', monW.toFixed(1));
+        svgCone.setAttribute('points', '280,' + eyeY.toFixed(1) + ' ' + xL.toFixed(1) + ',' + (monY + 9).toFixed(1) + ' ' + xR.toFixed(1) + ',' + (monY + 9).toFixed(1));
+        svgRayL.setAttribute('x2', xL.toFixed(1)); svgRayL.setAttribute('y2', (monY + 9).toFixed(1)); svgRayL.setAttribute('y1', eyeY.toFixed(1));
+        svgRayR.setAttribute('x2', xR.toFixed(1)); svgRayR.setAttribute('y2', (monY + 9).toFixed(1)); svgRayR.setAttribute('y1', eyeY.toFixed(1));
+        svgEye.setAttribute('cy', eyeY.toFixed(1));
+        svgFovTxt.setAttribute('y', ((monY + eyeY) / 2 + 4).toFixed(1));
+        svgFovTxt.textContent = hfov.toFixed(1) + '°';
+        svgEyeTxt.setAttribute('y', Math.min(286, eyeY + 24).toFixed(1));
+        svgEyeTxt.textContent = 'EYE-TO-GLASS: ' + eyeCm + ' CM (' + (eyeCm / 2.54).toFixed(1) + ' IN)';
+      }
+
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          selected = MONITORS.find(function (m) { return m.id === b.getAttribute('data-md-id'); }) || selected;
+          btns.forEach(function (x) {
+            var active = x === b;
+            x.style.background = active ? 'var(--ink)' : 'transparent';
+            x.style.color = active ? 'var(--bg)' : 'var(--ink)';
+            x.style.borderColor = active ? 'var(--ink)' : 'var(--hairline-strong)';
+          });
+          render();
+        });
+      });
+      slider.addEventListener('input', function () { deskCm = Number(slider.value); render(); });
+      armCb.addEventListener('change', function () { hasArm = armCb.checked; render(); });
+      document.querySelectorAll('[data-desk-preset]').forEach(function (p) {
+        p.addEventListener('click', function () {
+          deskCm = Number(p.getAttribute('data-desk-preset'));
+          slider.value = String(deskCm);
+          render();
+        });
+      });
+      render();
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,482 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { COMPARISONS, TV_SIZES, PARTNER_URLS, type TvComparisonSpec } from '../../data/tv-specs';
+
+export function getStaticPaths() {
+  return COMPARISONS.map((cmp) => ({
+    params: { slug: cmp.slug },
+    props: { cmp },
+  }));
+}
+
+interface Props {
+  cmp: TvComparisonSpec;
+}
+
+const { cmp } = Astro.props;
+const canonical = `${SITE.url}/compare/${cmp.slug}/`;
+const specA = cmp.diagA ? TV_SIZES.find((s) => s.diagonal === cmp.diagA) : undefined;
+const specB = cmp.diagB ? TV_SIZES.find((s) => s.diagonal === cmp.diagB) : undefined;
+
+const otherComparisons = COMPARISONS.filter((c) => c.slug !== cmp.slug);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: cmp.title,
+    description: cmp.metaDescription,
+    datePublished: '2026-04-01',
+    dateModified: '2026-04-10',
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    mainEntityOfPage: canonical,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Comparisons', item: `${SITE.url}/compare/` },
+      { '@type': 'ListItem', position: 3, name: cmp.shortTitle, item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: cmp.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+
+// Scaled SVG geometry for size overlay comparison
+const svgMaxW = 390;
+const boxBW = svgMaxW;
+const boxBH = specB ? Number(((specB.heightCm / specB.widthCm) * boxBW).toFixed(1)) : 219.4;
+const boxAW = specA && specB ? Number(((specA.widthCm / specB.widthCm) * boxBW).toFixed(1)) : 320;
+const boxAH = specA && specB ? Number(((specA.heightCm / specB.heightCm) * boxBH).toFixed(1)) : 180;
+const originX = 45;
+const originY = 260;
+---
+
+<BaseLayout title={cmp.title} description={cmp.metaDescription} canonical={canonical} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-5xl px-5 sm:px-8 py-12 sm:py-16 space-y-14">
+    <!-- Front-Loaded Proof Masthead -->
+    <header class="space-y-5 pb-10 border-b" style="border-color:var(--hairline,var(--border))">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--muted)">
+        <a href="/" class="hover:underline">Studio</a>
+        <span>/</span>
+        <a href="/compare/" class="hover:underline">Comparisons</a>
+        <span>/</span>
+        <span style="color:var(--ink)">{cmp.shortTitle}</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.1]" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        {cmp.title}
+      </h1>
+      <p class="max-w-3xl text-base sm:text-lg leading-relaxed" style="color:var(--ink)">
+        {cmp.uniqueIntro}
+      </p>
+
+      <!-- Decisive Verdict Strip -->
+      <div class="p-5 sm:p-6 border-l-2 space-y-2" style="background:var(--surface);border-color:var(--accent)">
+        <div class="text-[11px] uppercase tracking-[0.18em] font-semibold" style="font-family:var(--font-mono);color:var(--accent)">
+          Decisive 2026 Verdict · {cmp.crossoverRule}
+        </div>
+        <p class="text-sm sm:text-base leading-relaxed font-medium" style="color:var(--ink)">
+          {cmp.decisiveVerdict}
+        </p>
+      </div>
+    </header>
+
+    <!-- Overlaid 1:1 Scaled SVG Visual + Interactive Crossover Engine -->
+    <section aria-labelledby="visual-compare-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <!-- Left: 1:1 SVG Visual -->
+      <div class="lg:col-span-7 p-6 border space-y-4" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+        <div class="flex items-center justify-between text-[11px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--muted)">
+          <span>{cmp.kind === 'size' ? '1:1 Overlaid Frame Geometry' : 'Ambient Lux Real-Contrast Curve'}</span>
+          <span style="color:var(--accent);font-weight:700">{cmp.areaGainPct ? `+${cmp.areaGainPct}% Area Gain` : '400 Lux Cutoff'}</span>
+        </div>
+
+        {cmp.kind === 'size' && specA && specB ? (
+          <svg viewBox="0 0 480 295" class="w-full h-auto block" role="img" aria-label={`1:1 overlaid size comparison of ${specA.diagonal}-inch inside ${specB.diagonal}-inch TV showing +${cmp.areaGainPct}% screen area gain`}>
+            <rect x="0" y="0" width="480" height="295" fill="var(--bg)" />
+            <!-- Larger TV (B) -->
+            <rect
+              x={originX}
+              y={originY - boxBH}
+              width={boxBW}
+              height={boxBH}
+              fill="color-mix(in srgb, var(--accent) 16%, transparent)"
+              stroke="var(--accent)"
+              stroke-width="2"
+            />
+            <!-- Smaller TV (A) nested bottom-left -->
+            <rect
+              x={originX}
+              y={originY - boxAH}
+              width={boxAW}
+              height={boxAH}
+              fill="var(--surface)"
+              stroke="var(--ink)"
+              stroke-width="1.6"
+            />
+            <!-- Labels inside A -->
+            <text x={originX + boxAW / 2} y={originY - boxAH / 2 - 4} text-anchor="middle" fill="var(--ink)" font-size="18" font-family="var(--font-serif,Georgia,serif)" font-weight="600">
+              {specA.diagonal}" TV
+            </text>
+            <text x={originX + boxAW / 2} y={originY - boxAH / 2 + 16} text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--font-mono)">
+              {specA.widthCm} × {specA.heightCm} cm · {specA.areaSqIn.toLocaleString()} sq in
+            </text>
+            <!-- Shaded Area Gain Callout inside B overhang -->
+            <text x={originX + boxBW - 10} y={originY - boxBH + 16} text-anchor="end" fill="var(--accent)" font-size="12.5" font-family="var(--font-mono)" font-weight="700">
+              {specB.diagonal}" (+{cmp.areaGainPct}% AREA)
+            </text>
+            <text x={originX + boxBW - 10} y={originY - boxBH + 29} text-anchor="end" fill="var(--ink)" font-size="9.5" font-family="var(--font-mono)">
+              {specB.widthCm} × {specB.heightCm} cm · {specB.areaSqIn.toLocaleString()} sq in
+            </text>
+            <!-- Bottom dimension axis -->
+            <line x1={originX} y1="274" x2={originX + boxBW} y2="274" stroke="var(--ink)" stroke-width="1" />
+            <text x={originX} y="288" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">0 cm</text>
+            <text x={originX + boxAW} y="288" text-anchor="middle" fill="var(--ink)" font-size="10" font-family="var(--font-mono)">{specA.widthCm} cm</text>
+            <text x={originX + boxBW} y="288" text-anchor="end" fill="var(--accent)" font-size="10" font-family="var(--font-mono)" font-weight="700">{specB.widthCm} cm</text>
+          </svg>
+        ) : (
+          <svg viewBox="0 0 480 295" class="w-full h-auto block" role="img" aria-label="Measured effective contrast and glare performance for OLED vs Matte QD-OLED vs Mini-LED from 10 lux to 800 lux">
+            <rect x="0" y="0" width="480" height="295" fill="var(--bg)" />
+            <!-- Axes -->
+            <line x1="56" y1="245" x2="452" y2="245" stroke="var(--ink)" stroke-width="1.2" />
+            <line x1="56" y1="30" x2="56" y2="245" stroke="var(--ink)" stroke-width="1.2" />
+            <!-- Gridlines -->
+            <line x1="56" y1="90" x2="452" y2="90" stroke="var(--hairline,var(--border))" stroke-dasharray="3 3" />
+            <line x1="56" y1="168" x2="452" y2="168" stroke="var(--hairline,var(--border))" stroke-dasharray="3 3" />
+            <!-- 400 lux vertical crossover line -->
+            <line x1="320" y1="30" x2="320" y2="245" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3" />
+            <text x="325" y="44" fill="var(--accent)" font-size="10" font-family="var(--font-mono)" font-weight="700">400 LUX CROSSOVER</text>
+            <!-- Mini-LED sustained punch curve -->
+            <polyline fill="none" stroke="var(--accent)" stroke-width="2.4" points="70,112 185,115 320,124 440,142" />
+            <text x="440" y="134" text-anchor="end" fill="var(--accent)" font-size="10" font-family="var(--font-mono)" font-weight="700">Mini-LED (850 nit APL)</text>
+            <!-- Matte QD-OLED curve -->
+            <polyline fill="none" stroke="#3F6212" stroke-width="2" stroke-dasharray="5 2" points="70,64 185,96 320,142 440,190" />
+            <text x="200" y="88" fill="#3F6212" font-size="10" font-family="var(--font-mono)">Matte QD-OLED</text>
+            <!-- Glossy MLA OLED curve -->
+            <polyline fill="none" stroke="var(--ink)" stroke-width="2" points="70,42 185,105 320,174 440,224" />
+            <text x="80" y="54" fill="var(--ink)" font-size="10" font-family="var(--font-mono)" font-weight="600">Glossy MLA OLED</text>
+            <!-- X-axis labels -->
+            <text x="70" y="264" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">10 lux</text>
+            <text x="185" y="264" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">150 lux</text>
+            <text x="320" y="264" text-anchor="middle" fill="var(--accent)" font-size="10" font-family="var(--font-mono)" font-weight="700">400 lux</text>
+            <text x="440" y="264" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">800 lux</text>
+            <text x="254" y="284" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">Measured Ambient Illuminance at Screen Face (lux)</text>
+          </svg>
+        )}
+      </div>
+
+      <!-- Right: Interactive Decisive Crossover Calculator -->
+      <div class="lg:col-span-5 p-6 border space-y-5 flex flex-col justify-between" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+        <div class="space-y-4">
+          <div class="space-y-1">
+            <p class="text-[11px] uppercase tracking-[0.18em]" style="font-family:var(--font-mono);color:var(--muted)">Decisive Crossover Calculator</p>
+            <h2 id="visual-compare-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+              {cmp.kind === 'size' ? 'Enter Your Exact Sofa Distance' : 'Enter Your Peak Room Light & Seating Angle'}
+            </h2>
+          </div>
+
+          {cmp.kind === 'size' && specA && specB ? (
+            <div class="space-y-4">
+              <div class="flex items-baseline justify-between gap-3">
+                <label for="vs-dist-slider" class="text-xs uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--muted)">Eye-to-Glass Distance</label>
+                <span id="vs-dist-readout" class="text-lg sm:text-xl font-semibold tabular-nums whitespace-nowrap shrink-0" style="font-family:var(--font-mono);color:var(--ink)">
+                  {cmp.crossoverFt.toFixed(1)} ft ({cmp.crossoverM.toFixed(2)} m)
+                </span>
+              </div>
+              <input
+                id="vs-dist-slider"
+                type="range"
+                min="1.5"
+                max="4.2"
+                step="0.05"
+                value={cmp.crossoverM}
+                class="w-full accent-[var(--accent)] cursor-pointer"
+              />
+              <div class="grid grid-cols-2 gap-3 text-center" style="font-family:var(--font-mono)">
+                <div class="p-3 border" style="background:var(--bg);border-color:var(--hairline,var(--border))">
+                  <div class="text-[10px] uppercase" style="color:var(--muted)">{specA.diagonal}" HFOV</div>
+                  <div id="vs-hfov-a" class="text-xl font-semibold mt-1">--°</div>
+                </div>
+                <div class="p-3 border" style="background:var(--bg);border-color:var(--hairline,var(--border))">
+                  <div class="text-[10px] uppercase" style="color:var(--muted)">{specB.diagonal}" HFOV</div>
+                  <div id="vs-hfov-b" class="text-xl font-semibold mt-1">--°</div>
+                </div>
+              </div>
+              <div class="p-4 border-l-2 space-y-1" style="background:var(--bg);border-color:var(--accent)">
+                <div class="text-[10px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--accent)">Binary Room Call</div>
+                <div id="vs-winner" class="text-lg font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">--</div>
+                <p id="vs-reason" class="text-xs leading-relaxed" style="color:var(--muted)">--</p>
+              </div>
+            </div>
+          ) : (
+            <div class="space-y-4">
+              <div class="space-y-1.5">
+                <div class="flex items-baseline justify-between">
+                  <label for="lux-slider" class="text-xs uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--muted)">Peak Daytime Room Lux</label>
+                  <span id="lux-readout" class="text-lg font-semibold tabular-nums" style="font-family:var(--font-mono)">320 lux</span>
+                </div>
+                <input id="lux-slider" type="range" min="10" max="900" step="10" value="320" class="w-full accent-[var(--accent)] cursor-pointer" />
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-baseline justify-between">
+                  <label for="angle-slider" class="text-xs uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--muted)">Max Off-Axis Sofa Angle</label>
+                  <span id="angle-readout" class="text-lg font-semibold tabular-nums" style="font-family:var(--font-mono)">20°</span>
+                </div>
+                <input id="angle-slider" type="range" min="0" max="45" step="5" value="20" class="w-full accent-[var(--accent)] cursor-pointer" />
+              </div>
+              <div class="p-4 border-l-2 space-y-1" style="background:var(--bg);border-color:var(--accent)">
+                <div class="text-[10px] uppercase tracking-widest" style="font-family:var(--font-mono);color:var(--accent)">Decisive Panel Winner</div>
+                <div id="panel-winner" class="text-lg font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">Matte QD-OLED (Samsung S95D)</div>
+                <p id="panel-reason" class="text-xs leading-relaxed" style="color:var(--muted)">--</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div class="pt-4 flex flex-wrap gap-2.5 text-xs" style="font-family:var(--font-mono)">
+          <a id="vs-studio-link" href={cmp.studioUrl} class="px-4 py-2.5 font-semibold uppercase tracking-wider" style="background:var(--ink);color:var(--bg)">
+            Open in 1:1 Studio →
+          </a>
+          <a href="/wall-mount-height/" class="px-4 py-2.5 border uppercase tracking-wider" style="border-color:var(--hairline,var(--border));color:var(--ink)">
+            Check Mount Height
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Side-by-Side Quantitative Spec Table -->
+    <section aria-labelledby="spec-cmp-heading" class="space-y-5 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <h2 id="spec-cmp-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Side-by-Side Optical & Cost Specification Table
+      </h2>
+      <div class="overflow-x-auto border" style="border-color:var(--hairline,var(--border));background:var(--surface)">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b text-xs uppercase" style="border-color:var(--hairline,var(--border));background:var(--surface-alt);font-family:var(--font-mono);color:var(--muted)">
+              <th class="py-3 px-4">Metric</th>
+              <th class="py-3 px-4">{cmp.labelA}</th>
+              <th class="py-3 px-4">{cmp.labelB}</th>
+              <th class="py-3 px-4">Measured Delta</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--hairline,var(--border))">
+            {cmp.specRows.map((row) => (
+              <tr>
+                <td class="py-3 px-4 font-medium" style="color:var(--ink)">{row.metric}</td>
+                <td class="py-3 px-4" style="font-family:var(--font-mono)">{row.valueA}</td>
+                <td class="py-3 px-4" style="font-family:var(--font-mono)">{row.valueB}</td>
+                <td class="py-3 px-4 font-semibold" style="font-family:var(--font-mono);color:var(--accent)">{row.delta}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Mandatory Dual "Who Should Skip" Matrix -->
+    <section aria-labelledby="dual-skip-heading" class="space-y-5 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <div class="space-y-1">
+        <p class="text-[11px] uppercase tracking-[0.18em] font-semibold" style="font-family:var(--font-mono);color:var(--accent)">Who Should Skip / Do NOT Buy Matrix</p>
+        <h2 id="dual-skip-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+          Exact Disqualifiers for {cmp.labelA} vs {cmp.labelB}
+        </h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-6 border space-y-3" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+          <h3 class="text-base font-semibold uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--accent)">
+            Skip {cmp.labelA} If:
+          </h3>
+          <ul class="space-y-2.5 text-sm leading-relaxed list-disc pl-5" style="color:var(--ink)">
+            {cmp.whoShouldSkipA.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+        <div class="p-6 border space-y-3" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+          <h3 class="text-base font-semibold uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--accent)">
+            Skip {cmp.labelB} If:
+          </h3>
+          <ul class="space-y-2.5 text-sm leading-relaxed list-disc pl-5" style="color:var(--ink)">
+            {cmp.whoShouldSkipB.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Worked Room Scenarios -->
+    <section aria-labelledby="scenarios-heading" class="space-y-5 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <h2 id="scenarios-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Worked Room Scenarios (Real Distances & Winners)
+      </h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {cmp.scenarios.map((sc) => (
+          <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <div class="md:col-span-4 space-y-1">
+              <div class="font-semibold text-base" style="color:var(--ink)">{sc.room}</div>
+              <div class="text-xs" style="font-family:var(--font-mono);color:var(--muted)">{sc.distanceLabel}</div>
+              <div class="text-xs font-semibold pt-1" style="font-family:var(--font-mono);color:var(--accent)">Winner: {sc.winner}</div>
+            </div>
+            <div class="md:col-span-8 space-y-1.5 text-sm leading-relaxed">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pb-1" style="font-family:var(--font-mono)">
+                <span class="px-2.5 py-1.5" style="background:var(--surface-alt)">{cmp.labelA}: {sc.resultA}</span>
+                <span class="px-2.5 py-1.5" style="background:var(--surface-alt)">{cmp.labelB}: {sc.resultB}</span>
+              </div>
+              <p style="color:var(--ink)">{sc.reason}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Hardware Picks -->
+    <section aria-labelledby="cmp-picks-heading" class="space-y-5 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <h2 id="cmp-picks-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Top Verified 2026 Models for This Matchup
+      </h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {cmp.picks.map((m) => (
+          <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <div class="md:col-span-4 space-y-1">
+              <div class="font-semibold text-base" style="color:var(--ink)">{m.name}</div>
+              <div class="text-xs" style="font-family:var(--font-mono);color:var(--accent)">{m.role}</div>
+              <div class="text-xs" style="font-family:var(--font-mono);color:var(--muted)">{m.priceBand}</div>
+            </div>
+            <div class="md:col-span-5 space-y-1 text-sm">
+              <p style="color:var(--ink)"><strong>Buy if:</strong> {m.whyBuy}</p>
+              <p style="color:var(--muted)"><strong>Skip if:</strong> {m.skipIf}</p>
+            </div>
+            <div class="md:col-span-3 flex md:justify-end">
+              <a
+                href={PARTNER_URLS[m.partnerSlug]}
+                target="_blank"
+                rel="sponsored nofollow noopener"
+                class="inline-flex items-center px-4 py-2 text-xs font-semibold uppercase tracking-wider"
+                style="background:var(--ink);color:var(--bg);font-family:var(--font-mono)"
+              >
+                Check Price →
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="text-[11px]" style="color:var(--muted)">Affiliate disclosure: outbound links earn a referral commission at zero cost to you.</p>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="vs-faq-heading" class="space-y-5 pb-10 border-b" style="border-color:var(--hairline,var(--border))">
+      <h2 id="vs-faq-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Frequently Asked Questions
+      </h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {cmp.faqs.map((f) => (
+          <div class="py-4 space-y-1.5">
+            <h3 class="text-base font-semibold" style="color:var(--ink)">{f.question}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted)">{f.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Cross-Navigation -->
+    <nav aria-label="Other comparisons" class="flex flex-wrap items-center justify-between gap-4 text-xs" style="font-family:var(--font-mono)">
+      <div class="flex flex-wrap gap-4">
+        {otherComparisons.map((o) => (
+          <a href={`/compare/${o.slug}/`} class="underline" style="color:var(--ink)">{o.shortTitle} →</a>
+        ))}
+      </div>
+      <div class="flex flex-wrap gap-4">
+        <a href="/sizes/" class="underline" style="color:var(--muted)">Size Matrix</a>
+        <a href="/wall-mount-height/" class="underline" style="color:var(--muted)">Mount Height</a>
+        <a href="/guides/" class="underline" style="color:var(--muted)">Optical Guides</a>
+      </div>
+    </nav>
+  </article>
+
+  {cmp.kind === 'size' && specA && specB ? (
+    <script is:inline define:vars={{ diagA: specA.diagonal, wA: specA.widthCm, diagB: specB.diagonal, wB: specB.widthCm, crossM: cmp.crossoverM }}>
+      (function () {
+        var slider = document.getElementById('vs-dist-slider');
+        var readout = document.getElementById('vs-dist-readout');
+        var hAEl = document.getElementById('vs-hfov-a');
+        var hBEl = document.getElementById('vs-hfov-b');
+        var winEl = document.getElementById('vs-winner');
+        var rsnEl = document.getElementById('vs-reason');
+        var stLink = document.getElementById('vs-studio-link');
+        if (!slider) return;
+
+        function calc(w, d) {
+          return (2 * Math.atan(w / (2 * d * 100)) * 180) / Math.PI;
+        }
+
+        function update() {
+          var dM = parseFloat(slider.value);
+          var dFt = dM / 0.3048;
+          var hA = calc(wA, dM);
+          var hB = calc(wB, dM);
+          if (readout) readout.textContent = dFt.toFixed(1) + ' ft (' + dM.toFixed(2) + ' m)';
+          if (hAEl) hAEl.textContent = hA.toFixed(1) + '°';
+          if (hBEl) hBEl.textContent = hB.toFixed(1) + '°';
+
+          var pickB = dM >= crossM;
+          var winDiag = pickB ? diagB : diagA;
+          if (winEl) winEl.textContent = 'Buy the ' + winDiag + '-Inch TV';
+          if (rsnEl) {
+            rsnEl.textContent = pickB
+              ? 'At ' + dFt.toFixed(1) + ' ft, ' + diagA + '" drops to ' + hA.toFixed(1) + '° HFOV while ' + diagB + '" hits ' + hB.toFixed(1) + '° for stronger cinema immersion and 4K acuity.'
+              : 'At ' + dFt.toFixed(1) + ' ft, ' + diagA + '" already achieves ' + hA.toFixed(1) + '° HFOV; stepping up to ' + diagB + '" pushes HFOV to ' + hB.toFixed(1) + '° with excess head scanning.';
+          }
+          if (stLink) stLink.setAttribute('href', '/?size=' + winDiag + '&dist=' + dM.toFixed(2));
+        }
+
+        slider.addEventListener('input', update);
+        update();
+      })();
+    </script>
+  ) : (
+    <script is:inline>
+      (function () {
+        var luxSlider = document.getElementById('lux-slider');
+        var angSlider = document.getElementById('angle-slider');
+        var luxOut = document.getElementById('lux-readout');
+        var angOut = document.getElementById('angle-readout');
+        var winEl = document.getElementById('panel-winner');
+        var rsnEl = document.getElementById('panel-reason');
+        if (!luxSlider || !angSlider) return;
+
+        function update() {
+          var lux = Number(luxSlider.value);
+          var ang = Number(angSlider.value);
+          if (luxOut) luxOut.textContent = lux + ' lux';
+          if (angOut) angOut.textContent = ang + '°';
+
+          var winner = '';
+          var reason = '';
+          if (lux >= 450) {
+            winner = ang >= 35 ? 'Flagship Mini-LED + Wide-Angle Layer (Sony BRAVIA 9)' : 'Flagship Mini-LED (Sony BRAVIA 9)';
+            reason = 'At ' + lux + ' lux, sustained 850-nit fullscreen output beats OLED ABL dimming by 3×. ' + (ang >= 35 ? 'Keep seating as centered as possible to preserve VA contrast.' : 'Centered seating maximizes VA native contrast.');
+          } else if (lux >= 220) {
+            winner = 'Matte QD-OLED (Samsung S95D)';
+            reason = 'Between 220 and 440 lux, Matte QD-OLED breaks up mirror window reflections while holding 178° off-axis color integrity at ' + ang + '°.';
+          } else {
+            winner = 'Glossy MLA OLED (LG G4)';
+            reason = 'At ' + lux + ' lux, ambient glare is negligible. Glossy MLA OLED delivers 0.000-nit true black, zero blooming, and 96% contrast retention at ' + ang + '°.';
+          }
+          if (winEl) winEl.textContent = winner;
+          if (rsnEl) rsnEl.textContent = reason;
+        }
+
+        luxSlider.addEventListener('input', update);
+        angSlider.addEventListener('input', update);
+        update();
+      })();
+    </script>
+  )}
+</BaseLayout>

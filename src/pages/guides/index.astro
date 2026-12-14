@@ -1,0 +1,249 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { GUIDES, TV_SIZES, COMPARISONS } from '../../data/tv-specs';
+
+const pageTitle = 'Optical Engineering Guides: THX 40°, 4K Acuity & Glare';
+const pageDescription =
+  'Technical display optics guides audited for 2026: THX 40° vs SMPTE 30° viewing angles, 60 PPD 4K visual acuity math, bright-room OLED lux limits, and ultrawide desk ergonomics.';
+const canonical = `${SITE.url}/guides/`;
+
+const indexFaqs = [
+  {
+    question: 'Why does TVViewLab publish trigonometric formulas instead of generic room-size rules?',
+    answer:
+      'Generic multipliers hide critical edge cases like 2.39:1 widescreen letterboxing, 1080p vs 4K acuity cutoffs, and ambient lux glare floors. Using HFOV = 2 × arctan(W / 2D) and PPD = 3840 / HFOV yields exact, reproducible verdicts for any wall.',
+  },
+  {
+    question: 'Which guide should I read first before buying a living-room television?',
+    answer:
+      'Start with THX 40° vs SMPTE 30° Viewing Angle to lock your ideal diagonal size, then check the Bright Living Room OLED Reflection Test if your room has unshaded daytime windows above 250 lux.',
+  },
+  {
+    question: 'Do these optical formulas work for computer monitors and 42-inch desk OLEDs?',
+    answer:
+      'Yes, with tighter near-field ergonomic ceilings. Our Ultrawide & Desk Depth Ergonomics guide details why desk displays cap at 55° HFOV and require at least 85 cm eye distance for 42-inch 4K OLED panels.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'TVViewLab Optical Engineering Guides',
+    description: pageDescription,
+    url: canonical,
+    numberOfItems: GUIDES.length,
+    itemListElement: GUIDES.map((g, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: g.title,
+      url: `${SITE.url}/guides/${g.slug}/`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: indexFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} canonical={canonical} jsonLd={jsonLd}>
+  <article class="mx-auto max-w-5xl px-5 sm:px-8 py-12 sm:py-16 space-y-14">
+    <!-- Front-Loaded Proof Masthead -->
+    <header class="space-y-5 pb-10 border-b" style="border-color:var(--hairline,var(--border))">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs uppercase tracking-wider" style="font-family:var(--font-mono);color:var(--muted)">
+        <a href="/" class="hover:underline">Studio</a>
+        <span>/</span>
+        <span style="color:var(--ink)">Optical Guides</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.1]" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Optical Engineering & Display Ergonomics Guides
+      </h1>
+      <p class="max-w-3xl text-base sm:text-lg leading-relaxed" style="color:var(--ink)">
+        Every article in the TVViewLab archive is audited to 2026 physical standards: exact horizontal field of view <code class="px-1.5 py-0.5 text-sm" style="background:var(--surface-alt);font-family:var(--font-mono)">HFOV = 2 × arctan(W / 2D)</code>, THX 40° cinema immersion, SMPTE 30° reference floor, 60 PPD 4K Snellen visual acuity, and measured ambient lux glare contrast. Zero sponsor fluff, zero hedging, and explicit skip criteria on every page.
+      </p>
+      <div class="flex flex-wrap items-center gap-4 pt-1 text-xs" style="font-family:var(--font-mono);color:var(--muted)">
+        <a href="/?size=77&dist=2.7" class="underline font-semibold" style="color:var(--accent)">Open 1:1 Studio Simulator →</a>
+        <span>·</span>
+        <a href="/sizes/" class="underline" style="color:var(--ink)">TV Size Matrix (55"–98")</a>
+        <span>·</span>
+        <a href="/compare/" class="underline" style="color:var(--ink)">Size & Panel Comparisons</a>
+        <span>·</span>
+        <a href="/wall-mount-height/" class="underline" style="color:var(--ink)">Wall-Mount Height Calculator</a>
+      </div>
+    </header>
+
+    <!-- Editorial Guide List -->
+    <section aria-labelledby="guides-list-heading" class="space-y-6 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <h2 id="guides-list-heading" class="text-2xl sm:text-3xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        2026 Technical Monographs
+      </h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {GUIDES.map((g, index) => (
+          <div class="py-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            <div class="md:col-span-3 space-y-1.5" style="font-family:var(--font-mono)">
+              <div class="text-xs font-semibold" style="color:var(--accent)">0{index + 1} · {g.category.toUpperCase()}</div>
+              <div class="text-[11px]" style="color:var(--muted)">{g.readMinutes} min read · Audited {g.updatedDate}</div>
+            </div>
+            <div class="md:col-span-6 space-y-2.5">
+              <h3 class="text-xl sm:text-2xl font-semibold leading-snug" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+                <a href={`/guides/${g.slug}/`} class="hover:underline">{g.title}</a>
+              </h3>
+              <p class="text-sm leading-relaxed" style="color:var(--muted)">{g.frontProof}</p>
+              <div class="text-[11px] px-3 py-1.5 inline-block" style="background:var(--surface-alt);font-family:var(--font-mono);color:var(--ink)">
+                {g.formulaBar}
+              </div>
+            </div>
+            <div class="md:col-span-3 flex flex-col gap-2 text-xs" style="font-family:var(--font-mono)">
+              <a href={`/guides/${g.slug}/`} class="px-4 py-2.5 text-center font-semibold" style="background:var(--ink);color:var(--bg)">
+                Read Monograph →
+              </a>
+              <a href={g.studioUrl} class="px-4 py-2 text-center border" style="border-color:var(--hairline,var(--border));color:var(--ink)">
+                Test in 1:1 Studio
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Quick Formula Verifier + Reference Table -->
+    <section aria-labelledby="quick-verify-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-12 border-b" style="border-color:var(--hairline,var(--border))">
+      <div class="lg:col-span-5 p-6 border space-y-4" style="background:var(--surface);border-color:var(--hairline,var(--border))">
+        <p class="text-[11px] uppercase tracking-[0.18em]" style="font-family:var(--font-mono);color:var(--muted)">Instant Formula Verifier</p>
+        <h2 id="quick-verify-heading" class="text-xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+          Verify Your Exact HFOV & 4K PPD
+        </h2>
+        <div class="grid grid-cols-2 gap-3" style="font-family:var(--font-mono)">
+          <label class="text-xs space-y-1">
+            <span class="uppercase block" style="color:var(--muted)">Diagonal (in)</span>
+            <input id="g-diag" type="number" min="27" max="115" value="77" class="w-full px-3 py-2 border text-sm" style="background:var(--bg);border-color:var(--hairline,var(--border));color:var(--ink)" />
+          </label>
+          <label class="text-xs space-y-1">
+            <span class="uppercase block" style="color:var(--muted)">Distance (m)</span>
+            <input id="g-dist" type="number" min="0.5" max="6" step="0.1" value="2.7" class="w-full px-3 py-2 border text-sm" style="background:var(--bg);border-color:var(--hairline,var(--border));color:var(--ink)" />
+          </label>
+        </div>
+        <div class="p-4 grid grid-cols-2 gap-3 text-center" style="background:var(--bg);font-family:var(--font-mono)">
+          <div>
+            <div class="text-[10px] uppercase" style="color:var(--muted)">Computed HFOV</div>
+            <div id="g-hfov" class="text-xl font-semibold mt-0.5" style="color:var(--accent)">35.1°</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase" style="color:var(--muted)">4K Density</div>
+            <div id="g-ppd" class="text-xl font-semibold mt-0.5" style="color:var(--ink)">109 PPD</div>
+          </div>
+        </div>
+        <p id="g-verdict" class="text-xs leading-relaxed" style="color:var(--muted)">
+          Clears SMPTE 30° and stays inside the 4K acuity window.
+        </p>
+      </div>
+
+      <div class="lg:col-span-7 space-y-3">
+        <h2 class="text-xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+          Master 2026 Optical Reference Summary
+        </h2>
+        <div class="overflow-x-auto border" style="border-color:var(--hairline,var(--border));background:var(--surface)">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b uppercase text-[11px]" style="border-color:var(--hairline,var(--border));background:var(--surface-alt);font-family:var(--font-mono);color:var(--muted)">
+                <th class="py-2.5 px-3">Size</th>
+                <th class="py-2.5 px-3">THX 40°</th>
+                <th class="py-2.5 px-3">SMPTE 30°</th>
+                <th class="py-2.5 px-3">4K Cutoff</th>
+                <th class="py-2.5 px-3">Spec Sheet</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y" style="border-color:var(--hairline,var(--border));font-family:var(--font-mono)">
+              {TV_SIZES.map((s) => (
+                <tr>
+                  <td class="py-2.5 px-3 font-semibold">{s.diagonal}"</td>
+                  <td class="py-2.5 px-3">{s.thxDistFt} ft ({s.thxDistM} m)</td>
+                  <td class="py-2.5 px-3">{s.smpteDistFt} ft ({s.smpteDistM} m)</td>
+                  <td class="py-2.5 px-3">{s.max4kAcuityFt} ft</td>
+                  <td class="py-2.5 px-3"><a href={`/sizes/${s.slug}/`} class="underline" style="color:var(--accent)">Open →</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mandatory Who Should Skip Callout -->
+    <section aria-labelledby="skip-guides-heading" class="p-6 sm:p-8 border space-y-4" style="background:var(--surface);border-color:var(--accent)">
+      <p class="text-[11px] uppercase tracking-[0.18em] font-semibold" style="font-family:var(--font-mono);color:var(--accent)">Who Should Skip Long-Form Reading & Jump Straight to Tools</p>
+      <h2 id="skip-guides-heading" class="text-xl sm:text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">
+        Fast-Track Links by Buying Decision
+      </h2>
+      <ul class="space-y-2.5 text-sm leading-relaxed list-disc pl-5" style="color:var(--ink)">
+        <li><strong>Skip reading theory if you already measured your sofa distance:</strong> Launch the <a href="/?size=77&dist=2.7" class="underline font-semibold" style="color:var(--accent)">1:1 Studio Simulator</a> to compare live screen envelopes directly against your wall width.</li>
+        <li><strong>Skip single-size charts if you are torn between two diagonals:</strong> Open <a href="/compare/65-vs-77-inch-tv/" class="underline font-semibold" style="color:var(--accent)">65" vs 77" (+40.3% Area)</a> or <a href="/compare/77-vs-85-inch-tv/" class="underline font-semibold" style="color:var(--accent)">77" vs 85" (+21.9% Area)</a> for binary crossover cutoffs.</li>
+        <li><strong>Skip drilling wall studs until you check cervical angle:</strong> Run the <a href="/wall-mount-height/" class="underline font-semibold" style="color:var(--accent)">Wall-Mount Height Calculator</a> to verify VESA bolt height and 15° neck-tilt limits.</li>
+      </ul>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="guides-faq-heading" class="space-y-5">
+      <h2 id="guides-faq-heading" class="text-2xl font-semibold" style="font-family:var(--font-serif,var(--font-display));color:var(--ink)">Editorial Methodology FAQs</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline,var(--border))">
+        {indexFaqs.map((f) => (
+          <div class="py-4 space-y-1.5">
+            <h3 class="text-base font-semibold" style="color:var(--ink)">{f.question}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--muted)">{f.answer}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+
+  <script is:inline>
+    (function () {
+      var dIn = document.getElementById('g-diag');
+      var distIn = document.getElementById('g-dist');
+      var hOut = document.getElementById('g-hfov');
+      var pOut = document.getElementById('g-ppd');
+      var vOut = document.getElementById('g-verdict');
+      if (!dIn || !distIn) return;
+
+      function update() {
+        var diag = Math.max(20, Number(dIn.value) || 77);
+        var distM = Math.max(0.4, Number(distIn.value) || 2.7);
+        var wCm = diag * 0.8715755 * 2.54;
+        var hfov = (2 * Math.atan(wCm / (2 * distM * 100)) * 180) / Math.PI;
+        var ppd = Math.round(3840 / hfov);
+        if (hOut) hOut.textContent = hfov.toFixed(1) + '°';
+        if (pOut) pOut.textContent = ppd + ' PPD';
+        if (vOut) {
+          vOut.textContent = hfov > 55
+            ? 'Near-field desk zone (>55° HFOV). Maintain ≥85 cm eye distance for 42" desk OLEDs.'
+            : hfov >= 36
+            ? 'THX 40° cinema sweet spot (' + ppd + ' PPD) with full 4K resolving clarity.'
+            : hfov >= 32
+            ? 'Balanced 4K living-room framing inside the 32° 4K-over-1080p acuity limit.'
+            : hfov >= 29.5
+            ? 'Meets SMPTE 30° floor, though 20/20 eyes lose 4K spatial acuity over 1080p.'
+            : 'Below SMPTE 30° minimum. Step up one TV size or move seating closer.';
+        }
+      }
+
+      dIn.addEventListener('input', update);
+      distIn.addEventListener('input', update);
+      update();
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,235 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE } from '../../../config/site';
+import { TV_SIZES, PARTNER_URLS } from '../../../data/tv-specs';
+import { buildCanonicalUrl, buildHreflang, LOCALIZED_SIZES } from '../../../lib/i18n';
+
+const canonical = buildCanonicalUrl('/ja/sizes/');
+const hreflangLinks = buildHreflang('/sizes/', '/ja/sizes/', '/de/sizes/');
+const pageTitle = '4Kテレビサイズ別 最適視聴距離一覧（55型〜98型）';
+const pageDescription =
+  '55型・65型・77型・85型・98型4Kテレビの実寸（cm）、THX 40°映画館距離、SMPTE 30°標準距離、4K解像限界、VESA金具仕様と6畳〜16畳目安を一括比較。';
+
+const jaSizes = LOCALIZED_SIZES.ja;
+
+const faqs = [
+  {
+    q: 'テレビのインチ数から最適な視聴距離を求める計算式はありますか？',
+    a: '水平視野角の公式 HFOV = 2 × arctan(W / 2D) を用います。16:9テレビの画面横幅Wは「インチ数 × 2.54 × 0.8716」で算出でき、THX映画館基準（40°）は約1.2×対角長、SMPTE標準（30°）は約1.63×対角長となります。',
+  },
+  {
+    q: '日本のマンションリビングで一番選ばれる失敗しないサイズは？',
+    a: '視聴距離2.0m〜2.5mの8畳〜10畳リビングなら65型（幅143.9cm）、2.5m〜3.0mの10畳〜12畳リビングなら77型（幅170.5cm）が、4K精細感と迫力の両立で最も満足度の高いサイズです。',
+  },
+  {
+    q: '55型・65型・77型の面積差はどれくらいありますか？',
+    a: '画面面積は対角の二乗に比例します。55型（0.83㎡）から65型（1.16㎡）で+39.7%、65型から77型（1.63㎡）でさらに+40.3%広がります。迷った際は設置幅と距離が許す範囲で大きいサイズを選ぶのが定石です。',
+  },
+  {
+    q: 'テレビ台の横幅は本体幅より何cm広くすべきですか？',
+    a: '左右各10cm以上の余白と安定性を確保するため、テレビ横幅に最低+20cm足した幅（55型で142cm以上、65型で165cm以上、77型で190cm以上、85型で210cm以上）を目安にしてください。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '4Kテレビサイズ別 最適視聴距離・実寸マスターリスト（55型〜98型）',
+    description: pageDescription,
+    url: canonical,
+    numberOfItems: TV_SIZES.length,
+    itemListElement: TV_SIZES.map((s, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: `${s.diagonal}型（${s.diagonal}インチ）4Kテレビ`,
+      url: buildCanonicalUrl(`/ja/sizes/${s.slug}/`),
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'TVViewLab 日本語版', item: buildCanonicalUrl('/ja/') },
+      { '@type': 'ListItem', position: 2, name: 'テレビサイズ一覧', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+const svgScale = 2.2;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonical={canonical}
+  lang="ja"
+  hreflangLinks={hreflangLinks}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-5xl px-5 sm:px-8 py-10 sm:py-14 space-y-14">
+    <header class="space-y-4 border-b pb-8" style="border-color:var(--hairline);">
+      <nav aria-label="パンくずリスト" class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">
+        <a href="/ja/" class="hover:underline">シミュレーター</a> / <span style="color:var(--ink);">サイズ別一覧</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-normal tracking-tight leading-[1.15]" style="color:var(--ink);">
+        55型〜98型 4Kテレビ視聴距離・寸法比較マトリクス
+      </h1>
+      <p class="max-w-3xl text-sm sm:text-base leading-relaxed" style="color:var(--ink-2);">
+        すべての画面実寸と推奨視聴距離は <code class="px-1.5 py-0.5 text-xs" style="background:var(--surface-alt);font-family:var(--font-mono);">HFOV = 2 × arctan(W / 2D)</code> に基づき、THX映画館基準（40°）、SMPTE標準（30°）、4K視力基準（32°限界）で算出しています。55型（幅121.8cm）から98型（幅217.0cm）まで、お部屋の広さと距離に最適な1台を比較できます。
+      </p>
+      <div class="flex flex-wrap gap-4 pt-1 text-xs" style="font-family:var(--font-mono);color:var(--muted);">
+        <a href="/ja/" class="underline font-semibold" style="color:var(--accent);">1:1 シミュレーターで試す →</a>
+        <span>·</span>
+        <a href="/ja/wall-mount-height/" class="underline" style="color:var(--ink);">壁掛け高さ計算</a>
+        <span>·</span>
+        <a href="/ja/monitor-distance/" class="underline" style="color:var(--ink);">PCモニター距離</a>
+      </div>
+    </header>
+
+    <!-- 1:1 Scaled Nested Frame Comparison SVG -->
+    <section aria-labelledby="ja-nested-heading" class="p-6 border space-y-4" style="background:var(--surface);border-color:var(--hairline);">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="ja-nested-heading" class="text-xl font-normal" style="color:var(--ink);">1:1 実寸スケール重ね比較（55型〜98型）</h2>
+        <span class="text-[11px]" style="font-family:var(--font-mono);color:var(--muted);">16:9 画面実寸（cm）</span>
+      </div>
+      <svg viewBox="0 0 520 300" class="w-full h-auto block" role="img" aria-label="55型から98型テレビの1:1画面サイズ重ね比較図">
+        <rect x="0" y="0" width="520" height="300" fill="var(--bg)" />
+        {[...TV_SIZES].reverse().map((s, idx) => {
+          const w = Number((s.widthCm * svgScale).toFixed(1));
+          const h = Number((s.heightCm * svgScale).toFixed(1));
+          const x = 20;
+          const y = Number((282 - h).toFixed(1));
+          const isHighlight = s.diagonal === 65;
+          return (
+            <g>
+              <rect
+                x={x}
+                y={y}
+                width={w}
+                height={h}
+                fill={isHighlight ? 'var(--accent-soft)' : 'transparent'}
+                stroke={isHighlight ? 'var(--accent)' : 'var(--ink)'}
+                stroke-width={isHighlight ? '1.8' : '1'}
+                stroke-opacity={isHighlight ? '1' : String(0.32 + idx * 0.12)}
+              />
+              <text
+                x={x + w - 6}
+                y={y + 15}
+                text-anchor="end"
+                fill={isHighlight ? 'var(--accent)' : 'var(--ink)'}
+                font-size="11"
+                font-family="var(--font-mono)"
+                font-weight={isHighlight ? '700' : '500'}
+              >
+                {s.diagonal}型 ({s.widthCm}×{s.heightCm} cm)
+              </text>
+            </g>
+          );
+        })}
+        <line x1="20" y1="282" x2="498" y2="282" stroke="var(--ink)" stroke-width="1.2" />
+        <text x="20" y="295" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">0 cm 基準</text>
+        <text x="498" y="295" text-anchor="end" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">217.0 cm（98型横幅）</text>
+      </svg>
+    </section>
+
+    <!-- Full Spec Ledger -->
+    <section aria-labelledby="ja-table-heading" class="space-y-4">
+      <h2 id="ja-table-heading" class="text-2xl font-normal" style="color:var(--ink);">全サイズ光学スペック・重量・VESA早見表</h2>
+      <div class="overflow-x-auto border" style="background:var(--surface);border-color:var(--hairline);">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--hairline);font-family:var(--font-mono);color:var(--muted);">
+              <th class="py-3 px-4">サイズ</th>
+              <th class="py-3 px-4">幅 × 高さ</th>
+              <th class="py-3 px-4">面積</th>
+              <th class="py-3 px-4">THX 40°</th>
+              <th class="py-3 px-4">SMPTE 30°</th>
+              <th class="py-3 px-4">4K解像限界</th>
+              <th class="py-3 px-4">VESA / 重量</th>
+              <th class="py-3 px-4">最小テレビ台幅</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--hairline);font-family:var(--font-mono);">
+            {TV_SIZES.map((s) => (
+              <tr class="hover:bg-[var(--bg-hover)]">
+                <td class="py-3.5 px-4 font-semibold whitespace-nowrap">
+                  <a href={`/ja/sizes/${s.slug}/`} class="underline" style="color:var(--accent);">{s.diagonal}型詳細 →</a>
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.widthCm} × {s.heightCm} cm</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.areaSqM} ㎡</td>
+                <td class="py-3.5 px-4 font-semibold whitespace-nowrap" style="color:var(--accent);">{s.thxDistM} m</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.smpteDistM} m</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.max4kAcuityM} m</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.vesaMm} mm / {s.typicalWeightKg} kg</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.consoleMinWidthCm} cm</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Individual Size Cards -->
+    <section aria-labelledby="ja-cards-heading" class="space-y-5">
+      <h2 id="ja-cards-heading" class="text-2xl font-normal" style="color:var(--ink);">サイズ別の推奨リビングと注意点</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline);">
+        {TV_SIZES.map((s) => {
+          const loc = jaSizes[s.slug];
+          return (
+            <div class="py-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+              <div class="md:col-span-3 space-y-1">
+                <div class="text-2xl font-normal" style="color:var(--ink);">{loc.shortName}</div>
+                <div class="text-xs" style="font-family:var(--font-mono);color:var(--accent);">{loc.roomBandLabel}</div>
+                <div class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">THX {s.thxDistM}m · SMPTE {s.smpteDistM}m</div>
+              </div>
+              <div class="md:col-span-6 space-y-2">
+                <p class="text-sm leading-relaxed" style="color:var(--ink);">{loc.roomVerdict}</p>
+                <p class="text-xs leading-relaxed" style="color:var(--ink-2);">
+                  <strong style="color:var(--ink);">避けるべき条件：</strong>{loc.whoShouldSkip[0]}
+                </p>
+              </div>
+              <div class="md:col-span-3 flex flex-col gap-2 text-xs" style="font-family:var(--font-mono);">
+                <a href={`/ja/sizes/${s.slug}/`} class="px-3.5 py-2 text-center font-semibold border hover:opacity-85" style="background:var(--ink);color:var(--bg);border-color:var(--ink);">
+                  {s.diagonal}型の詳細を見る →
+                </a>
+                <a
+                  href={`${PARTNER_URLS[s.bestModels[0].partnerSlug]}&pos=ja_sizes_${s.diagonal}`}
+                  target="_blank"
+                  rel="sponsored nofollow noopener noreferrer"
+                  class="px-3.5 py-2 text-center border hover:border-[var(--accent)]"
+                  style="border-color:var(--hairline-strong);color:var(--ink);"
+                >
+                  推奨モデルを確認 ↗
+                </a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p class="text-[11px]" style="color:var(--muted);">※推奨モデルボタンにはアフィリエイトリンクを含みます（追加費用なし）。</p>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="ja-sizes-faq" class="space-y-4">
+      <h2 id="ja-sizes-faq" class="text-2xl font-normal" style="color:var(--ink);">テレビサイズ選びのよくある質問</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline);">
+        {faqs.map((f) => (
+          <div class="py-4 space-y-1.5">
+            <h3 class="text-sm sm:text-base font-semibold" style="color:var(--ink);">{f.q}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--ink-2);">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

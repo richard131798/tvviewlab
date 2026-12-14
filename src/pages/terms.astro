@@ -1,0 +1,196 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const effectiveDate = 'December 12, 2026';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Terms of Service', item: `${SITE.url}/terms/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`Terms of Service | ${SITE.name}`}
+  description="Terms of Service for TVViewLab: optical estimation scope, wall-mount structural safety disclaimer, affiliate disclosure, and limitation of liability."
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="ql-doc mx-auto max-w-3xl px-5 py-16 sm:px-8">
+    <header class="ql-header">
+      <p class="ql-kicker">
+        <span class="ql-dot" aria-hidden="true"></span>
+        Legal Terms · {SITE.domain}
+      </p>
+      <h1 class="ql-h1">Terms of Service</h1>
+      <p class="ql-meta">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">1. Acceptance of Terms</h2>
+      <p>
+        By accessing or using <strong>{SITE.name}</strong> (<strong>{SITE.domain}</strong>), including our 1:1 OLED scale studio, viewing-distance calculators, read-only MCP endpoints, and embeddable widgets, you agree to these Terms of Service along with our{' '}
+        <a href="/privacy/" class="ql-link">Privacy Policy</a> and{' '}
+        <a href="/refund/" class="ql-link">Disclosure &amp; Refund Policy</a>. If you do not agree, discontinue use immediately.
+      </p>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">2. Informational &amp; Optical Estimation Scope</h2>
+      <p>
+        {SITE.name} provides free, browser-local optical modeling based on standard 16:9 panel geometry (THX 40°, SMPTE 30°, and 4K UHD 60 PPD visual acuity) and published manufacturer specifications. Actual external television dimensions, bezel thickness, VESA bolt offset from screen center, stand height, and chassis weight vary by model year and manufacturer.
+      </p>
+      <p>
+        Always verify physical dimensions against the official installation manual and physical tape-measure clearance in your room before purchasing furniture, cutting recessed wall niches, or ordering custom cabinetry.
+      </p>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">3. Architectural &amp; Wall-Mounting Safety Disclaimer</h2>
+      <p>
+        <strong>Critical Safety Notice:</strong> Our wall-mount height calculator outputs ergonomic sightline recommendations only—it is <strong>not</strong> structural engineering or construction advice. Large-format 55″–98″ displays weigh between 14 kg and 70+ kg (30–155+ lbs) and present severe tip-over and fall hazards if improperly anchored.
+      </p>
+      <ul class="ql-list">
+        <li>Always use a <strong>UL-listed</strong> wall bracket rated above your exact television weight and matching its official <strong>VESA mounting pattern</strong>.</li>
+        <li>Always anchor load-bearing lag bolts directly into structural <strong>wood wall studs, solid masonry, or concrete</strong> per the mount manufacturer's instructions—never hang heavy displays on drywall anchors alone.</li>
+        <li>Verify concealed electrical wiring, plumbing, and load-bearing framing before drilling, and hire a licensed AV installer or contractor whenever wall structure is uncertain.</li>
+      </ul>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">4. Affiliate &amp; Third-Party Retail Disclosure</h2>
+      <p>
+        {SITE.name} is reader-supported. Product links to third-party merchants (including Amazon, Best Buy, Crutchfield, Sanus, and Sonos) routed via <code>/api/go</code> are affiliate links marked <code>rel="sponsored nofollow"</code>. Prices, stock availability, shipping policies, and warranty terms on external retailer websites change without notice and are governed solely by those merchants.
+      </p>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">5. Permitted Use, Embeds &amp; Prohibited Conduct</h2>
+      <p>
+        You are granted a free, non-exclusive license to use {SITE.name} for personal room planning, interior architecture consultation, or editorial reference, and to embed our <code>?embed=1</code> studio widget with intact attribution. You agree not to:
+      </p>
+      <ul class="ql-list">
+        <li>Clone, mirror, or republish {SITE.name}'s interactive studio code, SVG schematics, or specification tables as a competing commercial product;</li>
+        <li>Send automated abusive traffic or exceed published rate limits on <code>/mcp</code> or site API endpoints; or</li>
+        <li>Strip attribution links from embedded widgets without written licensing permission.</li>
+      </ul>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">6. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+      <p>
+        To the maximum extent permitted by law, {SITE.name} is provided <strong>"AS IS" and "AS AVAILABLE"</strong> without express or implied warranties of merchantability, fitness for a particular installation, or uninterrupted uptime.
+      </p>
+      <p>
+        To the fullest extent permitted by applicable law, neither {SITE.name} nor its operators shall be liable for any indirect, incidental, consequential, property, or personal-injury damages—including wall damage, dropped hardware, furniture clearance mismatches, or third-party merchant disputes—arising from reliance on site calculations. Our total aggregate liability for any claim arising out of these Terms shall not exceed the total amount you directly paid to {SITE.name} in the twelve (12) months preceding the claim (or $10.00 USD, whichever is greater).
+      </p>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">7. Governing Terms, Updates &amp; Contact</h2>
+      <p>
+        These Terms are governed by applicable United States federal and state commercial law without regard to conflict-of-law principles. We may revise these Terms periodically by updating the effective date above. Questions regarding these Terms may be directed to{' '}
+        <a href={`mailto:${SITE.email}`} class="ql-link">{SITE.email}</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .ql-doc {
+    color: var(--ink-2, var(--muted, #55544F));
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+  .ql-header {
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+  .ql-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3, var(--muted, #8A8880));
+    margin-bottom: 1rem;
+  }
+  .ql-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--accent, #C85A32);
+    display: inline-block;
+  }
+  .ql-h1 {
+    font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+    font-weight: 400;
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--ink, #111111);
+    margin-bottom: 0.75rem;
+  }
+  .ql-meta {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-3, var(--muted, #8A8880));
+  }
+  .ql-section {
+    padding-bottom: 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+  .ql-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  .ql-section p + p,
+  .ql-section p + ul {
+    margin-top: 0.9rem;
+  }
+  .ql-h2 {
+    font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+    font-weight: 400;
+    font-size: 1.55rem;
+    line-height: 1.22;
+    color: var(--ink, #111111);
+    margin-bottom: 0.85rem;
+  }
+  .ql-list {
+    list-style: disc;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .ql-link {
+    color: var(--ink, #111111);
+    text-decoration: underline;
+    text-decoration-color: var(--accent, #C85A32);
+    text-underline-offset: 3px;
+    transition: color 180ms ease;
+  }
+  .ql-link:hover {
+    color: var(--accent, #C85A32);
+  }
+  .ql-doc strong {
+    color: var(--ink, #111111);
+    font-weight: 600;
+  }
+  .ql-doc code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.82em;
+    color: var(--ink, #111111);
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+</style>

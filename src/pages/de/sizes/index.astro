@@ -1,0 +1,234 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { TV_SIZES, PARTNER_URLS } from '../../../data/tv-specs';
+import { buildCanonicalUrl, buildHreflang, LOCALIZED_SIZES } from '../../../lib/i18n';
+
+const canonical = buildCanonicalUrl('/de/sizes/');
+const hreflangLinks = buildHreflang('/sizes/', '/ja/sizes/', '/de/sizes/');
+const pageTitle = 'TV-Größen-Matrix (55–98 Zoll): Maße & Sitzabstand (2026)';
+const pageDescription =
+  'Alle Maße in cm, THX-40°-Kinoabstand, SMPTE-30°-Standard, 4K-Auflösungsgrenze, VESA-Normen & Lowboard-Breiten für 55, 65, 77, 85 und 98 Zoll im Vergleich.';
+
+const deSizes = LOCALIZED_SIZES.de;
+
+const faqs = [
+  {
+    q: 'Welche Formel bestimmt die optimale Fernseher-Größe für meinen Raum?',
+    a: 'Maßgeblich ist das horizontale Sichtfeld HFOV = 2 × arctan(W / 2D), wobei W die 16:9-Bildbreite (0,8716 × Diagonale) und D Ihr Augenabstand ist. Für echtes 4K-Heimkino zielen Sie auf 35° bis 40° (D ≈ 1,20 bis 1,40 × Diagonale) und unterschreiten Sie den SMPTE-Standard von 30° (1,63 × Diagonale) nicht.',
+  },
+  {
+    q: 'Welche TV-Größe passt am besten zu 2,50 bis 3,00 Metern Sitzabstand?',
+    a: 'Ein 77-Zoll-4K-Fernseher (170,5 × 95,9 cm) bildet den optischen Sweetspot für 2,50 bis 3,00 m Abstand: Er liefert 37,6° Sichtfeld bei 2,50 m und bleibt bis 2,97 m klar innerhalb der 4K-Auflösungsgrenze.',
+  },
+  {
+    q: 'Wie stark wächst die Bildfläche zwischen 55, 65, 77 und 85 Zoll?',
+    a: 'Da die Fläche quadratisch mit der Diagonale steigt, bietet 65 Zoll +39,7 % mehr Fläche als 55 Zoll (1,16 m² vs. 0,83 m²). 77 Zoll legt weitere +40,3 % auf 1,63 m² zu, und 85 Zoll erreicht knapp zwei Quadratmeter (1,99 m²).',
+  },
+  {
+    q: 'Wie viel breiter sollte ein Lowboard als der Fernseher sein?',
+    a: 'Planen Sie mindestens 20 cm Gesamtüberstand (je 10 cm pro Seite) ein: mindestens 142 cm für 55 Zoll, 165 cm für 65 Zoll, 190 cm für 77 Zoll, 210 cm für 85 Zoll und 238 cm für 98 Zoll.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '2026 TV-Größen & Sitzabstand-Spezifikationen (55 bis 98 Zoll)',
+    description: pageDescription,
+    url: canonical,
+    numberOfItems: TV_SIZES.length,
+    itemListElement: TV_SIZES.map((s, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: `${s.diagonal}-Zoll-4K-Fernseher`,
+      url: buildCanonicalUrl(`/de/sizes/${s.slug}/`),
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'TVViewLab Deutsch', item: buildCanonicalUrl('/de/') },
+      { '@type': 'ListItem', position: 2, name: 'TV-Größen-Matrix', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+const svgScale = 2.2;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonical={canonical}
+  lang="de"
+  hreflangLinks={hreflangLinks}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-5xl px-5 sm:px-8 py-10 sm:py-14 space-y-14">
+    <header class="space-y-4 border-b pb-8" style="border-color:var(--hairline);">
+      <nav aria-label="Brotkrümelnavigation" class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">
+        <a href="/de/" class="hover:underline">Simulator</a> / <span style="color:var(--ink);">TV-Größen-Matrix</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-normal tracking-tight leading-[1.12]" style="color:var(--ink);">
+        TV-Größen-Matrix (55 bis 98 Zoll): Maße &amp; optimaler Sitzabstand
+      </h1>
+      <p class="max-w-3xl text-sm sm:text-base leading-relaxed" style="color:var(--ink-2);">
+        Sämtliche Abmessungen und Abstandsgrenzen basieren auf exakter 16:9-Geometrie (<code class="px-1.5 py-0.5 text-xs" style="background:var(--surface-alt);font-family:var(--font-mono);">HFOV = 2 × arctan(W / 2D)</code>) sowie den Standards THX 40°, SMPTE 30° und der 4K-Auflösungsgrenze bei 32° Sichtfeld. Vergleichen Sie alle fünf Kernformate von 121,8 cm bis 217,0 cm Breite direkt auf einen Blick.
+      </p>
+      <div class="flex flex-wrap gap-4 pt-1 text-xs" style="font-family:var(--font-mono);color:var(--muted);">
+        <a href="/de/" class="underline font-semibold" style="color:var(--accent);">1:1 Simulator öffnen →</a>
+        <span>·</span>
+        <a href="/de/wall-mount-height/" class="underline" style="color:var(--ink);">Wandhalterung Höhe</a>
+        <span>·</span>
+        <a href="/de/monitor-distance/" class="underline" style="color:var(--ink);">Monitor-Abstand</a>
+      </div>
+    </header>
+
+    <!-- 1:1 Scaled Nested Frame Comparison SVG -->
+    <section aria-labelledby="de-nested-heading" class="p-6 border space-y-4" style="background:var(--surface);border-color:var(--hairline);">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="de-nested-heading" class="text-xl font-normal" style="color:var(--ink);">Maßstabsgetreuer 1:1-Flächenvergleich (55 bis 98 Zoll)</h2>
+        <span class="text-[11px]" style="font-family:var(--font-mono);color:var(--muted);">Exaktes 16:9-Außenmaß in cm</span>
+      </div>
+      <svg viewBox="0 0 520 300" class="w-full h-auto block" role="img" aria-label="Maßstabsgetreuer 1:1-Vergleich der Fernsehergrößen 55, 65, 77, 85 und 98 Zoll">
+        <rect x="0" y="0" width="520" height="300" fill="var(--bg)" />
+        {[...TV_SIZES].reverse().map((s, idx) => {
+          const w = Number((s.widthCm * svgScale).toFixed(1));
+          const h = Number((s.heightCm * svgScale).toFixed(1));
+          const x = 20;
+          const y = Number((282 - h).toFixed(1));
+          const isHighlight = s.diagonal === 77;
+          return (
+            <g>
+              <rect
+                x={x}
+                y={y}
+                width={w}
+                height={h}
+                fill={isHighlight ? 'var(--accent-soft)' : 'transparent'}
+                stroke={isHighlight ? 'var(--accent)' : 'var(--ink)'}
+                stroke-width={isHighlight ? '1.8' : '1'}
+                stroke-opacity={isHighlight ? '1' : String(0.32 + idx * 0.12)}
+              />
+              <text
+                x={x + w - 6}
+                y={y + 15}
+                text-anchor="end"
+                fill={isHighlight ? 'var(--accent)' : 'var(--ink)'}
+                font-size="11"
+                font-family="var(--font-mono)"
+                font-weight={isHighlight ? '700' : '500'}
+              >
+                {s.diagonal} Zoll ({s.widthCm}×{s.heightCm} cm)
+              </text>
+            </g>
+          );
+        })}
+        <line x1="20" y1="282" x2="498" y2="282" stroke="var(--ink)" stroke-width="1.2" />
+        <text x="20" y="295" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">0 cm Basislinie</text>
+        <text x="498" y="295" text-anchor="end" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">217,0 cm (98-Zoll-Breite)</text>
+      </svg>
+    </section>
+
+    <!-- Complete Spec Ledger -->
+    <section aria-labelledby="de-table-heading" class="space-y-4">
+      <h2 id="de-table-heading" class="text-2xl font-normal" style="color:var(--ink);">Vollständige Abmessungen, Abstände &amp; VESA-Daten</h2>
+      <div class="overflow-x-auto border" style="background:var(--surface);border-color:var(--hairline);">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--hairline);font-family:var(--font-mono);color:var(--muted);">
+              <th class="py-3 px-4">Diagonale</th>
+              <th class="py-3 px-4">Breite × Höhe</th>
+              <th class="py-3 px-4">Fläche</th>
+              <th class="py-3 px-4">THX 40°</th>
+              <th class="py-3 px-4">SMPTE 30°</th>
+              <th class="py-3 px-4">4K-Grenze</th>
+              <th class="py-3 px-4">VESA / Gewicht</th>
+              <th class="py-3 px-4">Min. Lowboard</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--hairline);font-family:var(--font-mono);">
+            {TV_SIZES.map((s) => (
+              <tr class="hover:bg-[var(--bg-hover)]">
+                <td class="py-3.5 px-4 font-semibold whitespace-nowrap">
+                  <a href={`/de/sizes/${s.slug}/`} class="underline" style="color:var(--accent);">{s.diagonal} Zoll →</a>
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.widthCm} × {s.heightCm} cm</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.areaSqM} m²</td>
+                <td class="py-3.5 px-4 font-semibold whitespace-nowrap" style="color:var(--accent);">{s.thxDistM} m</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.smpteDistM} m</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.max4kAcuityM} m</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.vesaMm} mm / {s.typicalWeightKg} kg</td>
+                <td class="py-3.5 px-4 whitespace-nowrap">{s.consoleMinWidthCm} cm</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Individual Size Profiles -->
+    <section aria-labelledby="de-cards-heading" class="space-y-5">
+      <h2 id="de-cards-heading" class="text-2xl font-normal" style="color:var(--ink);">Detailprofile &amp; klare Ausschlusskriterien je Größe</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline);">
+        {TV_SIZES.map((s) => {
+          const loc = deSizes[s.slug];
+          return (
+            <div class="py-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+              <div class="md:col-span-3 space-y-1">
+                <div class="text-2xl font-normal" style="color:var(--ink);">{loc.shortName}</div>
+                <div class="text-xs" style="font-family:var(--font-mono);color:var(--accent);">{loc.roomBandLabel}</div>
+                <div class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">THX {s.thxDistM} m · SMPTE {s.smpteDistM} m</div>
+              </div>
+              <div class="md:col-span-6 space-y-2">
+                <p class="text-sm leading-relaxed" style="color:var(--ink);">{loc.roomVerdict}</p>
+                <p class="text-xs leading-relaxed" style="color:var(--ink-2);">
+                  <strong style="color:var(--ink);">Ausschlusskriterium:</strong> {loc.whoShouldSkip[0]}
+                </p>
+              </div>
+              <div class="md:col-span-3 flex flex-col gap-2 text-xs" style="font-family:var(--font-mono);">
+                <a href={`/de/sizes/${s.slug}/`} class="px-3.5 py-2 text-center font-semibold border hover:opacity-85" style="background:var(--ink);color:var(--bg);border-color:var(--ink);">
+                  {s.diagonal}-Zoll-Analyse →
+                </a>
+                <a
+                  href={`${PARTNER_URLS[s.bestModels[0].partnerSlug]}&pos=de_sizes_${s.diagonal}`}
+                  target="_blank"
+                  rel="sponsored nofollow noopener noreferrer"
+                  class="px-3.5 py-2 text-center border hover:border-[var(--accent)]"
+                  style="border-color:var(--hairline-strong);color:var(--ink);"
+                >
+                  Referenzmodell prüfen ↗
+                </a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p class="text-[11px]" style="color:var(--muted);">Hinweis: Externe Produkt-Links sind Partner-Verweise ohne Mehrkosten für Sie.</p>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="de-sizes-faq" class="space-y-4">
+      <h2 id="de-sizes-faq" class="text-2xl font-normal" style="color:var(--ink);">Häufige Fragen zur TV-Größenwahl</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline);">
+        {faqs.map((f) => (
+          <div class="py-4 space-y-1.5">
+            <h3 class="text-sm sm:text-base font-semibold" style="color:var(--ink);">{f.q}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--ink-2);">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

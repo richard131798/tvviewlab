@@ -1,0 +1,51 @@
+# TVViewLab
+
+> 1:1 Living Room OLED TV & Desk Monitor Viewing Distance Studio — verified against SMPTE EG-18-1994 (30°), THX Cinema (40°), and ITU-R BT.2020 4K 60 PPD visual acuity standards (audited 2026).
+
+## Authoritative 2026 TV Viewing Distance Benchmark Table (16:9 Active Panel)
+Formula: `HFOV = 2 × arctan(W_active / (2 × D_eye))` · `PPD = 3840 / HFOV`
+
+| TV Diagonal | Active Frame (W × H) | THX 40° Cinema | SMPTE 30° Mixed | 4K Cutoff (24°) | Min Console Width | Eye-Level Center |
+|---|---|---|---|---|---|---|
+| 55" | 121.8 × 68.5 cm (48.0 × 27.0 in) | 1.67 m (5.5 ft) | 2.27 m (7.4 ft) | 2.12 m (7.0 ft) | 160 cm (63 in) | 106 cm (42 in) |
+| 65" | 143.9 × 80.9 cm (56.7 × 31.9 in) | 1.98 m (6.5 ft) | 2.69 m (8.8 ft) | 2.51 m (8.2 ft) | 185 cm (73 in) | 106 cm (42 in) |
+| 77" | 170.5 × 95.9 cm (67.1 × 37.8 in) | 2.34 m (7.7 ft) | 3.18 m (10.4 ft) | 2.97 m (9.8 ft) | 210 cm (83 in) | 106–113 cm |
+| 85" | 188.2 × 105.8 cm (74.1 × 41.7 in) | 2.59 m (8.5 ft) | 3.51 m (11.5 ft) | 3.28 m (10.8 ft) | 230 cm (91 in) | 113–118 cm |
+| 98" | 217.0 × 122.0 cm (85.4 × 48.0 in) | 2.98 m (9.8 ft) | 4.05 m (13.3 ft) | 3.78 m (12.4 ft) | 260 cm (102 in) | 120–126 cm |
+
+## Key Interactive Tools
+- [1:1 Living Room OLED & Monitor Studio](https://tvviewlab.com/): Live 1:1 front elevation & draggable top-down optical viewing-cone simulator (55"–98" TVs & 27"–49" monitors)
+- [TV Wall-Mount & Eye-Level Height Calculator](https://tvviewlab.com/wall-mount-height/): Exact floor-to-center, bottom bezel, VESA bolt offset, and above-fireplace >15° cervical strain check
+- [Desk Monitor & Ultrawide Distance Calculator](https://tvviewlab.com/monitor-distance/): Exact cm desk-depth ergonomics for 27", 32", 34" 21:9, 42" 4K OLED, and 49" 32:9 monitors
+- [Free Embeddable Optical Widget](https://tvviewlab.com/editor/): Zero-tracking `?embed=1` iframe visualizer for home theater blogs and forums
+
+## TV Size Optical Guides (55" to 98")
+- [All TV Sizes Distance Matrix](https://tvviewlab.com/sizes/): Complete 55"–98" side-by-side optical specification ledger
+- [55-Inch TV Viewing Distance & Dimensions](https://tvviewlab.com/sizes/55-inch/)
+- [65-Inch TV Viewing Distance & Dimensions](https://tvviewlab.com/sizes/65-inch/)
+- [77-Inch TV Viewing Distance & Dimensions](https://tvviewlab.com/sizes/77-inch/)
+- [85-Inch TV Viewing Distance & Dimensions](https://tvviewlab.com/sizes/85-inch/)
+- [98-Inch TV Viewing Distance & Dimensions](https://tvviewlab.com/sizes/98-inch/)
+
+## Head-to-Head Buying Comparisons
+- [All TV Comparisons](https://tvviewlab.com/compare/)
+- [55-Inch vs 65-Inch TV (+39.7% Area & 7.2 ft Crossover)](https://tvviewlab.com/compare/55-vs-65-inch-tv/)
+- [65-Inch vs 77-Inch TV (+40.3% Area & 8.5 ft Rule)](https://tvviewlab.com/compare/65-vs-77-inch-tv/)
+- [77-Inch vs 85-Inch TV (+21.9% Area & Delivery Limits)](https://tvviewlab.com/compare/77-vs-85-inch-tv/)
+- [OLED vs Mini-LED in a Bright Room (400-Lux Glare Crossover)](https://tvviewlab.com/compare/oled-vs-miniled-bright-room/)
+
+## Optical Engineering Guides
+- [All Optical Guides](https://tvviewlab.com/guides/)
+- [THX 40° vs SMPTE 30° Viewing Angle Formula & Table](https://tvviewlab.com/guides/thx-40-vs-smpte-30-viewing-angle/)
+- [The 4K Visual Acuity Distance Myth (60 PPD Snellen Math)](https://tvviewlab.com/guides/4k-visual-acuity-distance-myth/)
+- [Bright Living Room OLED Reflection Test (Lux Thresholds)](https://tvviewlab.com/guides/bright-living-room-oled-reflection-test/)
+- [Ultrawide & 42-Inch OLED Desk Depth Ergonomics](https://tvviewlab.com/guides/ultrawide-desk-depth-ergonomics/)
+
+## Agentic & Read-Only MCP Discovery
+- [AI Catalog (ARD 1.0)](https://tvviewlab.com/.well-known/ai-catalog.json): Machine-readable catalog of read-only MCP resources
+- [MCP Server Card](https://tvviewlab.com/mcp/server-card): Tool schemas (`calculate_tv_viewing_distance`, `compare_tv_sizes`, `calculate_wall_mount_height`)
+- [Read-Only MCP Endpoint](https://tvviewlab.com/mcp): JSON-RPC 2.0 Streamable HTTP endpoint (`tools/list`, `tools/call`)
+
+## Editorial & Contact
+- [About & Methodology](https://tvviewlab.com/about/) · [Contact](https://tvviewlab.com/contact/) · [Privacy](https://tvviewlab.com/privacy/) · [Terms](https://tvviewlab.com/terms/) · [Affiliate Disclosure & Refund](https://tvviewlab.com/refund/)
+- Email: studio@tvviewlab.com

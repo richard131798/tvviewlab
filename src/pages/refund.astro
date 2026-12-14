@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const effectiveDate = 'December 12, 2026';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Refund Policy', item: `${SITE.url}/refund/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`Affiliate Disclosure & Refund Policy | ${SITE.name}`}
+  description="TVViewLab's free browser studio disclosure, third-party retailer return policies (Amazon, Best Buy, Crutchfield), and 14-day guarantee for any direct digital packs."
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="ql-doc mx-auto max-w-3xl px-5 py-16 sm:px-8">
+    <header class="ql-header">
+      <p class="ql-kicker">
+        <span class="ql-dot" aria-hidden="true"></span>
+        Customer Protection &amp; Disclosure · {SITE.domain}
+      </p>
+      <h1 class="ql-h1">Disclosure &amp; Refund Policy</h1>
+      <p class="ql-meta">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">1. Free Browser Studio (Zero Subscription Billing)</h2>
+      <p>
+        The <strong>{SITE.name}</strong> 1:1 living room OLED scale studio, viewing-distance calculator, size comparison matrix, and wall-mount height planner are <strong>100% free to use</strong> directly in your browser. {SITE.name} does not charge recurring subscriptions or auto-renewals, so no cancellation is ever required to stop using the studio.
+      </p>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">2. Third-Party Retailer Orders &amp; Returns</h2>
+      <p>
+        When you follow a curated hardware link from {SITE.name} (routed via <code>/api/go</code>) to a retail partner—such as <strong>Amazon</strong>, <strong>Best Buy</strong>, <strong>Crutchfield</strong>, <strong>Sanus</strong>, or <strong>Sonos</strong>—your purchase is billed, shipped, and fulfilled directly by that merchant.
+      </p>
+      <p>
+        All returns, exchanges, restocking fees, open-box policies, and warranty claims for televisions, wall mounts, or audio hardware purchased on a retail partner's site are governed exclusively by that retailer's published return policy. {SITE.name} does not process retail hardware payments and cannot modify or cancel third-party retail orders.
+      </p>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">3. Future Direct Digital Packs — 14-Day No-Questions Guarantee</h2>
+      <p>
+        If {SITE.name} offers optional direct one-time digital products in the future (such as printable CAD elevation packs, room-calibration blueprints, or commercial embed licenses), every direct purchase carries a straightforward <strong>14-day, no-questions-asked full refund</strong>:
+      </p>
+      <ul class="ql-list">
+        <li>
+          Email <a href={`mailto:${SITE.email}`} class="ql-link">{SITE.email}</a> within <strong>14 calendar days</strong> of purchase with the subject line <em>"Refund Request"</em> and your order ID or checkout email.
+        </li>
+        <li>
+          Approved refunds are returned to your original payment method within <strong>3–5 business days</strong>, with zero restocking or administrative fees.
+        </li>
+      </ul>
+    </section>
+
+    <section class="ql-section">
+      <h2 class="ql-h2">4. Support &amp; Inquiries</h2>
+      <p>
+        Questions about a partner disclosure, room calculation, or billing inquiry? Reach us anytime at{' '}
+        <a href={`mailto:${SITE.email}`} class="ql-link">{SITE.email}</a> or review our{' '}
+        <a href="/terms/" class="ql-link">Terms of Service</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .ql-doc {
+    color: var(--ink-2, var(--muted, #55544F));
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+  .ql-header {
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+  .ql-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3, var(--muted, #8A8880));
+    margin-bottom: 1rem;
+  }
+  .ql-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--accent, #C85A32);
+    display: inline-block;
+  }
+  .ql-h1 {
+    font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+    font-weight: 400;
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--ink, #111111);
+    margin-bottom: 0.75rem;
+  }
+  .ql-meta {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-3, var(--muted, #8A8880));
+  }
+  .ql-section {
+    padding-bottom: 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+  .ql-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  .ql-section p + p,
+  .ql-section p + ul {
+    margin-top: 0.9rem;
+  }
+  .ql-h2 {
+    font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+    font-weight: 400;
+    font-size: 1.55rem;
+    line-height: 1.22;
+    color: var(--ink, #111111);
+    margin-bottom: 0.85rem;
+  }
+  .ql-list {
+    list-style: disc;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .ql-link {
+    color: var(--ink, #111111);
+    text-decoration: underline;
+    text-decoration-color: var(--accent, #C85A32);
+    text-underline-offset: 3px;
+    transition: color 180ms ease;
+  }
+  .ql-link:hover {
+    color: var(--accent, #C85A32);
+  }
+  .ql-doc strong {
+    color: var(--ink, #111111);
+    font-weight: 600;
+  }
+  .ql-doc code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.82em;
+    color: var(--ink, #111111);
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+</style>

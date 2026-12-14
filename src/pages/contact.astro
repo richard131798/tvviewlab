@@ -1,0 +1,260 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const contactLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: `Contact ${SITE.name}`,
+  url: `${SITE.url}/contact/`,
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    email: SITE.email,
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Contact', item: `${SITE.url}/contact/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`Contact ${SITE.name} — Spec Corrections, Partnerships & Embeds`}
+  description="Contact TVViewLab at studio@tvviewlab.com for TV dimension corrections, VESA spec updates, retail partnerships, or commercial embed widget licensing."
+  jsonLd={[contactLd, breadcrumbLd]}
+>
+  <article class="ql-doc mx-auto max-w-3xl px-5 py-16 sm:px-8">
+    <header class="ql-header">
+      <p class="ql-kicker">
+        <span class="ql-dot" aria-hidden="true"></span>
+        Direct Studio Desk · {SITE.domain}
+      </p>
+      <h1 class="ql-h1">Contact {SITE.name}</h1>
+      <p class="ql-lead">
+        Reach the optical studio directly at{' '}
+        <a href={`mailto:${SITE.email}`} class="ql-link">{SITE.email}</a>. We read every note and respond to technical corrections and partnership inquiries within 1–2 business days.
+      </p>
+    </header>
+
+    <section class="ql-grid">
+      <div class="ql-cell">
+        <span class="ql-cell-k">01 · Room &amp; Model Spec Corrections</span>
+        <h2 class="ql-cell-h">Chassis, VESA &amp; Optical Audits</h2>
+        <p>
+          Spotted a revised bezel width, VESA bolt offset, or weight tolerance on a current LG, Sony, Samsung, Hisense, or TCL model? Send the exact model SKU and official spec sheet URL to{' '}
+          <a href={`mailto:${SITE.email}?subject=Spec%20Correction%20-%20TVViewLab`} class="ql-link">{SITE.email}</a> so we can update our reference database.
+        </p>
+      </div>
+
+      <div class="ql-cell">
+        <span class="ql-cell-k">02 · Retailer &amp; AV Brand Partnerships</span>
+        <h2 class="ql-cell-h">Authorized Merchants &amp; Hardware</h2>
+        <p>
+          For authorized electronics retailers, wall-mount engineers, or audio brands inquiring about verified product listings or affiliate catalog integration, email{' '}
+          <a href={`mailto:${SITE.email}?subject=Retail%20Partnership%20-%20TVViewLab`} class="ql-link">{SITE.email}</a>. Editorial optical verdicts remain strictly independent.
+        </p>
+      </div>
+
+      <div class="ql-cell">
+        <span class="ql-cell-k">03 · Embeddable Studio Widget</span>
+        <h2 class="ql-cell-h">Editorial &amp; Commercial Embeds</h2>
+        <p>
+          Home-theater publications, interior architects, and AV blogs may embed our 1:1 scale calculator free of charge using <code>?embed=1</code> with attribution intact. For white-label showrooms or custom retail configurator licensing, write to{' '}
+          <a href={`mailto:${SITE.email}?subject=Embed%20Widget%20Licensing%20-%20TVViewLab`} class="ql-link">{SITE.email}</a>.
+        </p>
+      </div>
+
+      <div class="ql-cell">
+        <span class="ql-cell-k">04 · Privacy &amp; Compliance Desk</span>
+        <h2 class="ql-cell-h">GDPR / CCPA &amp; Legal Requests</h2>
+        <p>
+          For data access, deletion requests, or legal inquiries, email{' '}
+          <a href={`mailto:${SITE.email}?subject=Privacy%20Data%20Request%20-%20TVViewLab`} class="ql-link">{SITE.email}</a>. See our{' '}
+          <a href="/privacy/" class="ql-link">Privacy Policy</a> and{' '}
+          <a href="/terms/" class="ql-link">Terms of Service</a> for response timelines.
+        </p>
+      </div>
+    </section>
+
+    <section class="ql-direct">
+      <div>
+        <p class="ql-cell-k">Direct Electronic Mail</p>
+        <p class="ql-email-display">
+          <a href={`mailto:${SITE.email}`} class="ql-link">{SITE.email}</a>
+        </p>
+      </div>
+      <div class="ql-direct-meta">
+        <span>Studio: {SITE.name} (2026)</span>
+        <span>Coverage: 55 in – 98 in TVs · $0 Widget</span>
+        <span>Response Target: 24–48 hours (100% Free Audits)</span>
+      </div>
+    </section>
+
+    <section class="mt-10 pt-8 border-t border-[var(--hairline)] space-y-5">
+      <h2 class="ql-cell-h">Response Windows &amp; Optical Audit Standards (2026)</h2>
+      <p>
+        Every chassis width, VESA bolt offset, and ambient-lux reflection threshold published on TVViewLab is audited against manufacturer mechanical sheets for 55-inch to 98-inch displays. When reporting a spec revision, include the exact model code (for example, OLED77G4WUA or K-65XR80) and millimeter measurement.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse border-t border-b border-[var(--hairline)]">
+          <thead>
+            <tr class="border-b border-[var(--hairline)] uppercase tracking-wider">
+              <th class="py-2.5 pr-4">Studio Desk</th>
+              <th class="py-2.5 pr-4">Target SLA</th>
+              <th class="py-2.5">Required Reference Details</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--hairline)]">
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Chassis &amp; VESA Spec Audit</td>
+              <td class="py-2.5 pr-4 font-mono">24–48 hrs</td>
+              <td class="py-2.5">Model SKU, panel width/height in mm, official mechanical PDF URL</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Free <code>?embed=1</code> Widget</td>
+              <td class="py-2.5 pr-4 font-mono">24 hrs</td>
+              <td class="py-2.5">Publication URL, default size (55&quot;–98&quot;), light or noir mode</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Retailer &amp; AV Partners</td>
+              <td class="py-2.5 pr-4 font-mono">2 business days</td>
+              <td class="py-2.5">Authorized dealer region, affiliate network, verified SKU feed</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Privacy / GDPR / CCPA</td>
+              <td class="py-2.5 pr-4 font-mono">≤ 72 hrs</td>
+              <td class="py-2.5">Request type (access or deletion) and approximate visit date</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li>Need immediate room geometry? Open the <a href="/" class="ql-link">1:1 Living Room Optical Studio</a> or the <a href="/wall-mount-height/" class="ql-link">TV Wall-Mount Height Calculator</a>.</li>
+        <li>Want to embed the interactive scale tool in a home-theater guide? Grab the free iframe snippet on the <a href="/editor/" class="ql-link">Embed Widget Studio</a> page.</li>
+        <li>Editorial independence: we never accept paid placement to alter THX 40° / SMPTE 30° viewing-angle verdicts or remove &ldquo;Who Should Skip&rdquo; buyer warnings.</li>
+      </ul>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .ql-doc {
+    color: var(--ink-2, var(--muted, #55544F));
+    font-size: 0.9375rem;
+    line-height: 1.72;
+  }
+  .ql-header {
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+  .ql-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3, var(--muted, #8A8880));
+    margin-bottom: 1rem;
+  }
+  .ql-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--accent, #C85A32);
+    display: inline-block;
+  }
+  .ql-h1 {
+    font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+    font-weight: 400;
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--ink, #111111);
+    margin-bottom: 1rem;
+  }
+  .ql-lead {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    max-width: 60ch;
+  }
+  .ql-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px;
+    background: var(--hairline, rgba(17, 17, 17, 0.10));
+    border: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+    margin-bottom: 2.5rem;
+  }
+  .ql-cell {
+    background: var(--bg, #F5F5F3);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .ql-cell-k {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.65rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-3, var(--muted, #8A8880));
+  }
+  .ql-cell-h {
+    font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+    font-weight: 400;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    color: var(--ink, #111111);
+  }
+  .ql-direct {
+    padding-top: 2rem;
+    border-top: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .ql-email-display {
+    font-family: var(--font-serif, 'Instrument Serif', Georgia, serif);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    color: var(--ink, #111111);
+    margin-top: 0.35rem;
+  }
+  .ql-direct-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-3, var(--muted, #8A8880));
+  }
+  .ql-link {
+    color: var(--ink, #111111);
+    text-decoration: underline;
+    text-decoration-color: var(--accent, #C85A32);
+    text-underline-offset: 3px;
+    transition: color 180ms ease;
+  }
+  .ql-link:hover {
+    color: var(--accent, #C85A32);
+  }
+  .ql-doc code {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.82em;
+    color: var(--ink, #111111);
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--hairline, rgba(17, 17, 17, 0.10));
+  }
+</style>

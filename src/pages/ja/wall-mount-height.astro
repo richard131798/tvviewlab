@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LocalizedTvSimulator from '../../components/LocalizedTvSimulator.astro';
+import { SITE } from '../../config/site';
+import { TV_SIZES, PARTNER_URLS } from '../../data/tv-specs';
+import { buildCanonicalUrl, buildHreflang } from '../../lib/i18n';
+
+const canonical = buildCanonicalUrl('/ja/wall-mount-height/');
+const hreflangLinks = buildHreflang('/wall-mount-height/', '/ja/wall-mount-height/', '/de/wall-mount-height/');
+const pageTitle = 'テレビ壁掛け高さ計算ツール｜目線中央・VESA位置（cm）';
+const pageDescription =
+  '55型〜98型テレビの壁掛け高さ（目線中央105cm基準）、下端クリアランス、VESA金具のボルト位置、見上げ角15°首負担チェックをcm単位で自動計算します。';
+
+const faqs = [
+  {
+    q: 'テレビを壁掛けする際の理想的な高さは何cmですか？',
+    a: 'ソファに座った時の目線の高さ（日本の成人平均は床から100〜106cm）に画面の縦中央を合わせるのが最適です。テレビの下端基準で決めると55型と85型で37cmも画面高が異なるため、必ず「画面中央＝目線高さ」で設計してください。',
+  },
+  {
+    q: 'テレビを高めに壁掛けすると首が疲れる上限角度は何度ですか？',
+    a: '人間工学上、水平視線から画面中央への見上げ角度が15°を超えると頸椎への負担が急増します。視聴距離2.5mで15°以下に抑える場合、画面中央の最大許容高さは床から約172cm、快適に視聴するなら10°以内（約149cm以下）が目安です。',
+  },
+  {
+    q: 'VESA金具のネジ穴中心はなぜテレビ画面の中央とずれるのですか？',
+    a: '近年の薄型有機ELやMini-LEDテレビは電源基板とスピーカーを下半分に集約しているため、背面のVESAネジ穴中心が画面中央より8〜16cm下側にオフセットされています。施工前に必ず背面の「下端〜VESA下穴」実測値をご確認ください。',
+  },
+  {
+    q: '壁掛けテレビの下にサウンドバーを置く場合、隙間は何cm必要ですか？',
+    a: 'Sonos Arc Ultraなど上向きDolby Atmosスピーカーを搭載するサウンドバーでは、テレビ下端から最低10〜12cmの空間を確保してください。高さ40〜45cmのローボードと組み合わせると65型・77型でも目線中央を保てます。',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'TVViewLab テレビ壁掛け高さ・VESAボルト位置計算ツール',
+    url: canonical,
+    inLanguage: 'ja',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    description: pageDescription,
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'TVViewLab 日本語版', item: buildCanonicalUrl('/ja/') },
+      { '@type': 'ListItem', position: 2, name: '壁掛け高さ計算', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonical={canonical}
+  lang="ja"
+  hreflangLinks={hreflangLinks}
+  jsonLd={jsonLd}
+>
+  <article class="mx-auto max-w-5xl px-5 sm:px-8 py-10 sm:py-14 space-y-12">
+    <header class="space-y-4 border-b pb-8" style="border-color:var(--hairline);">
+      <nav aria-label="パンくずリスト" class="text-xs" style="font-family:var(--font-mono);color:var(--muted);">
+        <a href="/ja/" class="hover:underline">シミュレーター</a> / <span style="color:var(--ink);">壁掛け高さ計算</span>
+      </nav>
+      <h1 class="text-3xl sm:text-5xl font-normal tracking-tight leading-[1.15]" style="color:var(--ink);">
+        テレビ壁掛け高さ（目線中央）・VESA金具位置計算ツール
+      </h1>
+      <p class="max-w-3xl text-sm sm:text-base leading-relaxed" style="color:var(--ink-2);">
+        首に負担をかけない壁掛け施工は <code class="px-1.5 py-0.5 text-xs" style="background:var(--surface-alt);font-family:var(--font-mono);">見上げ角 = arctan((画面中央 − 目線高さ) / 視聴距離)</code> で検証できます。
+        ソファ着座時の目線高さ（標準105cm）に画面中央を合わせ、見上げ角を<strong style="color:var(--accent);">15°以内（理想は0°〜10°）</strong>に収めることで長時間の映画・ゲーム視聴でも疲れにくくなります。
+      </p>
+    </header>
+
+    <!-- Interactive Wall-Mount Height Calculator -->
+    <LocalizedTvSimulator lang="ja" initialDiagonal={65} mode="wall" />
+
+    <!-- Eye-Level Mounting Reference Table (55型〜98型) -->
+    <section aria-labelledby="ja-wall-table" class="space-y-4">
+      <h2 id="ja-wall-table" class="text-2xl font-normal" style="color:var(--ink);">55型〜98型 壁掛け高さ・VESAボルト位置早見表（目線106cm基準）</h2>
+      <div class="overflow-x-auto border" style="background:var(--surface);border-color:var(--hairline);">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b" style="background:var(--surface-alt);border-color:var(--hairline);font-family:var(--font-mono);color:var(--muted);">
+              <th class="py-3 px-4">テレビサイズ</th>
+              <th class="py-3 px-4">パネル縦寸</th>
+              <th class="py-3 px-4">画面下端（床〜）</th>
+              <th class="py-3 px-4">VESAボルト中心</th>
+              <th class="py-3 px-4">画面上端（床〜）</th>
+              <th class="py-3 px-4">VESA規格・重量</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--hairline);font-family:var(--font-mono);">
+            {TV_SIZES.map((s) => {
+              const bot = Number((106 - s.heightCm / 2).toFixed(1));
+              const top = Number((106 + s.heightCm / 2).toFixed(1));
+              const vesa = Number((106 - s.vesaVerticalOffsetCm).toFixed(1));
+              return (
+                <tr>
+                  <td class="py-3 px-4 font-semibold"><a href={`/ja/sizes/${s.slug}/`} class="underline" style="color:var(--accent);">{s.diagonal}型</a></td>
+                  <td class="py-3 px-4">{s.heightCm} cm</td>
+                  <td class="py-3 px-4">{bot} cm</td>
+                  <td class="py-3 px-4 font-semibold" style="color:var(--accent);">{vesa} cm</td>
+                  <td class="py-3 px-4">{top} cm</td>
+                  <td class="py-3 px-4 text-xs" style="color:var(--muted);">{s.vesaMm} mm · {s.typicalWeightKg} kg</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Skip / Failure Prevention Callout -->
+    <section aria-labelledby="ja-wall-skip" class="p-6 sm:p-8 border-l-2 space-y-4" style="background:var(--surface);border-color:var(--accent);">
+      <h2 id="ja-wall-skip" class="text-xl sm:text-2xl font-normal" style="color:var(--ink);">壁掛け工事の前に必ず避けるべき3つの施工ミス</h2>
+      <ul class="space-y-2.5 text-sm leading-relaxed list-disc pl-5" style="color:var(--ink-2);">
+        <li><strong style="color:var(--ink);">石膏ボードアンカーのみで65型以上を固定しない：</strong>本体23〜46kgに金具の引き抜き荷重がかかるため、必ず12mm以上の構造用合板下地または複数本の間柱（スタッド）へビス固定してください。</li>
+        <li><strong style="color:var(--ink);">130cm以上の高い棚・暖炉上へ固定金具で設置しない：</strong>視聴距離2.5〜3.0mで見上げ角が18°〜24°に達し首を痛めます。やむを得ない場合は昇降式ブラケットまたは下向きチルト金具をご検討ください。</li>
+        <li><strong style="color:var(--ink);">サウンドバーの上向きスピーカーを塞がない：</strong>Dolby Atmos対応サウンドバーの上部からテレビ下端まで最低10〜12cmの空間を空けると音の広がりを損ないません。</li>
+      </ul>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a href={`${PARTNER_URLS['sanus-mount']}&pos=ja_wall_gear`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="px-4 py-2 text-xs font-semibold" style="background:var(--ink);color:var(--bg);font-family:var(--font-mono);">Sanus VESA金具を確認 →</a>
+        <a href={`${PARTNER_URLS['sonos-arc-ultra']}&pos=ja_wall_audio`} target="_blank" rel="sponsored nofollow noopener noreferrer" class="px-4 py-2 text-xs font-semibold border" style="border-color:var(--hairline-strong);color:var(--ink);font-family:var(--font-mono);">Sonos Arc Ultra（高7.5cm）を確認 →</a>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section aria-labelledby="ja-wall-faq" class="space-y-4">
+      <h2 id="ja-wall-faq" class="text-2xl font-normal" style="color:var(--ink);">テレビ壁掛け高さのよくある質問</h2>
+      <div class="divide-y border-t border-b" style="border-color:var(--hairline);">
+        {faqs.map((f) => (
+          <div class="py-4 space-y-1.5">
+            <h3 class="text-sm sm:text-base font-semibold" style="color:var(--ink);">{f.q}</h3>
+            <p class="text-sm leading-relaxed" style="color:var(--ink-2);">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>
